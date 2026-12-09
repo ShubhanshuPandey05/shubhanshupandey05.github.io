@@ -6,6 +6,7 @@ import PortraitPreview from '../../components/admin/PortraitPreview';
 import { Card, PageHeader, SaveBar, errorText, useToast } from '../../components/admin/ui';
 import asciiThumb from './assets/design-ascii.webp';
 import classicThumb from './assets/design-classic.webp';
+import fathomThumb from './assets/design-fathom.webp';
 
 const DESIGN_OPTIONS = [
     {
@@ -19,6 +20,12 @@ const DESIGN_OPTIONS = [
         name: 'Classic',
         thumb: classicThumb,
         about: 'The interactive design from the main branch: particle name, playable project demos, a terminal and ambient music.',
+    },
+    {
+        id: 'fathom',
+        name: 'Fathom',
+        thumb: fathomThumb,
+        about: 'A dive from the surface to the sea floor. Scrolling is the depth gauge, every project is drawn as an iceberg, and the contact section sits at 10,994 m.',
     },
 ];
 
@@ -72,12 +79,21 @@ const Appearance = () => {
             const next = await settings.update(draft);
             setDraft(next);
             const design = DESIGN_OPTIONS.find((d) => d.id === next.design)?.name;
-            toast(`Published. The site now uses the ${design} design with the ${PORTRAITS[next.portrait].label} portrait.`);
-        } catch (error) {
+            // Only the ASCII design draws the portrait.
             toast(
-                error?.response?.status === 404
+                next.design === 'ascii'
+                    ? `Published. The site now uses the ${design} design with the ${PORTRAITS[next.portrait].label} portrait.`
+                    : `Published. The site now uses the ${design} design.`
+            );
+        } catch (error) {
+            const status = error?.response?.status;
+            const design = DESIGN_OPTIONS.find((d) => d.id === draft.design)?.name;
+            toast(
+                status === 404
                     ? 'The server has no settings endpoint yet. Deploy the backend from this branch first.'
-                    : `Couldn’t publish: ${errorText(error)}`,
+                    : status === 400
+                      ? `The server doesn’t accept the ${design} design yet. Deploy the backend from this branch first.`
+                      : `Couldn’t publish: ${errorText(error)}`,
                 'err'
             );
         } finally {
@@ -105,7 +121,7 @@ const Appearance = () => {
             )}
 
             <Card title="Site design" description="The whole public site switches: home, notes, résumé and the 404 page.">
-                <div className="cms-choices" role="radiogroup" aria-label="Site design">
+                <div className="cms-choices cms-choices--designs" role="radiogroup" aria-label="Site design">
                     {DESIGN_OPTIONS.map((d) => (
                         <Choice
                             key={d.id}

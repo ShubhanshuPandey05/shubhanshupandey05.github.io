@@ -1,0 +1,3237 @@
+/* =========================================================================
+   Fathom: the portfolio as a dive.
+
+   The page is a cross-section of the ocean. The hero floats at the waterline
+   (the name is cut by it, the iceberg's tip pokes out of it) and each section
+   below sits in a real zone, from the sunlit surface to the trench floor.
+
+   Type: Archivo with its width axis (display, labels, instruments) and
+   Newsreader (anything you read). Colour is depth: sky and ice up top,
+   turquoise, then blues that fall away to black. Two accents only:
+   buoy orange where there is daylight, bioluminescent cyan where there isn't.
+
+   Every rule is scoped to .fx, or to html.fx-on while the design is mounted.
+   ========================================================================= */
+
+.fx {
+    --fx-display: 'Archivo Variable', 'Archivo', 'Arial Black', system-ui, sans-serif;
+    --fx-ui: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --fx-read: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif;
+
+    --fx-bar: 68px;
+    --fx-gutter: clamp(20px, 5vw, 72px);
+    --fx-max: 1180px;
+    --fx-gauge: 0px;
+    --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Daylight */
+    --fx-sky-1: #c4dbe6;
+    --fx-sky-2: #e2eef3;
+    --fx-sky-3: #edf4f7;
+    --fx-ink: #0b2232;
+    --fx-ink-2: #2d4757;
+    --fx-ink-3: #4b6574;
+    --fx-foam: #e6f4f7;
+    --fx-foam-2: #b5d3de;
+    --fx-foam-3: #87adbd;
+    --fx-buoy: #ff6a3d;
+    --fx-lumen: #5ff0d0;
+    --fx-live: #0f9f74;
+
+    /* The water column, top to bottom */
+    --fx-sea-0: #91cfde;
+    --fx-sea-1: #5eacc6;
+    --fx-sun-1: #58a8c3;
+    --fx-sun-3: #2b7b9c;
+    --fx-twi-1: #17536f;
+    --fx-twi-2: #0c3953;
+    --fx-mid-1: #072b44;
+    --fx-mid-2: #05203a;
+    --fx-aby-1: #041a2e;
+    --fx-aby-2: #031424;
+    --fx-had-1: #020f1d;
+    --fx-had-2: #010a14;
+    --fx-floor-1: #0a1d2a;
+    --fx-floor-2: #040c14;
+
+    /* Text tokens. Sections in daylight swap these for ink. */
+    --fx-fg: var(--fx-foam);
+    --fx-fg-2: var(--fx-foam-2);
+    --fx-fg-3: var(--fx-foam-3);
+    --fx-line: rgba(214, 240, 246, 0.16);
+    --fx-line-2: rgba(214, 240, 246, 0.3);
+    --fx-accent: var(--fx-lumen);
+    --fx-focus: var(--fx-lumen);
+
+    /* Project cards: the slice above water */
+    --fx-air-bg: #f1f7f9;
+    --fx-air-fg: var(--fx-ink);
+    --fx-air-fg-2: var(--fx-ink-2);
+    --fx-air-line: rgba(11, 34, 50, 0.13);
+
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    color: var(--fx-fg);
+    font-family: var(--fx-ui);
+    font-size: 16px;
+    line-height: 1.5;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Polar night: the same ocean under a dark sky with an aurora. */
+html:not(.light) .fx {
+    --fx-sky-1: #030915;
+    --fx-sky-2: #081a30;
+    --fx-sky-3: #10294a;
+    --fx-ink: #e8f2f6;
+    --fx-ink-2: #bcd2dc;
+    --fx-ink-3: #8faebc;
+    --fx-live: #39d6a6;
+
+    --fx-sea-0: #1f5f78;
+    --fx-sea-1: #174d65;
+    --fx-sun-1: #154660;
+    --fx-sun-3: #0f374e;
+    --fx-twi-1: #0c2f46;
+    --fx-twi-2: #09263b;
+    --fx-mid-1: #071f33;
+    --fx-mid-2: #05182a;
+    --fx-aby-1: #041424;
+    --fx-aby-2: #030f1c;
+    --fx-had-1: #020b16;
+    --fx-had-2: #01070e;
+    --fx-floor-1: #08161f;
+    --fx-floor-2: #03090f;
+
+    --fx-air-bg: #0f2a3c;
+    --fx-air-fg: #e8f2f6;
+    --fx-air-fg-2: #b4ccd8;
+    --fx-air-line: rgba(214, 240, 246, 0.14);
+}
+
+/* Sunlit water in daylight is bright, so the type stays dark there. */
+.fx-lit {
+    color: var(--fx-fg);
+}
+
+/* Darker than the ink used on paper: this type sits on mid-blue water, and
+   every step of it has to clear 4.5:1 against the deepest blue behind it. */
+html.light .fx .fx-lit {
+    --fx-fg: #071b28;
+    --fx-fg-2: #12303f;
+    --fx-fg-3: #1a3545;
+    --fx-line: rgba(11, 34, 50, 0.18);
+    --fx-line-2: rgba(11, 34, 50, 0.34);
+    --fx-accent: #04303f;
+    --fx-focus: #0b2232;
+}
+
+html.fx-on {
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+    overflow-x: clip;
+    /* Overscroll shows sky above and the sea floor below. */
+    background: linear-gradient(to bottom, #c4dbe6 0 50%, #040c14 50% 100%);
+}
+
+html.fx-on:not(.light) {
+    background: linear-gradient(to bottom, #030915 0 50%, #03090f 50% 100%);
+}
+
+html.fx-on body {
+    background: transparent;
+    overflow-x: clip;
+}
+
+html.fx-menu-open {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.fx-on {
+        scroll-behavior: auto;
+    }
+}
+
+.fx ::selection {
+    background: rgba(95, 240, 208, 0.35);
+    color: inherit;
+}
+
+.fx :focus-visible {
+    outline: 2px solid var(--fx-focus);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+:where(.fx) a {
+    color: inherit;
+}
+
+.fx-sr {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.fx-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.fx-wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: calc(var(--fx-max) + var(--fx-gutter) * 2 + var(--fx-gauge));
+    margin: 0 auto;
+    padding-left: var(--fx-gutter);
+    padding-right: calc(var(--fx-gutter) + var(--fx-gauge));
+}
+
+@media (min-width: 1180px) {
+    .fx-home {
+        --fx-gauge: 112px;
+    }
+}
+
+.fx-skip {
+    position: fixed;
+    left: 16px;
+    top: -60px;
+    z-index: 100;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--fx-ink);
+    color: var(--fx-sky-3);
+    font: 600 14px/1 var(--fx-ui);
+    text-decoration: none;
+    transition: top 0.2s;
+}
+
+.fx-skip:focus {
+    top: 12px;
+}
+
+/* -------------------------------------------------------------------------
+   The water canvas (marine snow, the lamp, bioluminescence)
+   ------------------------------------------------------------------------- */
+
+.fx-water {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------
+   Shared pieces: labels, buttons, tags, prose
+   ------------------------------------------------------------------------- */
+
+.fx-kicker,
+.fx-mini {
+    margin: 0;
+    font: 650 12px/1.2 var(--fx-ui);
+    font-stretch: 112%;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.fx-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    font: 650 15px/1.1 var(--fx-ui);
+    font-stretch: 104%;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.3s var(--fx-ease), background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.fx-btn svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+}
+
+.fx-btn:hover {
+    transform: translateY(-2px);
+}
+
+.fx-btn--buoy {
+    background: var(--fx-buoy);
+    color: #0b2232;
+    box-shadow: 0 14px 30px -14px rgba(255, 106, 61, 0.75);
+}
+
+.fx-btn--buoy:hover {
+    box-shadow: 0 18px 34px -14px rgba(255, 106, 61, 0.9);
+}
+
+.fx-btn--line {
+    border-color: currentColor;
+    background: transparent;
+    color: var(--fx-fg);
+}
+
+.fx-btn--line:hover {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.fx-btn--ink {
+    background: var(--fx-ink);
+    color: var(--fx-sky-3);
+}
+
+html:not(.light) .fx-btn--ink {
+    background: var(--fx-lumen);
+    color: #04202c;
+}
+
+.fx-btn--text {
+    min-height: 48px;
+    padding: 0 4px;
+    border: 0;
+    color: var(--fx-fg);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+}
+
+.fx-btn--text:hover {
+    transform: none;
+    text-decoration-thickness: 2px;
+}
+
+.fx-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--fx-fg);
+    font: 650 15px/1.2 var(--fx-ui);
+    text-decoration: underline;
+    text-decoration-color: var(--fx-accent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
+}
+
+.fx-link svg {
+    width: 16px;
+    height: 16px;
+}
+
+.fx-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fx-tags li {
+    padding: 7px 11px 6px;
+    border: 1px solid var(--fx-line-2);
+    border-radius: 999px;
+    color: var(--fx-fg-2);
+    font: 600 12.5px/1 var(--fx-ui);
+    font-stretch: 104%;
+    letter-spacing: 0.01em;
+}
+
+.fx-tags--small li {
+    font-size: 12px;
+    padding: 6px 10px 5px;
+}
+
+.fx-prose p {
+    margin: 0 0 1em;
+    font: 400 clamp(18px, 1.5vw, 21px)/1.58 var(--fx-read);
+    color: var(--fx-fg-2);
+    text-wrap: pretty;
+}
+
+.fx-prose p:last-child {
+    margin-bottom: 0;
+}
+
+.fx-status {
+    margin: 0;
+    color: var(--fx-fg-2);
+    font: italic 400 20px/1.5 var(--fx-read);
+}
+
+.fx-dots::after {
+    content: '';
+    animation: fx-dots 1.4s steps(4, end) infinite;
+}
+
+@keyframes fx-dots {
+    0% {
+        content: '';
+    }
+    25% {
+        content: '.';
+    }
+    50% {
+        content: '..';
+    }
+    75% {
+        content: '...';
+    }
+}
+
+/* Scroll reveals */
+.fx-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 1s var(--fx-ease), transform 1s var(--fx-ease);
+}
+
+.fx-reveal.is-seen {
+    opacity: 1;
+    transform: none;
+}
+
+/* -------------------------------------------------------------------------
+   Sections and their water
+   ------------------------------------------------------------------------- */
+
+.fx-sec {
+    position: relative;
+    padding-bottom: clamp(96px, 13vw, 180px);
+}
+
+/* The water behind a section sits under the particle canvas; text sits above it. */
+.fx-sec::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.fx-about {
+    padding-bottom: clamp(150px, 15vw, 210px);
+}
+
+/* The sunlit zone stays bright behind the text; the thermocline, where the
+   water darkens fast, happens in the bottom padding, below the last line. */
+.fx-about::before {
+    background: linear-gradient(to bottom, var(--fx-sea-1), var(--fx-sun-1) calc(100% - 140px), var(--fx-sun-3) calc(100% - 56px), var(--fx-twi-1));
+}
+
+.fx-work::before {
+    background: linear-gradient(to bottom, var(--fx-twi-1), var(--fx-twi-2) 70%, var(--fx-twi-2));
+}
+
+.fx-exp::before {
+    background: linear-gradient(to bottom, var(--fx-twi-2), var(--fx-mid-1) 40%, var(--fx-mid-2));
+}
+
+.fx-stack::before {
+    background: linear-gradient(to bottom, var(--fx-mid-2), var(--fx-aby-1) 50%, var(--fx-aby-2));
+}
+
+.fx-notes::before {
+    background: linear-gradient(to bottom, var(--fx-aby-2), var(--fx-had-1));
+}
+
+.fx-floor::before {
+    background: linear-gradient(to bottom, var(--fx-aby-2), var(--fx-had-1) 45%, var(--fx-had-2));
+}
+
+.fx-notes + .fx-floor::before {
+    background: linear-gradient(to bottom, var(--fx-had-1), var(--fx-had-2));
+}
+
+/* An isobath: the line a chart draws at a depth. It opens every section. */
+.fx-isobath {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: calc(var(--fx-max) + var(--fx-gutter) * 2 + var(--fx-gauge));
+    margin: 0 auto;
+    padding: 34px calc(var(--fx-gutter) + var(--fx-gauge)) 0 var(--fx-gutter);
+    color: var(--fx-fg-2);
+    font: 650 11px/1.2 var(--fx-ui);
+    font-stretch: 110%;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.fx-isobath i {
+    flex: 1;
+    height: 1px;
+    background: var(--fx-line-2);
+}
+
+.fx-isobath small {
+    margin-left: 6px;
+    font-size: 1em;
+    font-weight: 450;
+    letter-spacing: 0.08em;
+}
+
+.fx-isobath__depth small {
+    margin-left: 0;
+}
+
+.fx-head {
+    padding-top: clamp(56px, 8vw, 104px);
+    margin-bottom: clamp(40px, 6vw, 80px);
+}
+
+.fx-head__label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 22px;
+    color: var(--fx-accent);
+    font: 700 12px/1 var(--fx-ui);
+    font-stretch: 112%;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.fx-head__label .fx-num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+}
+
+.fx-head__title {
+    max-width: 17ch;
+    margin: 0;
+    color: var(--fx-fg);
+    font-family: var(--fx-display);
+    font-size: clamp(38px, 6.2vw, 84px);
+    font-weight: 780;
+    font-stretch: 106%;
+    line-height: 0.98;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+}
+
+.fx-head__lede {
+    max-width: 58ch;
+    margin-top: 26px;
+}
+
+.fx-head__lede p {
+    margin: 0 0 0.8em;
+    color: var(--fx-fg-2);
+    font: 400 clamp(19px, 1.6vw, 22px)/1.5 var(--fx-read);
+    text-wrap: pretty;
+}
+
+.fx-head__lede p:last-child {
+    margin-bottom: 0;
+}
+
+/* God rays: daylight slanting down through the top of the water. */
+.fx-rays {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.fx-rays i {
+    position: absolute;
+    top: -6%;
+    height: 112%;
+    width: 8vw;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0) 85%);
+    transform: skewX(-17deg);
+    transform-origin: top;
+    filter: blur(10px);
+    animation: fx-ray 12s ease-in-out infinite;
+}
+
+.fx-rays i:nth-child(1) {
+    left: 8%;
+    width: 6vw;
+    animation-delay: -1s;
+}
+
+.fx-rays i:nth-child(2) {
+    left: 26%;
+    width: 11vw;
+    animation-delay: -5s;
+}
+
+.fx-rays i:nth-child(3) {
+    left: 47%;
+    width: 4vw;
+    animation-delay: -8s;
+}
+
+.fx-rays i:nth-child(4) {
+    left: 63%;
+    width: 9vw;
+    animation-delay: -3s;
+}
+
+.fx-rays i:nth-child(5) {
+    left: 84%;
+    width: 5vw;
+    animation-delay: -10s;
+}
+
+.fx-rays--deep i {
+    top: 0;
+    height: 70%;
+    opacity: 0.5;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 90%);
+}
+
+html:not(.light) .fx-rays i {
+    background: linear-gradient(to bottom, rgba(170, 215, 255, 0.12), rgba(170, 215, 255, 0) 80%);
+}
+
+@keyframes fx-ray {
+    0%,
+    100% {
+        opacity: 0.45;
+        translate: 0 0;
+    }
+    50% {
+        opacity: 1;
+        translate: 1.5vw 0;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Top bar
+   ------------------------------------------------------------------------- */
+
+.fx-bar {
+    --fx-bar-fg: var(--fx-ink);
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2vw, 28px);
+    height: var(--fx-bar);
+    padding: 0 var(--fx-gutter);
+    color: var(--fx-bar-fg);
+    transition: background-color 0.45s var(--fx-ease), color 0.45s var(--fx-ease), box-shadow 0.45s;
+}
+
+.fx-bar.is-under {
+    --fx-bar-fg: var(--fx-foam);
+    background: rgba(4, 30, 46, 0.58);
+    box-shadow: 0 1px 0 rgba(214, 240, 246, 0.08);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+}
+
+.fx-bar__home {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.fx-mark {
+    width: 38px;
+    height: 38px;
+    flex: none;
+    overflow: visible;
+}
+
+.fx-mark circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+
+.fx-mark__line {
+    stroke: var(--fx-buoy);
+    stroke-width: 1.5;
+}
+
+.fx-mark text {
+    fill: currentColor;
+    font: 800 13px var(--fx-display);
+    font-stretch: 118%;
+    letter-spacing: 0.02em;
+    dominant-baseline: middle;
+}
+
+.fx-bar__name {
+    display: grid;
+    font: 700 15px/1.15 var(--fx-ui);
+    font-stretch: 106%;
+    letter-spacing: -0.005em;
+}
+
+.fx-bar__name small {
+    font: 500 12px/1.3 var(--fx-ui);
+    opacity: 0.72;
+}
+
+.fx-bar__nav {
+    display: none;
+    align-items: center;
+    gap: clamp(14px, 1.7vw, 26px);
+    margin-left: auto;
+}
+
+.fx-bar__nav a {
+    position: relative;
+    padding: 8px 0;
+    color: inherit;
+    font: 600 14px/1 var(--fx-ui);
+    font-stretch: 104%;
+    text-decoration: none;
+    opacity: 0.78;
+    transition: opacity 0.2s;
+}
+
+.fx-bar__nav a:hover,
+.fx-bar__nav a[aria-current] {
+    opacity: 1;
+}
+
+.fx-bar__nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 1.5px;
+    background: var(--fx-buoy);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--fx-ease);
+}
+
+.fx-bar.is-under .fx-bar__nav a::after {
+    background: var(--fx-lumen);
+}
+
+.fx-bar__nav a[aria-current]::after,
+.fx-bar__nav a:hover::after {
+    transform: scaleX(1);
+}
+
+.fx-bar__depth {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+    font: 650 12.5px/1 var(--fx-ui);
+    font-stretch: 96%;
+    white-space: nowrap;
+}
+
+.fx-bar__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--fx-buoy);
+}
+
+.fx-bar.is-under .fx-bar__dot {
+    background: var(--fx-lumen);
+    box-shadow: 0 0 10px var(--fx-lumen);
+}
+
+.fx-bar__zone {
+    opacity: 0.7;
+    font-weight: 500;
+}
+
+.fx-bar__tools {
+    display: none;
+    align-items: center;
+    gap: 6px;
+}
+
+.fx-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: 600 14px/1 var(--fx-ui);
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.fx-tool:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.fx-tool svg {
+    width: 18px;
+    height: 18px;
+}
+
+.fx-tool[aria-pressed='true'] {
+    color: var(--fx-buoy);
+}
+
+.fx-bar.is-under .fx-tool[aria-pressed='true'] {
+    color: var(--fx-lumen);
+}
+
+.fx-bar__cv {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    margin-left: 6px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--fx-bar-fg);
+    color: var(--fx-sky-3);
+    font: 650 14px/1 var(--fx-ui);
+    font-stretch: 104%;
+    text-decoration: none;
+    transition: transform 0.3s var(--fx-ease);
+}
+
+.fx-bar.is-under .fx-bar__cv {
+    background: var(--fx-foam);
+    color: #062436;
+}
+
+html:not(.light) .fx-bar__cv {
+    color: #04172a;
+}
+
+.fx-bar__cv:hover {
+    transform: translateY(-1px);
+}
+
+.fx-bar__menu {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.fx-bar__menu i {
+    position: absolute;
+    left: 11px;
+    right: 11px;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.35s var(--fx-ease);
+}
+
+.fx-bar__menu i:nth-of-type(1) {
+    transform: translateY(-4px);
+}
+
+.fx-bar__menu i:nth-of-type(2) {
+    transform: translateY(4px);
+}
+
+.fx-bar.is-open .fx-bar__menu i:nth-of-type(1) {
+    transform: rotate(45deg);
+}
+
+.fx-bar.is-open .fx-bar__menu i:nth-of-type(2) {
+    transform: rotate(-45deg);
+}
+
+.fx-bar.is-open {
+    --fx-bar-fg: var(--fx-foam);
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+@media (min-width: 1080px) {
+    .fx-bar__nav,
+    .fx-bar__tools {
+        display: flex;
+    }
+
+    .fx-bar__menu {
+        display: none;
+    }
+
+    .fx-home .fx-bar__depth {
+        display: none;
+    }
+
+    /* Pages other than home keep the same nav and add where you are. */
+    .fx-page .fx-bar__depth {
+        margin-left: 0;
+    }
+}
+
+@media (min-width: 1080px) and (max-width: 1279px) {
+    .fx-bar__zone {
+        display: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .fx-bar__name small {
+        display: none;
+    }
+
+    .fx-bar__name {
+        font-size: 14px;
+    }
+
+    .fx-bar__zone {
+        display: none;
+    }
+}
+
+@media (max-width: 380px) {
+    .fx-bar__name {
+        display: none;
+    }
+}
+
+/* The menu on small screens: a dive plan. */
+.fx-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--fx-bar) + 28px) var(--fx-gutter) 32px;
+    background: linear-gradient(to bottom, #0d3a53, #041526 70%, #020b15);
+    color: var(--fx-foam);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s var(--fx-ease), visibility 0s 0.4s;
+}
+
+.fx-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.4s var(--fx-ease);
+}
+
+.fx-menu__title {
+    margin: 0 0 18px;
+    color: var(--fx-lumen);
+    font: 700 11px/1 var(--fx-ui);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.fx-menu ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fx-menu li {
+    border-top: 1px solid rgba(214, 240, 246, 0.14);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s var(--fx-ease), transform 0.5s var(--fx-ease);
+    transition-delay: calc(var(--i) * 45ms);
+}
+
+.fx-menu.is-open li {
+    opacity: 1;
+    transform: none;
+}
+
+.fx-menu li a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.fx-menu__label {
+    font: 760 clamp(28px, 8vw, 40px)/1 var(--fx-display);
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+}
+
+.fx-menu__depth {
+    order: 2;
+    color: var(--fx-foam-3);
+    font: 600 11px/1 var(--fx-ui);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.fx-menu__tools {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 24px;
+}
+
+.fx-menu__tools .fx-tool {
+    border: 1px solid rgba(214, 240, 246, 0.24);
+    padding: 0 16px;
+    height: 44px;
+}
+
+@media (min-width: 1080px) {
+    .fx-menu {
+        display: none;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Depth gauge (wide screens, home only). Wakes up below the waterline.
+   ------------------------------------------------------------------------- */
+
+.fx-gauge {
+    position: fixed;
+    z-index: 40;
+    top: calc(var(--fx-bar) + 20px);
+    right: 16px;
+    bottom: 20px;
+    display: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 18px;
+    width: 92px;
+    padding: 16px 12px 14px;
+    box-sizing: content-box;
+    border-radius: 18px;
+    background: rgba(3, 24, 38, 0.5);
+    box-shadow: inset 0 0 0 1px rgba(214, 240, 246, 0.1);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    color: var(--fx-foam);
+    opacity: 0;
+    transform: translateX(14px);
+    pointer-events: none;
+    transition: opacity 0.6s var(--fx-ease), transform 0.6s var(--fx-ease);
+}
+
+@media (min-width: 1180px) {
+    .fx-gauge {
+        display: flex;
+    }
+}
+
+.fx-gauge.is-under {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+.fx-gauge__readout {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    text-align: right;
+}
+
+.fx-gauge__label,
+.fx-gauge__env dt {
+    color: var(--fx-foam-3);
+    font: 650 10px/1 var(--fx-ui);
+    font-stretch: 110%;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.fx-gauge__depth {
+    font: 760 21px/1.05 var(--fx-display);
+    font-stretch: 86%;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+.fx-gauge__zone {
+    max-width: 92px;
+    color: var(--fx-foam-2);
+    font: 500 11.5px/1.25 var(--fx-ui);
+}
+
+.fx-gauge__track {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 120px;
+}
+
+.fx-gauge__track::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 5px;
+    width: 1px;
+    background: linear-gradient(to bottom, rgba(214, 240, 246, 0.45), rgba(214, 240, 246, 0.14));
+}
+
+.fx-gauge__track ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fx-gauge__track li {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+}
+
+.fx-gauge__track a {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    color: var(--fx-foam-2);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.fx-gauge__tick {
+    width: 11px;
+    height: 1px;
+    background: currentColor;
+}
+
+.fx-gauge__name {
+    display: none;
+    font: 650 10.5px/1 var(--fx-ui);
+    font-stretch: 108%;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.fx-gauge__at {
+    font: 600 10.5px/1 var(--fx-ui);
+    font-stretch: 92%;
+    opacity: 0.7;
+}
+
+.fx-gauge li.is-current a {
+    color: var(--fx-lumen);
+}
+
+.fx-gauge li.is-current .fx-gauge__name,
+.fx-gauge__track a:hover .fx-gauge__name,
+.fx-gauge__track a:focus-visible .fx-gauge__name {
+    display: inline;
+}
+
+.fx-gauge li.is-current .fx-gauge__at,
+.fx-gauge__track a:hover .fx-gauge__at,
+.fx-gauge__track a:focus-visible .fx-gauge__at {
+    display: none;
+}
+
+.fx-gauge__probe {
+    position: absolute;
+    right: 0;
+    width: 11px;
+    height: 11px;
+    margin-top: -5.5px;
+    border-radius: 50%;
+    background: var(--fx-lumen);
+    box-shadow: 0 0 0 3px rgba(4, 30, 46, 0.65), 0 0 18px rgba(95, 240, 208, 0.85);
+    transition: top 0.12s linear;
+}
+
+.fx-gauge__probe i {
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1px solid var(--fx-lumen);
+    opacity: 0;
+}
+
+.fx-gauge__probe i.is-pinging {
+    animation: fx-sonar 2s var(--fx-ease);
+}
+
+@keyframes fx-sonar {
+    0% {
+        opacity: 0.9;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(9);
+    }
+}
+
+.fx-gauge__env {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    text-align: right;
+}
+
+.fx-gauge__env div {
+    display: grid;
+    gap: 4px;
+}
+
+.fx-gauge__env dd {
+    margin: 0;
+    color: var(--fx-foam);
+    font: 650 12.5px/1 var(--fx-ui);
+    font-stretch: 92%;
+}
+
+/* -------------------------------------------------------------------------
+   Hero: the surface
+   ------------------------------------------------------------------------- */
+
+.fx-hero {
+    --wl: 58vh;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: max(720px, 100svh);
+    padding: calc(var(--fx-bar) + clamp(40px, 12vh, 150px)) 0 40px;
+}
+
+.fx-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        to bottom,
+        var(--fx-sky-1) 0,
+        var(--fx-sky-2) calc(var(--wl) * 0.62),
+        var(--fx-sky-3) var(--wl),
+        var(--fx-sea-0) var(--wl),
+        var(--fx-sea-1) 100%
+    );
+}
+
+/* Sky */
+.fx-sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--wl);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.fx-sky__sun {
+    position: absolute;
+    top: 16%;
+    right: 21%;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fffdf6 0 17%, rgba(255, 244, 220, 0.75) 18%, rgba(255, 238, 205, 0.28) 38%, rgba(255, 238, 205, 0) 70%);
+}
+
+.fx-sky__moon,
+.fx-sky__stars,
+.fx-aurora {
+    display: none;
+}
+
+html:not(.light) .fx-sky__sun {
+    display: none;
+}
+
+html:not(.light) .fx-sky__moon {
+    display: block;
+    position: absolute;
+    top: 15%;
+    right: 24%;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    box-shadow: inset -11px 7px 0 0 #e9f2f6;
+    filter: drop-shadow(0 0 18px rgba(200, 230, 255, 0.35));
+    transform: rotate(-14deg);
+}
+
+html:not(.light) .fx-sky__stars {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(1px 1px at 18px 24px, #fff 50%, transparent 52%), radial-gradient(1px 1px at 110px 80px, #dff 50%, transparent 52%),
+        radial-gradient(1.4px 1.4px at 190px 30px, #fff 50%, transparent 52%), radial-gradient(1px 1px at 250px 150px, #cfe 50%, transparent 52%),
+        radial-gradient(1px 1px at 60px 170px, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 150px 210px, #fff 50%, transparent 52%);
+    background-size: 290px 240px;
+    opacity: 0.75;
+    animation: fx-twinkle 7s ease-in-out infinite alternate;
+    mask-image: linear-gradient(to bottom, #000 30%, transparent 92%);
+}
+
+html:not(.light) .fx-sky__stars--far {
+    background-size: 170px 150px;
+    background-position: 40px 60px;
+    opacity: 0.4;
+    animation-duration: 11s;
+}
+
+@keyframes fx-twinkle {
+    from {
+        opacity: 0.35;
+    }
+    to {
+        opacity: 0.85;
+    }
+}
+
+html:not(.light) .fx-aurora {
+    display: block;
+    position: absolute;
+    inset: 0 0 8% 0;
+    width: 100%;
+    height: 92%;
+    opacity: 0.85;
+    mix-blend-mode: screen;
+}
+
+.fx-aurora path {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.fx-aurora__a {
+    animation: fx-aurora-a 19s ease-in-out infinite alternate;
+}
+
+.fx-aurora__b {
+    animation: fx-aurora-b 23s ease-in-out infinite alternate;
+}
+
+@keyframes fx-aurora-a {
+    0% {
+        transform: translateX(-3%) skewX(-6deg) scaleY(0.86);
+        opacity: 0.7;
+    }
+    100% {
+        transform: translateX(3%) skewX(6deg) scaleY(1.14);
+        opacity: 1;
+    }
+}
+
+@keyframes fx-aurora-b {
+    0% {
+        transform: translateX(4%) skewX(5deg) scaleY(1.1);
+        opacity: 0.55;
+    }
+    100% {
+        transform: translateX(-4%) skewX(-5deg) scaleY(0.9);
+        opacity: 0.95;
+    }
+}
+
+/* Water under the hero */
+.fx-hero__sea {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--wl);
+    bottom: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* The waterline */
+.fx-surface {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--wl);
+    z-index: 2;
+    height: 0;
+    pointer-events: none;
+}
+
+.fx-surface__line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -0.5px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 1px 0 rgba(30, 110, 140, 0.25), 0 0 14px rgba(255, 255, 255, 0.6);
+}
+
+html:not(.light) .fx-surface__line {
+    background: rgba(190, 225, 240, 0.7);
+    box-shadow: 0 0 12px rgba(150, 210, 240, 0.35);
+}
+
+.fx-surface__swell {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -4px;
+    height: 8px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='8' viewBox='0 0 120 8'%3E%3Cpath d='M0 4 Q 15 1 30 4 T 60 4 T 90 4 T 120 4' fill='none' stroke='white' stroke-opacity='.55' stroke-width='1'/%3E%3C/svg%3E")
+        repeat-x 0 0 / 120px 8px;
+    opacity: 0.8;
+    animation: fx-swell 6s linear infinite;
+}
+
+@keyframes fx-swell {
+    to {
+        background-position: 120px 0;
+    }
+}
+
+.fx-surface__mark {
+    position: absolute;
+    left: 14px;
+    top: 8px;
+    color: var(--fx-ink-2);
+    font: 650 10.5px/1 var(--fx-ui);
+    letter-spacing: 0.14em;
+    opacity: 0.75;
+}
+
+html:not(.light) .fx-surface__mark {
+    color: var(--fx-foam-2);
+}
+
+.fx-floes {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    bottom: 0;
+    height: 12px;
+    fill: #ffffff;
+    opacity: 0.9;
+}
+
+html:not(.light) .fx-floes {
+    fill: #9fc0d0;
+    opacity: 0.5;
+}
+
+/* The iceberg, hung on the waterline: tip above, mass below. */
+.fx-ice {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.fx-hero__ice {
+    position: absolute;
+    z-index: 0;
+    top: var(--wl);
+    left: 49%;
+    width: min(44vw, 620px);
+    height: 0;
+    pointer-events: none;
+}
+
+.fx-hero__tip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    filter: drop-shadow(0 -2px 18px rgba(255, 255, 255, 0.4));
+}
+
+.fx-hero__mass {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    opacity: 0.9;
+}
+
+html:not(.light) .fx-hero__tip {
+    filter: drop-shadow(0 0 22px rgba(150, 200, 230, 0.18));
+}
+
+/* The hero's own content */
+.fx-hero .fx-wrap {
+    padding-right: var(--fx-gutter);
+}
+
+.fx-hero__inner {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    container-type: inline-size;
+}
+
+.fx-hero__kicker {
+    margin-bottom: clamp(18px, 2.4vw, 30px);
+    color: var(--fx-ink-2);
+}
+
+.fx-hero__kicker span {
+    margin: 0 6px;
+    color: var(--fx-buoy);
+}
+
+/* The name. Two copies: the one in the air is the real heading; the one in
+   the water is clipped below the waterline, tinted and refracted. */
+.fx-name {
+    position: relative;
+    margin: 0;
+    color: var(--fx-ink);
+    font-family: var(--fx-display);
+    /* "SHUBHANSHU" is 8.5em wide at this width and weight: fill the column, never overflow it. */
+    font-size: min(160px, 11.5cqi);
+    font-weight: 860;
+    font-stretch: 112%;
+    line-height: 0.84;
+    letter-spacing: -0.018em;
+    text-transform: uppercase;
+    outline: none;
+}
+
+.fx-name__line {
+    display: block;
+    white-space: nowrap;
+}
+
+.fx-name__air {
+    display: block;
+    clip-path: inset(0 0 calc(100% - var(--cut, 100%)) 0);
+}
+
+.fx-name__sea {
+    position: absolute;
+    inset: 0;
+    color: #155a78;
+    clip-path: inset(var(--cut, 100%) 0 0 0);
+    filter: url(#fx-refract);
+    transform: scaleY(1.06);
+    transform-origin: 0 var(--cut, 100%);
+    opacity: 0.92;
+}
+
+html:not(.light) .fx-name__sea {
+    color: #7fb6ca;
+    opacity: 0.8;
+}
+
+.fx-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.fx-hero__below {
+    display: grid;
+    gap: clamp(24px, 3vw, 34px);
+    max-width: min(640px, 56%);
+    margin-top: clamp(30px, 4.6vw, 64px);
+    color: var(--fx-ink);
+}
+
+html:not(.light) .fx-hero__below {
+    color: var(--fx-foam);
+}
+
+.fx-statement {
+    margin: 0;
+    font: 420 clamp(22px, 2.2vw, 31px)/1.32 var(--fx-read);
+    letter-spacing: -0.006em;
+    text-wrap: pretty;
+}
+
+.fx-statement em {
+    font-style: italic;
+    font-weight: 500;
+}
+
+.fx-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+}
+
+.fx-hero .fx-btn--line,
+.fx-hero .fx-btn--text {
+    color: var(--fx-ink);
+}
+
+html:not(.light) .fx-hero .fx-btn--line,
+html:not(.light) .fx-hero .fx-btn--text {
+    color: var(--fx-foam);
+}
+
+.fx-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 44px;
+    margin: auto 0 0;
+    padding-top: clamp(40px, 7vh, 80px);
+    color: var(--fx-ink-2);
+}
+
+html:not(.light) .fx-hero__meta {
+    color: var(--fx-foam-2);
+}
+
+.fx-hero__meta div {
+    display: grid;
+    gap: 6px;
+}
+
+.fx-hero__meta dt {
+    font: 650 10.5px/1 var(--fx-ui);
+    font-stretch: 110%;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.75;
+}
+
+.fx-hero__meta dd {
+    margin: 0;
+    font: 600 14px/1.2 var(--fx-ui);
+}
+
+.fx-hero__cue dd {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fx-cue {
+    position: relative;
+    width: 1px;
+    height: 26px;
+    overflow: hidden;
+    background: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.fx-cue::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -40%;
+    width: 1px;
+    height: 40%;
+    background: currentColor;
+    animation: fx-cue 2.2s var(--fx-ease) infinite;
+}
+
+@keyframes fx-cue {
+    to {
+        top: 110%;
+    }
+}
+
+/* Labels on the iceberg, like a diagram's */
+.fx-ice-label {
+    position: absolute;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px 6px 10px;
+    border-radius: 999px;
+    font: 700 10.5px/1.1 var(--fx-ui);
+    font-stretch: 112%;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.fx-ice-label::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.fx-ice-label small {
+    font: 500 12px/1 var(--fx-read);
+    font-style: italic;
+    letter-spacing: 0;
+    text-transform: none;
+    opacity: 0.8;
+}
+
+.fx-ice-label--air {
+    left: 80%;
+    bottom: 12px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--fx-ink);
+    box-shadow: 0 8px 20px -12px rgba(11, 34, 50, 0.55);
+}
+
+.fx-ice-label--air::before {
+    background: var(--fx-buoy);
+}
+
+.fx-ice-label--sea {
+    left: 44%;
+    top: 46%;
+    top: 190px;
+    background: rgba(4, 30, 46, 0.8);
+    color: var(--fx-foam);
+    box-shadow: 0 10px 24px -14px rgba(0, 10, 20, 0.7);
+}
+
+.fx-ice-label--sea::before {
+    background: var(--fx-lumen);
+    box-shadow: 0 0 8px var(--fx-lumen);
+}
+
+html:not(.light) .fx-ice-label--air {
+    background: rgba(8, 26, 48, 0.82);
+    color: var(--fx-foam);
+}
+
+.fx-ice__edge {
+    stroke: rgba(11, 34, 50, 0.3);
+}
+
+html:not(.light) .fx-ice__edge {
+    stroke: rgba(210, 235, 248, 0.35);
+}
+
+/* -------------------------------------------------------------------------
+   About: the sunlight zone
+   ------------------------------------------------------------------------- */
+
+.fx-about__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: clamp(40px, 6vw, 110px);
+    align-items: start;
+}
+
+.fx-about__text p:first-child {
+    color: var(--fx-fg);
+    font-size: clamp(21px, 1.85vw, 26px);
+    line-height: 1.45;
+}
+
+.fx-readings {
+    display: grid;
+    margin: 0;
+}
+
+.fx-readings div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0 14px;
+    border-top: 1px solid var(--fx-line-2);
+}
+
+.fx-readings div:last-child {
+    border-bottom: 1px solid var(--fx-line-2);
+}
+
+.fx-readings dt {
+    max-width: 14ch;
+    color: var(--fx-fg-2);
+    font: 650 11.5px/1.35 var(--fx-ui);
+    font-stretch: 110%;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.fx-readings dd {
+    margin: 0;
+    color: var(--fx-fg);
+    font: 780 clamp(40px, 4.4vw, 60px)/0.95 var(--fx-display);
+    font-stretch: 112%;
+    letter-spacing: -0.03em;
+}
+
+.fx-readings dd span {
+    color: var(--fx-buoy);
+}
+
+.fx-edu {
+    margin-top: 34px;
+}
+
+.fx-edu .fx-mini {
+    margin-bottom: 12px;
+    color: var(--fx-fg-3);
+}
+
+.fx-edu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fx-edu li {
+    display: grid;
+    gap: 3px;
+}
+
+.fx-edu strong {
+    font: 700 17px/1.3 var(--fx-ui);
+    font-stretch: 104%;
+}
+
+.fx-edu span {
+    color: var(--fx-fg-2);
+    font: 400 17px/1.45 var(--fx-read);
+}
+
+.fx-about__why {
+    margin: 30px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--fx-line);
+    color: var(--fx-fg-2);
+    font: 400 15px/1.55 var(--fx-read);
+}
+
+.fx-about__why b {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--fx-fg);
+    font: 700 11px/1.3 var(--fx-ui);
+    font-stretch: 110%;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.fx-edu .fx-edu__meta {
+    color: var(--fx-fg-3);
+    font: 500 13.5px/1.5 var(--fx-ui);
+}
+
+/* -------------------------------------------------------------------------
+   Work: the twilight zone. Every project is an iceberg.
+   ------------------------------------------------------------------------- */
+
+.fx-projects {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fx-proj article {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    box-shadow: 0 50px 90px -50px rgba(0, 8, 16, 0.75), 0 0 0 1px rgba(214, 240, 246, 0.08);
+}
+
+.fx-proj__air,
+.fx-proj__sea {
+    display: grid;
+    grid-template-columns: minmax(160px, 0.36fr) minmax(0, 1fr);
+    column-gap: clamp(24px, 3.4vw, 56px);
+    padding: 0 clamp(22px, 3.4vw, 48px);
+}
+
+.fx-proj__air {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--fx-air-bg) 92%, #ffffff), var(--fx-air-bg));
+    color: var(--fx-air-fg);
+}
+
+.fx-proj__top {
+    padding: clamp(26px, 3.4vw, 44px) 0 clamp(26px, 3vw, 38px);
+}
+
+.fx-proj__art--tip {
+    align-self: end;
+    padding: 0 4%;
+}
+
+.fx-proj__art--mass {
+    position: relative;
+    overflow: hidden;
+    padding: 0 4%;
+}
+
+.fx-proj__art--mass .fx-ice {
+    position: absolute;
+    top: 0;
+    left: 4%;
+    width: 92%;
+    opacity: 0.85;
+}
+
+.fx-proj__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin: 0 0 16px;
+    color: var(--fx-air-fg-2);
+    font: 650 12px/1.2 var(--fx-ui);
+    font-stretch: 108%;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.fx-proj__n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 32px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--fx-air-fg);
+    color: var(--fx-air-bg);
+    letter-spacing: 0.04em;
+}
+
+.fx-proj__title {
+    margin: 0;
+    font: 800 clamp(32px, 4.4vw, 60px)/0.98 var(--fx-display);
+    font-stretch: 110%;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+}
+
+.fx-proj__deck {
+    max-width: 46ch;
+    margin: 16px 0 0;
+    color: var(--fx-air-fg-2);
+    font: 400 clamp(19px, 1.7vw, 23px)/1.42 var(--fx-read);
+    text-wrap: pretty;
+}
+
+.fx-proj__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.fx-proj__links .fx-btn {
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 14px;
+}
+
+.fx-proj__links .fx-btn--line {
+    color: var(--fx-air-fg);
+    border-color: var(--fx-air-line);
+}
+
+.fx-proj__host {
+    min-width: 0;
+    overflow: hidden;
+    padding-left: 10px;
+    border-left: 1px solid currentColor;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    opacity: 0.7;
+}
+
+/* Buoy: is the live site answering right now? */
+.fx-buoy {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 0 auto;
+    padding: 6px 11px 6px 9px;
+    border: 1px solid var(--fx-air-line);
+    border-radius: 999px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+}
+
+.fx-buoy__light {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #8aa1ad;
+}
+
+.fx-buoy--live .fx-buoy__light {
+    background: var(--fx-live);
+}
+
+.fx-buoy--live .fx-buoy__light::after,
+.fx-buoy--checking .fx-buoy__light::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: fx-beacon 2s ease-out infinite;
+}
+
+.fx-buoy--silent .fx-buoy__light {
+    background: #d99a2b;
+}
+
+.fx-buoy--none .fx-buoy__light {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px #8aa1ad;
+}
+
+@keyframes fx-beacon {
+    0% {
+        opacity: 0.8;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(3);
+    }
+}
+
+/* The waterline through the card */
+.fx-proj__line {
+    position: relative;
+    height: 0;
+}
+
+.fx-proj__line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -0.5px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+}
+
+html:not(.light) .fx-proj__line::before {
+    background: rgba(170, 215, 235, 0.5);
+}
+
+.fx-proj__line span {
+    position: absolute;
+    right: clamp(22px, 3.4vw, 48px);
+    top: 8px;
+    color: var(--fx-foam-3);
+    font: 650 10px/1 var(--fx-ui);
+    letter-spacing: 0.14em;
+}
+
+.fx-proj__sea {
+    background: linear-gradient(to bottom, rgba(40, 120, 150, 0.55), rgba(8, 44, 66, 0.72) 55%, rgba(4, 26, 42, 0.86));
+    color: var(--fx-foam);
+}
+
+html:not(.light) .fx-proj__sea {
+    background: linear-gradient(to bottom, rgba(22, 80, 104, 0.55), rgba(6, 34, 52, 0.8) 60%, rgba(3, 20, 34, 0.9));
+}
+
+.fx-proj__bottom {
+    padding: clamp(30px, 3.6vw, 46px) 0 clamp(30px, 3.6vw, 46px);
+}
+
+.fx-proj__label {
+    margin-bottom: 16px;
+    color: var(--fx-lumen);
+}
+
+.fx-proj__body p {
+    font-size: clamp(17px, 1.35vw, 19px);
+}
+
+.fx-proj__body {
+    max-width: 62ch;
+    margin-bottom: 26px;
+}
+
+.fx-work__more {
+    margin: clamp(32px, 4vw, 52px) 0 0;
+}
+
+/* -------------------------------------------------------------------------
+   Experience: the midnight zone. A dive profile, then the log.
+   ------------------------------------------------------------------------- */
+
+.fx-profile {
+    margin: 0 0 clamp(52px, 7vw, 96px);
+    padding: 22px clamp(18px, 2.6vw, 32px) 16px;
+    border: 1px solid var(--fx-line);
+    border-radius: 18px;
+    background: rgba(2, 16, 28, 0.32);
+}
+
+.fx-profile figcaption {
+    margin-bottom: 14px;
+    color: var(--fx-fg-3);
+}
+
+.fx-profile__plot {
+    position: relative;
+}
+
+.fx-profile__grid {
+    position: absolute;
+    inset: 0 0 28px;
+    pointer-events: none;
+}
+
+.fx-profile__grid span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(214, 240, 246, 0.06);
+}
+
+.fx-profile__grid span.is-year {
+    background: rgba(214, 240, 246, 0.18);
+}
+
+.fx-profile__grid .fx-profile__now {
+    background: rgba(95, 240, 208, 0.5);
+}
+
+.fx-profile__now b {
+    position: absolute;
+    top: -2px;
+    left: 6px;
+    color: var(--fx-lumen);
+    font: 700 10px/1 var(--fx-ui);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.fx-profile__rows {
+    position: relative;
+    margin: 0;
+    padding: 12px 0 0;
+    list-style: none;
+}
+
+.fx-profile__rows li {
+    position: relative;
+    height: 52px;
+}
+
+.fx-profile__name {
+    position: absolute;
+    top: 6px;
+    color: var(--fx-fg-2);
+    font: 600 12.5px/1.2 var(--fx-ui);
+    font-stretch: 104%;
+    white-space: nowrap;
+}
+
+.fx-profile__bar {
+    position: absolute;
+    top: 27px;
+    height: 10px;
+    min-width: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: var(--fx-lumen);
+    box-shadow: 0 0 16px rgba(95, 240, 208, 0.28);
+    cursor: pointer;
+    transition: box-shadow 0.25s, filter 0.25s;
+}
+
+/* A bigger hit target than the mark */
+.fx-profile__bar::before {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
+}
+
+.fx-profile__bar.is-hover {
+    box-shadow: 0 0 0 2px #041c30, 0 0 0 3px var(--fx-lumen), 0 0 26px rgba(95, 240, 208, 0.6);
+}
+
+.fx-profile__bar i {
+    position: absolute;
+    top: 50%;
+    right: -6px;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: var(--fx-lumen);
+    box-shadow: 0 0 0 2px #05213a;
+}
+
+.fx-profile__bar i::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--fx-lumen);
+    animation: fx-beacon 2.4s ease-out infinite;
+}
+
+.fx-profile__tip {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    gap: 3px;
+    min-width: 210px;
+    padding: 11px 14px 12px;
+    border: 1px solid var(--fx-line-2);
+    border-radius: 12px;
+    background: rgba(3, 22, 38, 0.96);
+    box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.6);
+    color: var(--fx-foam-2);
+    font: 500 13px/1.35 var(--fx-ui);
+    pointer-events: none;
+    transform: translate(-50%, -6px);
+}
+
+.fx-profile__tip strong {
+    color: var(--fx-foam);
+    font-size: 14px;
+}
+
+.fx-profile__axis {
+    position: relative;
+    height: 22px;
+    margin-top: 6px;
+    color: var(--fx-fg-3);
+    font: 600 11px/1 var(--fx-ui);
+}
+
+.fx-profile__axis span {
+    position: absolute;
+    top: 6px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.fx-profile__axis span.is-year {
+    color: var(--fx-fg-2);
+}
+
+.fx-log {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fx-log__entry {
+    display: grid;
+    grid-template-columns: minmax(170px, 0.3fr) minmax(0, 1fr);
+    gap: 12px clamp(24px, 5vw, 80px);
+    padding: clamp(32px, 4.4vw, 52px) 0;
+    border-top: 1px solid var(--fx-line);
+}
+
+.fx-log__entry:last-child {
+    border-bottom: 1px solid var(--fx-line);
+}
+
+.fx-log__when {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    color: var(--fx-fg-3);
+    font: 550 14px/1.35 var(--fx-ui);
+}
+
+.fx-log__dive {
+    color: var(--fx-lumen);
+    font: 700 11.5px/1 var(--fx-ui);
+    font-stretch: 112%;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.fx-log__company {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin: 0;
+    font: 780 clamp(28px, 3.2vw, 42px)/1.02 var(--fx-display);
+    font-stretch: 108%;
+    letter-spacing: -0.025em;
+}
+
+.fx-log__now {
+    padding: 5px 9px 4px;
+    border: 1px solid var(--fx-lumen);
+    border-radius: 999px;
+    color: var(--fx-lumen);
+    font: 700 10.5px/1 var(--fx-ui);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.fx-log__role {
+    margin: 8px 0 18px;
+    color: var(--fx-fg);
+    font: 600 16px/1.35 var(--fx-ui);
+}
+
+.fx-log__summary {
+    max-width: 58ch;
+    margin: 0 0 18px;
+    color: var(--fx-fg);
+    font: 400 clamp(19px, 1.6vw, 22px)/1.45 var(--fx-read);
+}
+
+.fx-log__points {
+    display: grid;
+    gap: 12px;
+    max-width: 68ch;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+
+.fx-log__points li {
+    position: relative;
+    padding-left: 24px;
+    color: var(--fx-fg-2);
+    font: 400 17px/1.55 var(--fx-read);
+}
+
+.fx-log__points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 11px;
+    height: 1px;
+    background: var(--fx-lumen);
+}
+
+/* -------------------------------------------------------------------------
+   Stack: the abyss. Every tool is a small light.
+   ------------------------------------------------------------------------- */
+
+.fx-colonies {
+    display: grid;
+    border-bottom: 1px solid var(--fx-line);
+}
+
+/* A colony is one row of a specimen catalogue: what it is on the left, the
+   lights themselves on the right. Rows never leave holes, however many
+   tools a group has. */
+.fx-colony {
+    display: grid;
+    grid-template-columns: minmax(200px, 0.3fr) 1fr;
+    gap: 14px clamp(28px, 4vw, 64px);
+    align-items: start;
+    padding: clamp(26px, 3vw, 36px) 0;
+    border-top: 1px solid var(--fx-line);
+}
+
+.fx-colony__name {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+    color: var(--fx-fg);
+    font: 700 13px/1.1 var(--fx-ui);
+    font-stretch: 112%;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.fx-colony__name span {
+    color: var(--fx-fg-3);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+}
+
+.fx-colony__note {
+    margin: 10px 0 0;
+    color: var(--fx-fg-3);
+    font: italic 400 16px/1.4 var(--fx-read);
+}
+
+.fx-colony__head {
+    padding-top: 9px;
+}
+
+.fx-colony ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fx-light {
+    --near: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    padding: 8px 15px 8px 13px;
+    border: 1px solid rgba(95, 240, 208, calc(0.1 + var(--near) * 0.3));
+    border-radius: 999px;
+    background: rgba(95, 240, 208, calc(0.025 + var(--glow) * 0.03 + var(--near) * 0.06));
+    color: rgba(226, 245, 248, calc(0.66 + var(--glow) * 0.34));
+    font: 550 15px/1.25 var(--fx-ui);
+    font-stretch: 102%;
+    transition: border-color 0.35s var(--fx-ease), background-color 0.35s var(--fx-ease);
+}
+
+.fx-orb {
+    position: relative;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fx-lumen);
+    opacity: calc(0.32 + var(--glow) * 0.68);
+    box-shadow: 0 0 calc(4px + var(--glow) * 10px + var(--near) * 22px) calc(var(--near) * 4px) rgba(95, 240, 208, calc(0.3 + var(--glow) * 0.3 + var(--near) * 0.4));
+    transform: scale(calc(1 + var(--near) * 0.6));
+    transition: transform 0.35s var(--fx-ease), box-shadow 0.35s var(--fx-ease), opacity 0.35s;
+    animation: fx-breathe 5.5s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.43s);
+}
+
+.fx-light:hover,
+.fx-light:hover .fx-orb {
+    --near: 1;
+}
+
+@keyframes fx-breathe {
+    0%,
+    100% {
+        filter: brightness(0.85);
+    }
+    50% {
+        filter: brightness(1.25);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Notes (in the trenches) and note lists
+   ------------------------------------------------------------------------- */
+
+.fx-entries {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--fx-line);
+}
+
+.fx-entries li {
+    border-bottom: 1px solid var(--fx-line);
+}
+
+.fx-entries a {
+    display: grid;
+    gap: 8px;
+    padding: 28px 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.fx-entries__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    color: var(--fx-fg-3);
+    font: 600 12px/1.2 var(--fx-ui);
+    letter-spacing: 0.06em;
+}
+
+.fx-entries__meta span {
+    color: var(--fx-lumen);
+}
+
+.fx-entries__title {
+    font: 760 clamp(24px, 2.8vw, 34px)/1.1 var(--fx-display);
+    font-stretch: 106%;
+    letter-spacing: -0.02em;
+    transition: color 0.2s;
+}
+
+.fx-entries a:hover .fx-entries__title {
+    color: var(--fx-lumen);
+}
+
+.fx-entries__excerpt {
+    max-width: 66ch;
+    color: var(--fx-fg-2);
+    font: 400 18px/1.5 var(--fx-read);
+}
+
+/* -------------------------------------------------------------------------
+   Contact: the sea floor
+   ------------------------------------------------------------------------- */
+
+.fx-floor {
+    padding-bottom: 0;
+}
+
+.fx-floor .fx-head__lede {
+    max-width: 62ch;
+}
+
+.fx-floor__readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 0 0 20px !important;
+    color: var(--fx-lumen) !important;
+    font: 650 12px/1.3 var(--fx-ui) !important;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.fx-floor__readout span + span::before {
+    content: '·';
+    margin-right: 22px;
+    margin-left: -11px;
+    opacity: 0.5;
+}
+
+.fx-signal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 18px;
+    margin: 0 0 26px;
+}
+
+.fx-signal__email {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(10px, 1.4vw, 18px);
+    max-width: 100%;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--fx-lumen);
+    color: var(--fx-fg);
+    font: 760 clamp(22px, 4.4vw, 58px)/1.05 var(--fx-display);
+    font-stretch: 104%;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color 0.25s;
+}
+
+.fx-signal__email svg {
+    flex: none;
+    width: 0.62em;
+    height: 0.62em;
+    color: var(--fx-lumen);
+}
+
+.fx-signal__email:hover {
+    color: var(--fx-lumen);
+}
+
+.fx-signal__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--fx-line-2);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fx-fg);
+    font: 600 14px/1 var(--fx-ui);
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.fx-signal__copy svg {
+    width: 16px;
+    height: 16px;
+}
+
+.fx-signal__copy:hover {
+    border-color: var(--fx-lumen);
+}
+
+.fx-signal.is-sent .fx-signal__copy {
+    border-color: var(--fx-lumen);
+    color: var(--fx-lumen);
+}
+
+.fx-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fx-socials a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--fx-line-2);
+    border-radius: 999px;
+    color: var(--fx-fg);
+    font: 600 14px/1 var(--fx-ui);
+    text-decoration: none;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.fx-socials a:hover {
+    border-color: var(--fx-lumen);
+    background: rgba(95, 240, 208, 0.08);
+}
+
+.fx-socials svg {
+    width: 16px;
+    height: 16px;
+}
+
+.fx-socials__arrow {
+    opacity: 0.55;
+}
+
+.fx-seabed {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: clamp(230px, 26vw, 360px);
+    margin-top: clamp(40px, 7vw, 100px);
+}
+
+.fx-seabed__chart path {
+    fill: none;
+    stroke: rgba(130, 205, 225, 0.09);
+    stroke-width: 1;
+}
+
+.fx-seabed__chart path.is-major {
+    stroke: rgba(130, 205, 225, 0.2);
+}
+
+.fx-seabed__floor {
+    stroke: rgba(130, 205, 225, 0.22);
+    stroke-width: 1;
+}
+
+.fx-seabed__cable {
+    fill: none;
+    stroke: #0b2331;
+    stroke-width: 7;
+    stroke-linecap: round;
+}
+
+.fx-seabed__core {
+    fill: none;
+    stroke: rgba(95, 240, 208, 0.22);
+    stroke-width: 1.4;
+}
+
+.fx-seabed__pulse {
+    fill: none;
+    stroke: var(--fx-lumen);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 46 1000;
+    stroke-dashoffset: 1046;
+    animation: fx-pulse 4.4s linear infinite;
+}
+
+.fx-floor:has(.fx-signal__email:hover) .fx-seabed__pulse,
+.fx-floor:has(.fx-signal__copy:hover) .fx-seabed__pulse,
+.fx-signal.is-sent ~ .fx-seabed .fx-seabed__pulse {
+    animation-duration: 1.3s;
+}
+
+@keyframes fx-pulse {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.fx-seabed__deep path {
+    stroke: rgba(214, 240, 246, 0.4);
+    stroke-width: 1;
+}
+
+.fx-seabed__deep circle {
+    fill: var(--fx-buoy);
+}
+
+.fx-seabed__deep text {
+    fill: var(--fx-foam-2);
+    font: 650 11px var(--fx-ui);
+    letter-spacing: 0.12em;
+    text-anchor: end;
+    text-transform: uppercase;
+}
+
+.fx-footer {
+    position: relative;
+    z-index: 1;
+    padding: 6px 0 40px;
+    background: var(--fx-floor-2);
+    color: var(--fx-foam-2);
+}
+
+.fx-footer__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-top: 22px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(214, 240, 246, 0.1);
+}
+
+.fx-footer__row p {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    color: var(--fx-foam);
+    font: 650 15px/1.3 var(--fx-ui);
+}
+
+.fx-footer__row span {
+    color: var(--fx-foam-3);
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.fx-footer__up {
+    color: var(--fx-foam) !important;
+}
+
+.fx-footer__note {
+    margin-top: 18px !important;
+    color: var(--fx-foam-3);
+    font: 500 12.5px/1.6 var(--fx-ui);
+}
+
+/* -------------------------------------------------------------------------
+   Pages other than home
+   ------------------------------------------------------------------------- */
+
+.fx-page {
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(to bottom, var(--fx-twi-1), var(--fx-mid-2) 55%, var(--fx-aby-2));
+}
+
+.fx-page--surface {
+    background: linear-gradient(to bottom, var(--fx-sky-1), var(--fx-sky-3) 46%, var(--fx-sky-2));
+    --fx-fg: var(--fx-ink);
+    --fx-fg-2: var(--fx-ink-2);
+    --fx-fg-3: var(--fx-ink-3);
+    --fx-line: rgba(11, 34, 50, 0.14);
+    --fx-line-2: rgba(11, 34, 50, 0.3);
+    --fx-accent: var(--fx-buoy);
+    --fx-focus: var(--fx-ink);
+}
+
+html:not(.light) .fx-page--surface {
+    --fx-line: rgba(214, 240, 246, 0.14);
+    --fx-line-2: rgba(214, 240, 246, 0.3);
+    --fx-focus: var(--fx-lumen);
+}
+
+.fx-page__main {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    width: 100%;
+    max-width: calc(var(--fx-max) + var(--fx-gutter) * 2);
+    margin: 0 auto;
+    padding: calc(var(--fx-bar) + clamp(28px, 5vw, 56px)) var(--fx-gutter) clamp(80px, 10vw, 140px);
+}
+
+.fx-page__main.is-narrow {
+    max-width: calc(780px + var(--fx-gutter) * 2);
+}
+
+.fx-page__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.fx-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--fx-fg-2);
+    font: 600 14px/1 var(--fx-ui);
+    text-decoration: none;
+}
+
+.fx-back:hover {
+    color: var(--fx-fg);
+}
+
+.fx-back svg {
+    width: 16px;
+    height: 16px;
+}
+
+.fx-page__depth {
+    color: var(--fx-fg-3);
+    font: 650 11px/1 var(--fx-ui);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.fx-page__head {
+    padding-top: clamp(40px, 6vw, 80px);
+}
+
+.fx-page__head .fx-head__title {
+    max-width: 20ch;
+}
+
+.fx-page--surface .fx-head__label {
+    color: var(--fx-fg-2);
+}
+
+.fx-empty {
+    display: grid;
+    justify-items: start;
+    gap: 22px;
+}
+
+.fx-lost .fx-ctas {
+    margin-top: 34px;
+}
+
+.fx-article__tag {
+    color: var(--fx-fg-3);
+}
+
+.fx-article .fx-head__label {
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.fx-article__cover {
+    display: block;
+    width: 100%;
+    margin: 0 0 40px;
+    border-radius: 16px;
+}
+
+.fx-article__body p,
+.fx-article__body li {
+    color: var(--fx-fg-2);
+    font: 400 20px/1.65 var(--fx-read);
+}
+
+.fx-article__body h2,
+.fx-article__body h3,
+.fx-article__body h4 {
+    margin: 1.8em 0 0.5em;
+    color: var(--fx-fg);
+    font-family: var(--fx-display);
+    font-weight: 760;
+    font-stretch: 106%;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.fx-article__body h2 {
+    font-size: 32px;
+}
+
+.fx-article__body h3 {
+    font-size: 25px;
+}
+
+.fx-article__body h4 {
+    font-size: 20px;
+}
+
+.fx-article__body a {
+    color: var(--fx-fg);
+    text-decoration-color: var(--fx-lumen);
+    text-underline-offset: 4px;
+}
+
+.fx-article__body ul,
+.fx-article__body ol {
+    margin: 0 0 1.2em;
+    padding-left: 1.3em;
+}
+
+.fx-article__body blockquote {
+    margin: 1.6em 0;
+    padding-left: 22px;
+    border-left: 2px solid var(--fx-lumen);
+    color: var(--fx-fg);
+    font: italic 400 22px/1.5 var(--fx-read);
+}
+
+.fx-article__body code {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(214, 240, 246, 0.1);
+    font: 500 0.82em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.fx-article__body pre {
+    overflow-x: auto;
+    margin: 1.6em 0;
+    padding: 20px 22px;
+    border: 1px solid var(--fx-line);
+    border-radius: 14px;
+    background: rgba(1, 12, 22, 0.7);
+}
+
+.fx-article__body pre code {
+    padding: 0;
+    background: none;
+    font-size: 14px;
+}
+
+.fx-article__body img {
+    max-width: 100%;
+    border-radius: 12px;
+}
+
+.fx-article__body hr {
+    margin: 2.4em 0;
+    border: 0;
+    border-top: 1px solid var(--fx-line);
+}
+
+.fx-resume__head {
+    display: grid;
+    gap: 0;
+}
+
+.fx-resume__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+}
+
+.fx-page--surface .fx-btn--line {
+    color: var(--fx-fg);
+}
+
+.fx-resume__frame {
+    overflow: hidden;
+    min-height: 60vh;
+    border: 1px solid var(--fx-line-2);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 40px 80px -50px rgba(11, 34, 50, 0.55);
+}
+
+.fx-resume__frame .fx-status {
+    padding: 28px;
+    color: #2d4757;
+}
+
+.fx-resume__frame iframe {
+    display: block;
+    width: 100%;
+    height: max(80vh, 640px);
+    border: 0;
+}
+
+.fx-pagefoot {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--fx-line);
+    color: var(--fx-fg-2);
+}
+
+.fx-pagefoot__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 26px;
+    padding-bottom: 32px;
+    font: 500 14px/1.4 var(--fx-ui);
+}
+
+.fx-pagefoot p {
+    margin: 0;
+}
+
+.fx-pagefoot ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fx-pagefoot a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.fx-pagefoot a:hover {
+    color: var(--fx-fg);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* -------------------------------------------------------------------------
+   Smaller screens
+   ------------------------------------------------------------------------- */
+
+@media (max-width: 1239px) {
+    .fx-hero__ice {
+        left: auto;
+        right: 2vw;
+        width: min(52vw, 560px);
+    }
+
+    .fx-ice-label--air {
+        left: auto;
+        right: 0;
+        bottom: auto;
+        top: 22px;
+    }
+}
+
+@media (max-width: 900px) {
+    .fx-about__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fx-colony {
+        grid-template-columns: 1fr;
+    }
+
+    .fx-colony__head {
+        padding-top: 0;
+    }
+
+    .fx-log__entry {
+        grid-template-columns: 1fr;
+    }
+
+    .fx-log__when {
+        grid-auto-flow: column;
+        justify-content: start;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .fx-hero__below {
+        max-width: 640px;
+    }
+}
+
+@media (max-width: 760px) {
+    .fx-hero {
+        padding-top: calc(var(--fx-bar) + 72px);
+        min-height: max(680px, 100svh);
+    }
+
+    /* The diagram labels need room beside the iceberg; on a phone the
+       iceberg sits behind the type, so About explains it instead. */
+    .fx-ice-label,
+    .fx-surface__mark {
+        display: none;
+    }
+
+    .fx-isobath {
+        gap: 12px;
+        white-space: nowrap;
+    }
+
+    .fx-isobath__zone small {
+        display: none;
+    }
+
+    /* On a phone the sky is a thin strip under the top bar. */
+    .fx-sky__sun {
+        top: 54px;
+        right: -20px;
+        width: 150px;
+        height: 150px;
+    }
+
+    html:not(.light) .fx-sky__moon {
+        top: 86px;
+        right: 28px;
+        width: 34px;
+        height: 34px;
+        box-shadow: inset -8px 5px 0 0 #e9f2f6;
+    }
+
+    /* The seabed is wider than a phone: slide it so the trench sits in view,
+       and set its labels larger, since the drawing is scaled down. */
+    .fx-seabed {
+        width: calc(100% + 110px);
+        margin-left: -110px;
+    }
+
+    .fx-seabed__deep text {
+        font-size: 16px;
+    }
+
+    .fx-hero__ice {
+        right: -14vw;
+        width: 78vw;
+    }
+
+    .fx-hero__mass {
+        opacity: 0.55;
+    }
+
+    .fx-hero__below {
+        max-width: none;
+    }
+
+    .fx-hero__meta {
+        gap: 14px 28px;
+    }
+
+    .fx-hero__meta .fx-hero__cue {
+        display: none;
+    }
+
+    .fx-proj__air,
+    .fx-proj__sea {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fx-proj__air {
+        position: relative;
+    }
+
+    .fx-proj__art--tip {
+        position: absolute;
+        right: 14px;
+        bottom: 0;
+        width: 150px;
+        padding: 0;
+    }
+
+    .fx-proj__top {
+        padding-bottom: 56px;
+    }
+
+    .fx-proj__sea {
+        position: relative;
+    }
+
+    .fx-proj__art--mass {
+        position: absolute;
+        top: 0;
+        right: 14px;
+        bottom: 0;
+        width: 150px;
+        padding: 0;
+    }
+
+    .fx-proj__art--mass .fx-ice {
+        left: 0;
+        width: 100%;
+        opacity: 0.35;
+    }
+
+    .fx-proj__bottom {
+        position: relative;
+    }
+
+    .fx-buoy {
+        margin-left: 0;
+    }
+
+    .fx-profile__name {
+        font-size: 11.5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fx-reveal {
+        transform: none;
+        transition: opacity 0.4s linear;
+    }
+
+    .fx-rays i,
+    .fx-surface__swell,
+    .fx-sky__stars,
+    .fx-aurora path,
+    .fx-orb,
+    .fx-cue::after,
+    .fx-buoy__light::after,
+    .fx-profile__bar i::after {
+        animation: none;
+    }
+
+    .fx-btn,
+    .fx-orb,
+    .fx-menu li {
+        transition: none;
+    }
+}
+
+@media print {
+    .fx-bar,
+    .fx-gauge,
+    .fx-water,
+    .fx-menu,
+    .fx-seabed,
+    .fx-hero__ice,
+    .fx-rays {
+        display: none !important;
+    }
+
+    .fx-reveal {
+        opacity: 1;
+        transform: none;
+    }
+}

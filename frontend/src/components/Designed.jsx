@@ -1,23 +1,26 @@
 import { Suspense } from 'react';
 import { useSettings } from '../context/SettingsContext';
 
-// A plain page in the theme's background colour while the design (or its code) loads.
-export const BootScreen = () => {
-    const light = typeof document !== 'undefined' && document.documentElement.classList.contains('light');
-    return (
-        <div
-            aria-busy="true"
-            aria-label="Loading"
-            style={{ position: 'fixed', inset: 0, background: light ? '#f4f3ef' : '#0b0b0c' }}
-        />
-    );
+// The colour each design's pages open on, so loading never flashes another design.
+const BOOT = {
+    fathom: { light: '#c4dbe6', dark: '#030915' },
+    default: { light: '#f4f3ef', dark: '#0b0b0c' },
 };
 
-// Renders the page from whichever design the CMS has selected.
-const Designed = ({ ascii: Ascii, classic: Classic }) => {
+// A plain page in the theme's background colour while the design (or its code) loads.
+export const BootScreen = () => {
+    const { design, ready } = useSettings();
+    const light = typeof document !== 'undefined' && document.documentElement.classList.contains('light');
+    const colors = (ready && BOOT[design]) || BOOT.default;
+    return <div aria-busy="true" aria-label="Loading" style={{ position: 'fixed', inset: 0, background: light ? colors.light : colors.dark }} />;
+};
+
+// Renders the page from whichever design the CMS has selected (ASCII when unknown).
+const Designed = ({ ascii, classic, fathom }) => {
     const { design, ready } = useSettings();
     if (!ready) return <BootScreen />;
-    const Page = design === 'classic' ? Classic : Ascii;
+    const pages = { ascii, classic, fathom };
+    const Page = pages[design] || ascii;
     return (
         <Suspense fallback={<BootScreen />}>
             <Page />
