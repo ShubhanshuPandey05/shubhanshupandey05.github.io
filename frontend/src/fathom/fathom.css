@@ -1794,6 +1794,11 @@ html:not(.light) .fx-ice__edge {
     color: var(--fx-buoy);
 }
 
+/* Buoy orange is too light on sunlit water; a deep rust keeps 3:1. */
+html.light .fx .fx-lit .fx-readings dd span {
+    color: #8a2a0a;
+}
+
 .fx-edu {
     margin-top: 34px;
 }
