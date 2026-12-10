@@ -510,6 +510,24 @@ html:not(.light) .mo-tile--inv {
     pointer-events: none;
 }
 
+/* Once the page scrolls, a soft fade covers the strip above the pill,
+   so content sliding underneath never peeks out over it. */
+.mo-bar::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    height: 52px;
+    background: linear-gradient(var(--mo-bg) 24%, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.mo-bar.is-scrolled::before {
+    opacity: 1;
+}
+
 .mo-bar__pill {
     position: relative;
     z-index: 2;
