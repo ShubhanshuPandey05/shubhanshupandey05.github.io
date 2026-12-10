@@ -8,11 +8,13 @@ import PortraitPreview from '../../components/admin/PortraitPreview';
 import { Card, PageHeader, Spinner, errorText, useToast } from '../../components/admin/ui';
 import classicThumb from './assets/design-classic.webp';
 import fathomThumb from './assets/design-fathom.webp';
+import mosaicThumb from './assets/design-mosaic.webp';
 
 const DESIGNS = {
     ascii: { badge: 'ASCII design', line: 'The ASCII design is live: your portrait in characters, rewritten by scrolling.' },
     classic: { badge: 'Classic design', line: 'The classic design is live: particle name, playable demos and the terminal.' },
     fathom: { badge: 'Fathom design', line: 'The Fathom design is live: a dive from the surface to the sea floor, with every project drawn as an iceberg.' },
+    mosaic: { badge: 'Mosaic design', line: 'The Mosaic design is live: a bento profile, a project index with trailing previews and a ⌘K menu.' },
 };
 
 const greeting = () => {
@@ -114,7 +116,7 @@ const Dashboard = () => {
                     <p>{live.line}</p>
                     <div className="cms-hero__live">
                         <span className="cms-badge cms-badge--live">{live.badge}</span>
-                        {design === 'ascii' && <span className="cms-badge">{portrait.label} portrait</span>}
+                        {(design === 'ascii' || design === 'mosaic') && <span className="cms-badge">{portrait.label} portrait</span>}
                         {!settings.available && <span className="cms-badge cms-badge--warn">Settings API not deployed</span>}
                     </div>
                     <Link to="/admin/appearance" className="cms-btn cms-btn--primary">
@@ -126,7 +128,7 @@ const Dashboard = () => {
                         <PortraitPreview url={portrait.url} rows={64} />
                     ) : (
                         <img
-                            src={design === 'fathom' ? fathomThumb : classicThumb}
+                            src={{ fathom: fathomThumb, mosaic: mosaicThumb }[design] || classicThumb}
                             alt=""
                             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                         />
@@ -170,7 +172,7 @@ const Dashboard = () => {
                     <Link to="/admin/appearance">
                         <FiLayout />
                         <span>
-                            Switch design<small>ASCII, Classic or Fathom</small>
+                            Switch design<small>ASCII, Classic, Fathom or Mosaic</small>
                         </span>
                     </Link>
                     <Link to="/admin/about">

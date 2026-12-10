@@ -4,6 +4,7 @@ import { useSettings } from '../context/SettingsContext';
 // The colour each design's pages open on, so loading never flashes another design.
 const BOOT = {
     fathom: { light: '#c4dbe6', dark: '#030915' },
+    mosaic: { light: '#ecece7', dark: '#0b0b0a' },
     default: { light: '#f4f3ef', dark: '#0b0b0c' },
 };
 
@@ -16,10 +17,10 @@ export const BootScreen = () => {
 };
 
 // Renders the page from whichever design the CMS has selected (ASCII when unknown).
-const Designed = ({ ascii, classic, fathom }) => {
+const Designed = ({ ascii, classic, fathom, mosaic }) => {
     const { design, ready } = useSettings();
     if (!ready) return <BootScreen />;
-    const pages = { ascii, classic, fathom };
+    const pages = { ascii, classic, fathom, mosaic };
     const Page = pages[design] || ascii;
     return (
         <Suspense fallback={<BootScreen />}>

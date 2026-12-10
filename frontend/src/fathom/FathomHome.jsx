@@ -8,7 +8,7 @@ import Experience from './sections/Experience';
 import Stack from './sections/Stack';
 import Notes from './sections/Notes';
 import Contact from './sections/Contact';
-import { useHomeData } from './useHomeData';
+import { useHomeData } from '../data/useHomeData';
 import { useHashScroll, useTitle } from './lib';
 import * as content from '../data/content';
 

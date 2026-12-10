@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import api from '../utils/api';
-import * as content from '../data/content';
-import { curate, experienceFrom, prefaceFrom } from '../data/live';
+import * as content from './content';
+import { curate, experienceFrom, prefaceFrom } from './live';
 
 const EMPTY = { about: null, socials: [], blogs: [], projects: [], skills: [], experience: [] };
 const byOrder = (list) => [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
 /*
- * The home page's content: the curated copy renders straight away, and live
+ * The home page’s content for the Fathom and Mosaic designs: the curated copy renders straight away, and live
  * CMS data replaces it as it arrives (the same rules the other designs use).
  */
 export const useHomeData = () => {

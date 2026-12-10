@@ -6,7 +6,7 @@ import { SettingsProvider, useSettings } from './context/SettingsContext';
 import Designed, { BootScreen, PreviewBadge } from './components/Designed';
 import WorkPage from './pages/WorkPage';
 
-// Three designs for the public site; the CMS picks one (Appearance page). Each loads only when used.
+// Four designs for the public site; the CMS picks one (Appearance page). Each loads only when used.
 const AsciiHome = lazy(() => import('./ascii/AsciiHome'));
 const AsciiBlog = lazy(() => import('./ascii/pages/BlogPage'));
 const AsciiPost = lazy(() => import('./ascii/pages/BlogPost'));
@@ -23,6 +23,11 @@ const FathomBlog = lazy(() => import('./fathom/pages/BlogPage'));
 const FathomPost = lazy(() => import('./fathom/pages/BlogPost'));
 const FathomResume = lazy(() => import('./fathom/pages/ResumeViewer'));
 const FathomNotFound = lazy(() => import('./fathom/pages/NotFound'));
+const MosaicHome = lazy(() => import('./mosaic/MosaicHome'));
+const MosaicBlog = lazy(() => import('./mosaic/pages/BlogPage'));
+const MosaicPost = lazy(() => import('./mosaic/pages/BlogPost'));
+const MosaicResume = lazy(() => import('./mosaic/pages/ResumeViewer'));
+const MosaicNotFound = lazy(() => import('./mosaic/pages/NotFound'));
 
 // The CMS.
 const Login = lazy(() => import('./pages/admin/Login'));
@@ -58,11 +63,11 @@ function App() {
                         <Suspense fallback={<BootScreen />}>
                             <Routes>
                                 {/* Public portfolio */}
-                                <Route path="/" element={<Designed ascii={AsciiHome} classic={ClassicHome} fathom={FathomHome} />} />
+                                <Route path="/" element={<Designed ascii={AsciiHome} classic={ClassicHome} fathom={FathomHome} mosaic={MosaicHome} />} />
                                 <Route path="/work" element={<WorkPage />} />
-                                <Route path="/blog" element={<Designed ascii={AsciiBlog} classic={ClassicBlog} fathom={FathomBlog} />} />
-                                <Route path="/blog/:slug" element={<Designed ascii={AsciiPost} classic={ClassicPost} fathom={FathomPost} />} />
-                                <Route path="/resume" element={<Designed ascii={AsciiResume} classic={ClassicResume} fathom={FathomResume} />} />
+                                <Route path="/blog" element={<Designed ascii={AsciiBlog} classic={ClassicBlog} fathom={FathomBlog} mosaic={MosaicBlog} />} />
+                                <Route path="/blog/:slug" element={<Designed ascii={AsciiPost} classic={ClassicPost} fathom={FathomPost} mosaic={MosaicPost} />} />
+                                <Route path="/resume" element={<Designed ascii={AsciiResume} classic={ClassicResume} fathom={FathomResume} mosaic={MosaicResume} />} />
 
                                 {/* CMS */}
                                 <Route path="/admin/login" element={<Login />} />
@@ -76,7 +81,7 @@ function App() {
                                     <Route path="blogs" element={<ManageBlogs />} />
                                 </Route>
 
-                                <Route path="*" element={<Designed ascii={AsciiNotFound} classic={ClassicNotFound} fathom={FathomNotFound} />} />
+                                <Route path="*" element={<Designed ascii={AsciiNotFound} classic={ClassicNotFound} fathom={FathomNotFound} mosaic={MosaicNotFound} />} />
                             </Routes>
                         </Suspense>
                     </Router>
