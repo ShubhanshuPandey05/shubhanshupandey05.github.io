@@ -6,6 +6,8 @@ import PortraitPreview from '../../components/admin/PortraitPreview';
 import { Card, PageHeader, SaveBar, errorText, useToast } from '../../components/admin/ui';
 import asciiThumb from './assets/design-ascii.webp';
 import classicThumb from './assets/design-classic.webp';
+import fathomThumb from './assets/design-fathom.webp';
+import mosaicThumb from './assets/design-mosaic.webp';
 
 const DESIGN_OPTIONS = [
     {
@@ -20,7 +22,22 @@ const DESIGN_OPTIONS = [
         thumb: classicThumb,
         about: 'The interactive design from the main branch: particle name, playable project demos, a terminal and ambient music.',
     },
+    {
+        id: 'fathom',
+        name: 'Fathom',
+        thumb: fathomThumb,
+        about: 'A dive from the surface to the sea floor. Scrolling is the depth gauge, every project is drawn as an iceberg, and the contact section sits at 10,994 m.',
+    },
+    {
+        id: 'mosaic',
+        name: 'Mosaic',
+        thumb: mosaicThumb,
+        about: 'Ideas from top portfolios in one layout: a bento profile, a project index with a trailing preview, case studies in a side panel, a ⌘K menu and a layout grid on G.',
+    },
 ];
+
+// The designs that show the portrait photo.
+const PORTRAIT_DESIGNS = ['ascii', 'mosaic'];
 
 const Choice = ({ name, value, selected, onSelect, live, title, children, art, previewHref }) => (
     <label className={`cms-choice ${selected ? 'is-selected' : ''}`}>
@@ -72,12 +89,21 @@ const Appearance = () => {
             const next = await settings.update(draft);
             setDraft(next);
             const design = DESIGN_OPTIONS.find((d) => d.id === next.design)?.name;
-            toast(`Published. The site now uses the ${design} design with the ${PORTRAITS[next.portrait].label} portrait.`);
-        } catch (error) {
+            // Only some designs show the portrait.
             toast(
-                error?.response?.status === 404
+                PORTRAIT_DESIGNS.includes(next.design)
+                    ? `Published. The site now uses the ${design} design with the ${PORTRAITS[next.portrait].label} portrait.`
+                    : `Published. The site now uses the ${design} design.`
+            );
+        } catch (error) {
+            const status = error?.response?.status;
+            const design = DESIGN_OPTIONS.find((d) => d.id === draft.design)?.name;
+            toast(
+                status === 404
                     ? 'The server has no settings endpoint yet. Deploy the backend from this branch first.'
-                    : `Couldn’t publish: ${errorText(error)}`,
+                    : status === 400
+                      ? `The server doesn’t accept the ${design} design yet. Deploy the backend from this branch first.`
+                      : `Couldn’t publish: ${errorText(error)}`,
                 'err'
             );
         } finally {
@@ -105,7 +131,7 @@ const Appearance = () => {
             )}
 
             <Card title="Site design" description="The whole public site switches: home, notes, résumé and the 404 page.">
-                <div className="cms-choices" role="radiogroup" aria-label="Site design">
+                <div className="cms-choices cms-choices--designs" role="radiogroup" aria-label="Site design">
                     {DESIGN_OPTIONS.map((d) => (
                         <Choice
                             key={d.id}
@@ -125,14 +151,16 @@ const Appearance = () => {
             </Card>
 
             <Card
-                title="ASCII portrait"
+                title="Portrait"
                 description={
                     draft.design === 'ascii'
                         ? 'The photo the ASCII design draws in the hero. Hover a preview to scramble it.'
-                        : 'Only the ASCII design shows the portrait; it is kept for when you switch back.'
+                        : draft.design === 'mosaic'
+                          ? 'The photo in the Mosaic profile’s portrait tile. Visitors can tap it to see the other one.'
+                          : 'The ASCII and Mosaic designs show the portrait; it is kept for when you switch back.'
                 }
             >
-                <div className="cms-choices" role="radiogroup" aria-label="ASCII portrait">
+                <div className="cms-choices" role="radiogroup" aria-label="Portrait">
                     {Object.entries(PORTRAITS).map(([id, p]) => (
                         <Choice
                             key={id}
@@ -142,7 +170,7 @@ const Appearance = () => {
                             onSelect={(portrait) => setDraft((v) => ({ ...v, portrait }))}
                             live={saved.portrait === id && available}
                             title={p.label}
-                            previewHref={`/?design=ascii&portrait=${id}`}
+                            previewHref={`/?design=${PORTRAIT_DESIGNS.includes(draft.design) ? draft.design : 'ascii'}&portrait=${id}`}
                             art={{ portrait: true, node: <PortraitPreview url={p.url} rows={84} /> }}
                         >
                             {p.note}

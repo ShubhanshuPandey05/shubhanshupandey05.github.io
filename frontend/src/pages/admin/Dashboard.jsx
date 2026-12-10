@@ -7,6 +7,15 @@ import { PORTRAITS } from '../../ascii/portraits';
 import PortraitPreview from '../../components/admin/PortraitPreview';
 import { Card, PageHeader, Spinner, errorText, useToast } from '../../components/admin/ui';
 import classicThumb from './assets/design-classic.webp';
+import fathomThumb from './assets/design-fathom.webp';
+import mosaicThumb from './assets/design-mosaic.webp';
+
+const DESIGNS = {
+    ascii: { badge: 'ASCII design', line: 'The ASCII design is live: your portrait in characters, rewritten by scrolling.' },
+    classic: { badge: 'Classic design', line: 'The classic design is live: particle name, playable demos and the terminal.' },
+    fathom: { badge: 'Fathom design', line: 'The Fathom design is live: a dive from the surface to the sea floor, with every project drawn as an iceberg.' },
+    mosaic: { badge: 'Mosaic design', line: 'The Mosaic design is live: a bento profile, a project index with trailing previews and a ⌘K menu.' },
+};
 
 const greeting = () => {
     const h = new Date().getHours();
@@ -71,6 +80,7 @@ const Dashboard = () => {
     };
 
     const design = settings.saved.design;
+    const live = DESIGNS[design] || DESIGNS.ascii;
     const portrait = PORTRAITS[settings.saved.portrait];
 
     return (
@@ -103,14 +113,10 @@ const Dashboard = () => {
             <section className="cms-hero">
                 <div className="cms-hero__text">
                     <h2>Your site</h2>
-                    <p>
-                        {design === 'ascii'
-                            ? 'The ASCII design is live: your portrait in characters, rewritten by scrolling.'
-                            : 'The classic design is live: particle name, playable demos and the terminal.'}
-                    </p>
+                    <p>{live.line}</p>
                     <div className="cms-hero__live">
-                        <span className="cms-badge cms-badge--live">{design === 'ascii' ? 'ASCII design' : 'Classic design'}</span>
-                        {design === 'ascii' && <span className="cms-badge">{portrait.label} portrait</span>}
+                        <span className="cms-badge cms-badge--live">{live.badge}</span>
+                        {(design === 'ascii' || design === 'mosaic') && <span className="cms-badge">{portrait.label} portrait</span>}
                         {!settings.available && <span className="cms-badge cms-badge--warn">Settings API not deployed</span>}
                     </div>
                     <Link to="/admin/appearance" className="cms-btn cms-btn--primary">
@@ -121,7 +127,11 @@ const Dashboard = () => {
                     {design === 'ascii' ? (
                         <PortraitPreview url={portrait.url} rows={64} />
                     ) : (
-                        <img src={classicThumb} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                        <img
+                            src={{ fathom: fathomThumb, mosaic: mosaicThumb }[design] || classicThumb}
+                            alt=""
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        />
                     )}
                 </div>
             </section>
@@ -162,7 +172,7 @@ const Dashboard = () => {
                     <Link to="/admin/appearance">
                         <FiLayout />
                         <span>
-                            Switch design<small>ASCII or classic</small>
+                            Switch design<small>ASCII, Classic, Fathom or Mosaic</small>
                         </span>
                     </Link>
                     <Link to="/admin/about">
