@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import api from '../utils/api';
 
 // Choices made in the CMS (Appearance page). Must match backend/models/Settings.js.
-export const DESIGNS = ['ascii', 'classic', 'fathom', 'mosaic'];
+export const DESIGNS = ['ascii', 'classic', 'fathom', 'mosaic', 'kinetic'];
 export const PORTRAITS = ['sunset', 'blazer'];
 export const DEFAULT_SETTINGS = { design: 'ascii', portrait: 'sunset' };
 
@@ -31,7 +31,7 @@ const writeCache = (value) => {
     }
 };
 
-// ?design=mosaic&portrait=blazer previews a choice for this visit only; nothing is saved.
+// ?design=kinetic&portrait=blazer previews a choice for this visit only; nothing is saved.
 const readPreview = () => {
     if (typeof window === 'undefined') return {};
     const q = new URLSearchParams(window.location.search);

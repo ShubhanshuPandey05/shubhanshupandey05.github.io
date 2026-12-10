@@ -8,6 +8,7 @@ import asciiThumb from './assets/design-ascii.webp';
 import classicThumb from './assets/design-classic.webp';
 import fathomThumb from './assets/design-fathom.webp';
 import mosaicThumb from './assets/design-mosaic.webp';
+import kineticThumb from './assets/design-kinetic.webp';
 
 const DESIGN_OPTIONS = [
     {
@@ -34,10 +35,16 @@ const DESIGN_OPTIONS = [
         thumb: mosaicThumb,
         about: 'Ideas from top portfolios in one layout: a bento profile, a project index with a trailing preview, case studies in a side panel, a ⌘K menu and a layout grid on G.',
     },
+    {
+        id: 'kinetic',
+        name: 'Kinetic',
+        thumb: kineticThumb,
+        about: 'A title sequence you scroll: a counting iris opens on your portrait, words fly through the screen, projects turn on a 3D reel, your career stacks up in cards and the tools sit in a box you can throw around.',
+    },
 ];
 
 // The designs that show the portrait photo.
-const PORTRAIT_DESIGNS = ['ascii', 'mosaic'];
+const PORTRAIT_DESIGNS = ['ascii', 'mosaic', 'kinetic'];
 
 const Choice = ({ name, value, selected, onSelect, live, title, children, art, previewHref }) => (
     <label className={`cms-choice ${selected ? 'is-selected' : ''}`}>
@@ -157,7 +164,9 @@ const Appearance = () => {
                         ? 'The photo the ASCII design draws in the hero. Hover a preview to scramble it.'
                         : draft.design === 'mosaic'
                           ? 'The photo in the Mosaic profile’s portrait tile. Visitors can tap it to see the other one.'
-                          : 'The ASCII and Mosaic designs show the portrait; it is kept for when you switch back.'
+                          : draft.design === 'kinetic'
+                            ? 'The photo in the Kinetic hero, between your first name and your surname. The other one appears in the About section.'
+                            : 'The ASCII, Mosaic and Kinetic designs show the portrait; it is kept for when you switch back.'
                 }
             >
                 <div className="cms-choices" role="radiogroup" aria-label="Portrait">
