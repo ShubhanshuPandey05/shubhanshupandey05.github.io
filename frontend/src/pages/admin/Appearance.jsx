@@ -9,6 +9,7 @@ import classicThumb from './assets/design-classic.webp';
 import fathomThumb from './assets/design-fathom.webp';
 import mosaicThumb from './assets/design-mosaic.webp';
 import kineticThumb from './assets/design-kinetic.webp';
+import prismThumb from './assets/design-prism.webp';
 
 const DESIGN_OPTIONS = [
     {
@@ -41,10 +42,16 @@ const DESIGN_OPTIONS = [
         thumb: kineticThumb,
         about: 'A title sequence you scroll: a counting iris opens on your portrait, words fly through the screen, projects turn on a 3D reel, your career stacks up in cards and the tools sit in a box you can throw around.',
     },
+    {
+        id: 'prism',
+        name: 'Prism',
+        thumb: prismThumb,
+        about: 'A portfolio made of light and glass: real glass bends your name and follows the pointer, your portrait sits behind reeded glass, each project is one glass shape that melts into the next, and the contact headline floats on light you can stir.',
+    },
 ];
 
 // The designs that show the portrait photo.
-const PORTRAIT_DESIGNS = ['ascii', 'mosaic', 'kinetic'];
+const PORTRAIT_DESIGNS = ['ascii', 'mosaic', 'kinetic', 'prism'];
 
 const Choice = ({ name, value, selected, onSelect, live, title, children, art, previewHref }) => (
     <label className={`cms-choice ${selected ? 'is-selected' : ''}`}>
@@ -166,7 +173,9 @@ const Appearance = () => {
                           ? 'The photo in the Mosaic profile’s portrait tile. Visitors can tap it to see the other one.'
                           : draft.design === 'kinetic'
                             ? 'The photo in the Kinetic hero, between your first name and your surname. The other one appears in the About section.'
-                            : 'The ASCII, Mosaic and Kinetic designs show the portrait; it is kept for when you switch back.'
+                            : draft.design === 'prism'
+                              ? 'The photo behind the reeded glass in the Prism About section. Visitors clear the glass with the pointer to see it.'
+                              : 'The ASCII, Mosaic, Kinetic and Prism designs show the portrait; it is kept for when you switch back.'
                 }
             >
                 <div className="cms-choices" role="radiogroup" aria-label="Portrait">

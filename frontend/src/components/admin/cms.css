@@ -1190,16 +1190,12 @@ html:not(.light) .cms .cms-chip {
     gap: 16px;
 }
 
-/* Five designs: two big previews, then three, so each is still big enough to judge. */
+/* Six designs: two rows of three, so each preview is still big enough to judge. */
 .cms-choices--designs {
     grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .cms-choices--designs > * {
-    grid-column: span 3;
-}
-
-.cms-choices--designs > :nth-child(n + 3) {
     grid-column: span 2;
 }
 
@@ -1208,8 +1204,7 @@ html:not(.light) .cms .cms-chip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .cms-choices--designs > *,
-    .cms-choices--designs > :nth-child(n + 3) {
+    .cms-choices--designs > * {
         grid-column: auto;
     }
 
@@ -1220,7 +1215,6 @@ html:not(.light) .cms .cms-chip {
 
 @media (max-width: 640px) {
     .cms-choices--designs > *,
-    .cms-choices--designs > :nth-child(n + 3),
     .cms-choices--designs > :last-child:nth-child(odd) {
         grid-column: auto;
     }
