@@ -45,6 +45,7 @@ const PrismChrome = lazy(() => import('./prism/PrismChrome'));
 const Login = lazy(() => import('./pages/admin/Login'));
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
+const Visitors = lazy(() => import('./pages/admin/Visitors'));
 const Appearance = lazy(() => import('./pages/admin/Appearance'));
 const ManageAbout = lazy(() => import('./pages/admin/ManageAbout'));
 const ManageProjects = lazy(() => import('./pages/admin/ManageProjects'));
@@ -90,6 +91,7 @@ function App() {
                                 <Route path="/admin/login" element={<Login />} />
                                 <Route path="/admin" element={<AdminLayout />}>
                                     <Route index element={<Dashboard />} />
+                                    <Route path="visitors" element={<Visitors />} />
                                     <Route path="appearance" element={<Appearance />} />
                                     <Route path="about" element={<ManageAbout />} />
                                     <Route path="projects" element={<ManageProjects />} />

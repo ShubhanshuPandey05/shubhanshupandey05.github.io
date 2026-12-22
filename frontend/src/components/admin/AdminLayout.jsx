@@ -1,13 +1,19 @@
 import { useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { FiCpu, FiEdit3, FiExternalLink, FiFolder, FiGrid, FiLayout, FiLink, FiLogOut, FiMenu, FiMoon, FiSun, FiUser } from 'react-icons/fi';
+import { FiCpu, FiEdit3, FiExternalLink, FiFolder, FiGrid, FiLayout, FiLink, FiLogOut, FiMenu, FiMoon, FiSun, FiUser, FiUsers } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ConfirmProvider, Spinner, ToastProvider } from './ui';
 import './cms.css';
 
 const NAV = [
-    { group: 'Overview', items: [{ to: '/admin', label: 'Dashboard', icon: FiGrid, end: true }] },
+    {
+        group: 'Overview',
+        items: [
+            { to: '/admin', label: 'Dashboard', icon: FiGrid, end: true },
+            { to: '/admin/visitors', label: 'Visitors', icon: FiUsers },
+        ],
+    },
     { group: 'Site', items: [{ to: '/admin/appearance', label: 'Appearance', icon: FiLayout }] },
     {
         group: 'Content',

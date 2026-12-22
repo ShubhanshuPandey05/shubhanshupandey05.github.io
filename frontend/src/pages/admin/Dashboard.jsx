@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiArrowRight, FiCpu, FiEdit3, FiExternalLink, FiFileText, FiFolder, FiLayout, FiLink, FiPlus, FiUser } from 'react-icons/fi';
+import { FiArrowRight, FiCpu, FiEdit3, FiExternalLink, FiFileText, FiFolder, FiLayout, FiLink, FiPlus, FiUser, FiUsers } from 'react-icons/fi';
 import api from '../../utils/api';
+import { TIME_ZONE, summarise } from '../../utils/visitors';
 import { useSettings } from '../../context/SettingsContext';
 import { PORTRAITS } from '../../ascii/portraits';
 import PortraitPreview from '../../components/admin/PortraitPreview';
@@ -46,8 +47,15 @@ const Dashboard = () => {
     useEffect(() => {
         document.title = 'Dashboard · Studio';
         let alive = true;
-        Promise.allSettled([api.get('/projects'), api.get('/skills'), api.get('/social-links'), api.get('/blogs/all'), api.get('/about')]).then(
-            ([projects, skills, socials, blogs, about]) => {
+        Promise.allSettled([
+            api.get('/projects'),
+            api.get('/skills'),
+            api.get('/social-links'),
+            api.get('/blogs/all'),
+            api.get('/about'),
+            api.get('/visits', { params: { tz: TIME_ZONE } }),
+        ]).then(
+            ([projects, skills, socials, blogs, about, visits]) => {
                 if (!alive) return;
                 const list = (r) => (r.status === 'fulfilled' && Array.isArray(r.value.data) ? r.value.data : null);
                 setData({
@@ -56,6 +64,7 @@ const Dashboard = () => {
                     socials: list(socials),
                     blogs: list(blogs),
                     about: about.status === 'fulfilled' ? about.value.data : null,
+                    visitors: list(visits) && summarise(list(visits), 30).visitors,
                 });
             }
         );
@@ -140,8 +149,9 @@ const Dashboard = () => {
                 </div>
             </section>
 
-            <div className="cms-grid cms-grid--4" style={{ marginBottom: 18 }}>
-                <Stat to="/admin/projects" icon={FiFolder} label="Projects" value={data?.projects?.length} note="Shown in the Work section" />
+            <div className="cms-grid cms-grid--5" style={{ marginBottom: 18 }}>
+                <Stat to="/admin/visitors" icon={FiUsers} label="Visitors" value={data?.visitors?.toLocaleString()} note="In the last 30 days" />
+                <Stat to="/admin/projects" icon={FiFolder} label="Projects" value={data?.projects?.length} note="In the Work section" />
                 <Stat to="/admin/skills" icon={FiCpu} label="Skills" value={data?.skills?.length} note="Grouped into the stack" />
                 <Stat to="/admin/socials" icon={FiLink} label="Social links" value={data?.socials?.length} note="In the contact section" />
                 <Stat
