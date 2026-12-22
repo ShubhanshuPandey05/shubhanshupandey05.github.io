@@ -1,12 +1,14 @@
-import { BufferAttribute, DoubleSide, Group, InstancedMesh, MeshBasicMaterial, Object3D, OctahedronGeometry, PlaneGeometry } from 'three';
+import { BufferAttribute, DoubleSide, Group, PlaneGeometry } from 'three';
 import { Crate, ball, block, cap, cyl, outline, place, rod, slab, turn } from './kit';
 import { doll } from './auto';
 import { cotton, toyMesh, variant } from './material';
 import { FACE } from './signs';
 
 /*
- * What hangs over the planet: turned clouds, stars at night, and a biplane that tows the
- * driver's job title through the sky.
+ * What circles the planet when it is seen from a distance: turned clouds, and a biplane
+ * that tows the driver's job title. Beside the road they would hang in front of the page's
+ * text (the canvas is on top of it), so there the page paints its own clouds and stars:
+ * see sky/painter.js.
  */
 
 const TAU = Math.PI * 2;
@@ -38,54 +40,29 @@ export const makeClouds = (R, count = 13) => {
         const holder = new Group();
         const far = i % 3;
         mesh.position.set(0, R + 5.4 + far * 1.5 + Math.sin(i * 4.1) * 0.9, -7 - far * 4.5);
-        mesh.scale.setScalar(0.82 + far * 0.3);
         holder.rotation.z = -(i / count) * TAU - Math.sin(i * 7.7) * 0.12;
         holder.add(mesh);
         group.add(holder);
-        list.push({ mesh, y: mesh.position.y, seed: i });
+        list.push({ mesh, holder, y: mesh.position.y, seed: i, size: 0.82 + far * 0.3 });
     }
     return {
         group,
-        update(t) {
-            list.forEach(({ mesh, y, seed }) => {
+        // `there`: 0 none, 1 all of them; they puff up one after another. While somebody is
+        // driving, the ones overhead stay away: they would come between auto and camera.
+        update(t, there, driving = 0) {
+            group.visible = there > 0.001;
+            if (!group.visible) return;
+            list.forEach(({ mesh, holder, y, seed, size }) => {
+                let u = Math.min(1, Math.max(0, there * 2 - ((seed * 0.618) % 1)));
+                if (driving) {
+                    const a = group.rotation.z + holder.rotation.z;
+                    const away = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+                    u *= 1 - driving * (1 - Math.min(1, Math.max(0, (away - 0.55) / 0.25)));
+                }
                 mesh.position.y = y + Math.sin(t * 0.5 + seed * 1.9) * 0.18;
                 mesh.rotation.z = Math.sin(t * 0.36 + seed) * 0.025;
+                mesh.scale.setScalar(Math.max(0.001, size * u * u * (3 - 2 * u)));
             });
-        },
-    };
-};
-
-export const makeStars = (R, count = 70) => {
-    const geometry = new OctahedronGeometry(0.13, 0);
-    const material = new MeshBasicMaterial({ color: '#ffe9b0' });
-    const mesh = new InstancedMesh(geometry, material, count);
-    mesh.frustumCulled = false;
-    const o = new Object3D();
-    const seeds = Array.from({ length: count }, (_, i) => {
-        const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453;
-        const w = Math.sin(i * 78.233 + 1.7) * 12543.123;
-        return [i / count, v - Math.floor(v), w - Math.floor(w)];
-    });
-    return {
-        mesh,
-        update(t, night) {
-            mesh.visible = night > 0.02;
-            if (!mesh.visible) return;
-            seeds.forEach(([u, v, w], i) => {
-                const a = u * TAU * 1.0 + v * 0.3;
-                const r = R + 4.5 + v * 13;
-                o.position.set(Math.sin(a) * r, Math.cos(a) * r, -15 - w * 10);
-                const beat = 0.75 + 0.35 * Math.sin(t * (1.1 + w * 1.6) + v * 20);
-                o.scale.set(1, 1.5, 1).multiplyScalar(night * beat * (0.7 + w * 0.9));
-                o.rotation.set(0, t * 0.4 + v * 6, 0);
-                o.updateMatrix();
-                mesh.setMatrixAt(i, o.matrix);
-            });
-            mesh.instanceMatrix.needsUpdate = true;
-        },
-        dispose() {
-            geometry.dispose();
-            material.dispose();
         },
     };
 };

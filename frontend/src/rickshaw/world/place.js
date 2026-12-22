@@ -104,10 +104,11 @@ export class Place {
         return this;
     }
 
-    // Something the auto bumps into while driving freely.
+    // Something the auto bumps into while driving freely. The road itself always stays open.
     solid(x, z, r, bump = null) {
         const m = this.at(x, z).elements;
-        this.solids.push({ at: new Vector3(m[12], m[13], m[14]).normalize(), r, bump });
+        const room = Math.min(r, Math.abs(z) - 1.02);
+        if (room > 0.05) this.solids.push({ at: new Vector3(m[12], m[13], m[14]).normalize(), r: room, bump });
         return this;
     }
 

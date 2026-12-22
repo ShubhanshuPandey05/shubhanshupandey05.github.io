@@ -1,4 +1,4 @@
-import { lettering, slab, word } from '../kit';
+import { block, lettering, slab, word } from '../kit';
 import { part } from '../place';
 import { ashoka, bush, cow, lamp, LAMP_AT, marigolds, palm, tree } from '../toys';
 
@@ -16,7 +16,7 @@ export const region = 'hero';
 export const drift = 0.2;
 export const view = {
     wide: { x: 0, y: 1.0, z: -1.6, w: 15.7, h: 4.6, pitch: 12, yaw: 0, car: -5.65 },
-    tall: { x: 0.1, y: 1.0, z: -1.6, w: 15.2, h: 5, pitch: 14, yaw: 0, car: -5.6 },
+    tall: { x: 0.72, y: 0.9, z: -1.6, w: 13.7, h: 5, pitch: 14, yaw: 0, car: -5.55 },
 };
 
 
@@ -40,9 +40,18 @@ export const build = (p, { content }) => {
         p.hot(mid, LINE, [g.w * 0.96, 2.5, 0.8], `letter:${i}`);
     });
 
-    // Surname, in front of the road.
-    p.toy(3.6, 3.3, (c) => c.all(word(content.last, 1.36, 0.34, { round: 0.035, steps: 2 }).parts, { color: 'white' }), { seed: 0.2, up: -0.03 });
-    p.solid(3.6, 3.3, 1.5);
+    // Surname, in front of the road, on a wooden rail: tails (the y) hang over the front.
+    p.toy(
+        3.7,
+        4.15,
+        (c) => {
+            const { parts, width } = word(content.last, 1.36, 0.34, { round: 0.035, steps: 2 });
+            c.add(block(width + 0.3, 0.62, 0.3, 0.07), { at: [0, -0.32, -0.32], color: 'teak', wood: 1, gloss: 0.7 });
+            parts.forEach((part) => c.add(part, { at: [0, 0.3, 0], color: 'white', glow: 0.22 }));
+        },
+        { seed: 0.2 }
+    );
+    p.solid(3.7, 4.15, 1.5);
 
     p.toy(-7.3, -4.4, (c) => palm(c, { h: 3.4, lean: 0.16 }));
     p.toy(-5.4, -5.4, (c) => palm(c, { h: 2.7, lean: 0.1 }));
@@ -63,7 +72,7 @@ export const build = (p, { content }) => {
         p.lamp(x, z, LAMP_AT, { yaw: Math.PI / 2, size: 3 });
         p.solid(x, z, 0.3);
     });
-    [-1, 2.4, 5.6].forEach((x) => p.lamp(X + x, LINE, [0, 1.2, 0.6], { size: 5, power: 0.3, colour: '#ff5a3c' }));
+    [-1.6, 1.4, 4.4].forEach((x) => p.lamp(X + x, LINE, [0, 1.1, 0.2], { size: 7, power: 0.16, colour: '#ff5a3c' }));
 
     p.letters = {
         poke(i, power = 2.6) {

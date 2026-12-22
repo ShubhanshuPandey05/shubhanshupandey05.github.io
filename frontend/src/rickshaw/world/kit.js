@@ -70,15 +70,20 @@ export const roughly = (fn, level = 0.6) => {
     fn();
     fine = 1;
 };
-const facets = (seg, least = 6) => (fine === 1 ? seg : Math.max(least, Math.round(seg * fine)));
+// And on a small screen, where nobody can count them, everything is.
+let detail = 1;
+export const setDetail = (k) => {
+    detail = k;
+};
+const facets = (seg, least = 6) => (fine * detail === 1 ? seg : Math.max(least, Math.round(seg * fine * detail)));
 
 /*
  * The lathe. `profile` is the outline from the bottom of the axis up to the top, as
  * [radius, height, colour]: the colour paints the stretch that starts at that point.
  * Corners are rounded over (`round`), so every edge catches a highlight.
  */
-export const turn = (profile, { seg: facetsWanted = 24, round = 0.03, arc: arcWanted = 3 } = {}) => {
-    const seg = facets(facetsWanted, 8);
+export const turn = (profile, { seg: facetsWanted = 24, round = 0.03, arc: arcWanted = 3, exact = false } = {}) => {
+    const seg = exact ? facetsWanted : facets(facetsWanted, 8);
     const arc = fine === 1 ? arcWanted : 1;
     const pts = profile.map(([r, y, c, f]) => ({ r, y, c, f: f ?? round }));
     let colour = null;
@@ -437,7 +442,7 @@ export const rod = (a, b, r = 0.03, { seg: segWanted = 10, end = r } = {}) => {
             [end, len],
             [0, len],
         ],
-        { seg: fine === 1 ? seg : seg / fine, round: Math.min(r, end) * 0.45, arc: 2 }
+        { seg, exact: true, round: Math.min(r, end) * 0.45, arc: 2 }
     );
     _q.setFromUnitVectors(UP, _b.sub(_a).normalize());
     const m = new Matrix4().compose(new Vector3(...a), _q, new Vector3(1, 1, 1));

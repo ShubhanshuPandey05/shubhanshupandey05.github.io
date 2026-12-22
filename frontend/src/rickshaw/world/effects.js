@@ -106,7 +106,7 @@ export const makeBeam = () => {
             void main() {
                 float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6);
                 float fade = pow(1.0 - vUv.y, 1.7);
-                gl_FragColor = vec4(vec3(1.0, 0.82, 0.48) * edge * fade * 0.34 * uNight, 0.0);
+                gl_FragColor = vec4(vec3(1.0, 0.82, 0.48) * edge * fade * 0.2 * uNight, 0.0);
                 #include <colorspace_fragment>
                 gl_FragColor.a = 0.0;
             }

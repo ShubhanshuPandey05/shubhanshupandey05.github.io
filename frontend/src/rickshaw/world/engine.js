@@ -20,7 +20,9 @@ import {
     MeshBasicMaterial,
 } from 'three';
 import { makeAuto } from './auto';
+import { createDrive } from './drive';
 import { makeBeam, makeHalos, makePuffs } from './effects';
+import { setDetail } from './kit';
 import { region } from './layout';
 import { U, cotton, forgetMaterials, lacquer, studio, toyMesh } from './material';
 import { Place, hopOf } from './place';
@@ -28,7 +30,7 @@ import { ballGeometry, roadGeometry } from './planet';
 import { planRoute } from './route';
 import { makeDiamond, scatter } from './scatter';
 import { createSigns, signGeometry, signMaterial } from './signs';
-import { makeClouds, makePlane, makeStars } from './sky';
+import { makeClouds, makePlane } from './sky';
 
 /*
  * The world: one planet, one auto, one camera. The page tells it where along the road the
@@ -39,7 +41,8 @@ import { makeClouds, makePlane, makeStars } from './sky';
  * loader can turn while it works.
  */
 const DEG = Math.PI / 180;
-const FOV = 24;
+const FOV = 24; // a long lens, so the planet reads as a toy on a table
+const CHASE = 38; // a wider one behind the wheel
 export const AUTO = 1.42; // how big the auto is next to its surroundings
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -107,11 +110,12 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
     renderer.shadowMap.enabled = true;
 
     const small = Math.min(window.innerWidth, window.innerHeight) < 600;
+    setDetail(small ? 0.75 : 1);
     let tier = forced ?? rememberedTier() ?? (small ? 1 : 2);
 
     const scene = new Scene();
     const camera = new PerspectiveCamera(FOV, 1, 1, 160);
-    const listeners = { frame: new Set(), arrive: new Set(), near: new Set() };
+    const listeners = { frame: new Set(), near: new Set(), bump: new Set(), home: new Set() };
     const emit = (name, ...args) => listeners[name].forEach((fn) => fn(...args));
 
     const key = new DirectionalLight(DAY.key, DAY.keyPower);
@@ -161,8 +165,9 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         whole: 0, // 1: the camera shows the whole planet (the intro)
         spin: 0, // extra turns, used by the intro
         look: { x: 0, y: 0, tx: 0, ty: 0 },
-        drive: null,
+        drive: null, // somebody has taken the wheel (see drive.js)
         driveMix: 0,
+        afar: 0, // 1: the planet is seen as a whole, clouds and all
         still,
         shake: 0,
         planeAt: -0.55,
@@ -172,7 +177,6 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
     let signs = null;
     let signMat = null;
     let clouds = null;
-    let stars = null;
     let plane = null;
     let halos = null;
     let puffs = null;
@@ -258,13 +262,12 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         if (await step()) return;
 
         clouds = makeClouds(R);
-        stars = makeStars(R);
         plane = makePlane(R, `${content.title}  ·  ${content.city}`).finish(CanvasTexture, SRGBColorSpace);
         halos = makeHalos(lamps);
         planet.add(halos);
         puffs = makePuffs(planet);
-        scene.add(clouds.group, stars.mesh, plane.pivot);
-        garbage.push(stars, plane);
+        scene.add(clouds.group, plane.pivot);
+        garbage.push(plane);
 
         const box = new BoxGeometry(1, 1, 1);
         const ghost = new MeshBasicMaterial();
@@ -286,7 +289,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         // Compile every shader now, so nothing stutters on the first ride.
         U.uUp.value.fill(1);
         state.places.forEach((p) => (p.group.visible = true));
-        pose(0);
+        pose();
         if (renderer.compileAsync) await renderer.compileAsync(scene, camera).catch(() => {});
         if (state.dead) return;
         state.ready = true;
@@ -297,6 +300,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
     /* ---------- Light ---------- */
 
     const _sky = new Color();
+    const _dusk = new Color('#7a6bb0');
     const setLight = (first = false) => {
         const n = state.night;
         const wantNight = n > 0.5;
@@ -319,6 +323,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         fill.intensity = side.fill;
         headlamp.intensity = 34 * n;
         cotton().emissiveIntensity = mix(0.42, 0.05, n);
+        cotton().color.set('#ffffff').lerp(_dusk, n);
         U.uNight.value = n;
     };
 
@@ -327,7 +332,8 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
     const poseA = {};
     const poseB = {};
     const poseC = {};
-    const now = { x: 0, y: 0, z: 0, d: 30, pitch: 10, yaw: 0, sx: 0, sy: 0 };
+    const now = { x: 0, y: 0, z: 0, d: 30, pitch: 10, yaw: 0, sx: 0, sy: 0, fov: FOV };
+    const chase = { x: 0, y: 1.2, z: 0, d: 13.5, pitch: 25, yaw: 0, sx: 0, sy: -0.12, car: 0, fov: CHASE };
 
     // Turn "show this box in that part of the screen" into a camera.
     const frame = (view, kind, out) => {
@@ -345,6 +351,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         out.sx = ((r.x0 + r.x1) / width) - 1;
         out.sy = 1 - (r.y0 + r.y1) / height;
         out.car = v.car ?? 0;
+        out.fov = FOV;
         return out;
     };
     const wholeView = () => {
@@ -352,7 +359,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         return { wide: { x: 0, y: -state.R + 1.2, z: 0, w: s, h: s, pitch: 13, yaw: 0 }, tall: { x: 0, y: -state.R + 1.2, z: 0, w: s, h: s, pitch: 13, yaw: 0 } };
     };
     const blend = (a, b, t, out) => {
-        ['x', 'y', 'z', 'pitch', 'yaw', 'sx', 'sy', 'car'].forEach((k) => (out[k] = mix(a[k] ?? 0, b[k] ?? 0, t)));
+        ['x', 'y', 'z', 'pitch', 'yaw', 'sx', 'sy', 'car', 'fov'].forEach((k) => (out[k] = mix(a[k] ?? 0, b[k] ?? 0, t)));
         out.d = Math.exp(mix(Math.log(a.d), Math.log(b.d), t));
         return out;
     };
@@ -369,6 +376,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         _target.set(x, state.R + y, z);
         camera.position.set(_target.x + Math.sin(yaw) * Math.cos(pitch) * d, _target.y + Math.sin(pitch) * d, _target.z + Math.cos(yaw) * Math.cos(pitch) * d);
         if (state.shake > 0.001) camera.position.y += Math.sin(state.time * 60) * state.shake * 0.08;
+        camera.fov = now.fov;
         camera.up.set(0, 1, 0);
         camera.lookAt(_target);
         camera.near = Math.max(0.5, d - state.R * 1.4 - 12);
@@ -381,7 +389,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
 
     // Work out the angle of the planet and the camera for where the page is.
     const goal = { angle: 0, car: 0 };
-    const pose = (dt) => {
+    const pose = () => {
         const { route, want } = state;
         const a = route.stops[want.from];
         const b = route.stops[want.to];
@@ -400,14 +408,22 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         goal.car = m.car + want.hold * 0.2;
         if (state.focusMix > 0.0005 && state.focusView) blend(m, state.focusView, smoother(state.focusMix), m);
         if (state.whole > 0.0005) blend(m, frame(wholeView(), 'full', poseB), smoother(clamp(state.whole, 0, 1)), m);
-        void dt;
+        if (state.driveMix > 0.0005 && state.drive) {
+            const { drive } = state;
+            chase.yaw = drive.look;
+            chase.x = Math.cos(drive.heading) * 1.6;
+            chase.z = -Math.sin(drive.heading) * 1.6;
+            chase.y = 1.2 + drive.lift * 0.5;
+            chase.d = (width < height ? 17 : 13.5) + Math.abs(drive.v) * 0.14;
+            blend(m, chase, smoother(state.driveMix), m);
+        }
         Object.assign(now, m);
     };
 
     // Jump to the goal without travelling there.
     const snap = () => {
         if (!state.route) return;
-        pose(0);
+        pose();
         state.angle = goal.angle;
         state.car = goal.car;
         state.speed = 0;
@@ -439,22 +455,23 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
     };
 
     const turnPlanet = () => {
-        if (state.drive || state.driveMix > 0.0001) return;
-        planet.quaternion.setFromAxisAngle(Z, state.angle + state.spin);
+        if (state.drive) planet.quaternion.setFromAxisAngle(Z, -state.drive.carry).multiply(state.drive.q);
+        else planet.quaternion.setFromAxisAngle(Z, state.angle + state.spin);
     };
 
     let puffWait = 0;
     const moveAuto = (dt) => {
-        const { R } = state;
-        const lean = state.car / R;
+        const { R, drive } = state;
+        const lean = drive ? drive.carry : state.car / R;
         const travel = state.angle * R + state.car;
-        const ds = travel - (state.lastTravel ?? travel);
+        const ds = drive ? drive.v * dt : travel - (state.lastTravel ?? travel);
         state.lastTravel = travel;
         const v = dt > 0 ? ds / dt : 0;
         const before = state.speed;
         state.speed += (v - state.speed) * damp(12, dt);
         const s = state.speed;
-        if (!state.drive) {
+        if (drive) state.faceWant = 0;
+        else {
             // Going back up the page for a moment turns the auto round.
             state.backFor = s < -1.2 ? state.backFor + dt : s > 0.6 ? 0 : state.backFor;
             state.faceWant = state.backFor > 0.12 ? 1 : 0;
@@ -463,8 +480,8 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         state.face += turning * damp(7, dt);
         pivot.rotation.z = -lean;
         const flip = state.face * Math.PI;
-        auto.group.rotation.y = flip + (state.drive ? state.drive.heading * state.driveMix : 0);
-        auto.group.position.y = R + Math.sin(clamp(state.face, 0, 1) * Math.PI) * 0.35;
+        auto.group.rotation.y = flip + (drive ? drive.heading : 0);
+        auto.group.position.y = R + Math.sin(clamp(state.face, 0, 1) * Math.PI) * 0.35 + (drive ? drive.lift : 0);
         // The body leans on its springs.
         const push = clamp((s - before) * 0.9, -1.4, 1.4) * (state.faceWant ? -1 : 1);
         state.pitchSpin += (-state.pitch * 190 - state.pitchSpin * 13 + push * 26) * Math.min(dt, 0.033);
@@ -472,6 +489,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         const going = Math.min(1, Math.abs(s) / 6);
         const idle = state.still ? 0 : Math.sin(state.time * 34) * 0.0035 + Math.sin(state.time * 13 + state.travelled * 5) * 0.012 * going;
         auto.body.rotation.z = clamp(state.pitch * 0.5, -0.16, 0.16);
+        auto.body.rotation.x = drive ? drive.tilt : 0; // three wheels: it leans out of a bend
         auto.body.position.y = idle + hopOf(_v.copy(U.uHonkAt.value), 0.3) * 0.8;
         const roll = (ds / 0.215 / AUTO) * (state.faceWant ? -1 : 1);
         state.travelled += ds;
@@ -492,7 +510,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
     const _view = new Vector3();
     const cull = (dt) => {
         // Hide what is over the horizon, or well outside the picture.
-        const tan = Math.tan((FOV * DEG) / 2);
+        const tan = Math.tan((now.fov * DEG) / 2);
         const halfW = tan * (width / height) * now.d;
         const shift = -now.sx * halfW;
         const at = clamp((now.x + shift) / state.R, -1.5, 1.5);
@@ -503,7 +521,9 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         const { stops } = state.route;
         const here = stops[state.want.from].place;
         const next = stops[state.want.to].place;
-        const all = state.drive || state.whole > 0.02 || (stops[state.want.to].make.whole && (state.want.mix > 0.2 || state.want.from === state.want.to));
+        const far = stops[state.want.to].make.whole ? (state.want.from === state.want.to ? 1 : state.want.mix) : 0;
+        const all = state.drive || state.whole > 0.02 || far > 0.2;
+        state.afar = clamp(Math.max(far * 1.6 - 0.6, state.whole * 1.6 - 0.6, state.driveMix), 0, 1);
         const up = U.uUp.value;
         state.places.forEach((p) => {
             const away = Math.acos(clamp(p.up.dot(_view), -1, 1));
@@ -522,11 +542,14 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         planet.updateMatrixWorld();
         cull(dt);
         state.places.forEach((p) => p.group.visible && p.update(state.time, dt, p.near));
-        clouds?.update(state.time);
-        if (clouds) clouds.group.rotation.z = (state.angle + state.spin) * 0.62 + state.time * 0.004;
-        stars?.update(state.time, state.night);
-        if (stars) stars.mesh.rotation.z = (state.angle + state.spin) * 0.3;
-        if (plane) plane.update(state.time, state.planeAt);
+        if (clouds) {
+            clouds.group.rotation.z = (state.angle + state.spin) * 0.62 + state.time * 0.004;
+            clouds.update(state.time, state.afar, state.driveMix);
+        }
+        if (plane) {
+            plane.pivot.visible = state.afar > 0.5;
+            if (plane.pivot.visible) plane.update(state.time, state.planeAt);
+        }
         beam.visible = state.night > 0.02;
         auto.group.updateWorldMatrix(true, true);
         headlamp.position.set(0.95, 0.62, 0).applyMatrix4(auto.group.matrixWorld);
@@ -553,10 +576,22 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         l.y += (l.ty - l.y) * damp(3.2, dt);
         state.planeAt += dt * 0.03;
         if (state.planeAt > 0.95) state.planeAt = -1.15;
-        pose(dt);
+        pose();
         state.angle += (goal.angle - state.angle) * damp(7.5, dt);
         state.car += (goal.car - state.car) * damp(7.5, dt);
-        if (state.drive) state.drive.step(dt);
+        if (state.drive) {
+            const { drive } = state;
+            state.driveMix = clamp(state.driveMix + (drive.leaving ? -dt / 1.2 : dt / 1.3), 0, 1);
+            const busy = drive.step(dt, goal);
+            if (!busy && state.driveMix <= 0) {
+                // Back on the road: the tour takes over from exactly here.
+                state.drive = null;
+                state.angle = goal.angle;
+                state.car = goal.car;
+                state.lastTravel = state.angle * state.R + state.car;
+                emit('home');
+            }
+        }
         draw(dt);
         governor(dt);
     };
@@ -584,7 +619,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         // Redraw one still frame (reduced motion, or while the loop is stopped).
         redraw() {
             if (!state.ready) return;
-            pose(0);
+            pose();
             if (state.still) {
                 state.angle = goal.angle;
                 state.car = goal.car;
@@ -622,8 +657,34 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
             state.focusView = frame(close, 'case', state.focusView || {});
             if (state.still) state.focusMix = 1;
         },
+        // Take the wheel. The tour waits; drive.input says where to go.
+        drive() {
+            if (!state.ready || state.drive) return state.drive;
+            const solids = state.places.flatMap((p) => p.solids);
+            state.drive = createDrive({
+                R: state.R,
+                angle: state.angle,
+                lean: state.car / state.R,
+                face: state.face,
+                solids: () => solids,
+                stops: state.route.stops,
+                onNear: (id) => emit('near', id),
+                onBump: (power, solid) => {
+                    state.shake = Math.min(1.6, power * 0.5);
+                    state.pitchSpin -= power * 0.9;
+                    emit('bump', power, solid);
+                },
+            });
+            state.driveMix = 0;
+            state.face = 0;
+            return state.drive;
+        },
+        // Give it back: the auto hops home to wherever the page is now.
+        park() {
+            state.drive?.leave(goal);
+        },
         honk() {
-            const at = _v.set(0, state.R, 0).applyAxisAngle(Z, -state.car / state.R);
+            const at = _v.set(0, state.R, 0).applyAxisAngle(Z, pivot.rotation.z);
             planet.worldToLocal(at);
             U.uHonkAt.value.copy(at);
             U.uHonk.value = 0;
@@ -655,6 +716,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         },
         destroy() {
             state.dead = true;
+            setDetail(1);
             scene.traverse((o) => {
                 o.geometry?.dispose();
                 if (o.isInstancedMesh) o.dispose();
