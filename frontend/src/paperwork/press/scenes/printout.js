@@ -189,7 +189,7 @@ export const printoutScene = ({ slot }) =>
                         out[2] = zs[k] - low;
                     });
                     const total = -ys[PAGES] * place.scale;
-                    const start = view.h * (view.narrow ? 0.36 : 0.4);
+                    const start = view.h * (view.narrow ? 0.275 : 0.4);
                     const y = lerp(start - (1 - open) * view.h * 0.7, Math.max(start, total - view.h * (view.narrow ? 0.3 : 0.36)), feed);
                     const s = place.scale;
                     paper.model = chain(

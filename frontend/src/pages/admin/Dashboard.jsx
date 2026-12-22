@@ -11,6 +11,7 @@ import fathomThumb from './assets/design-fathom.webp';
 import mosaicThumb from './assets/design-mosaic.webp';
 import kineticThumb from './assets/design-kinetic.webp';
 import prismThumb from './assets/design-prism.webp';
+import paperworkThumb from './assets/design-paperwork.webp';
 
 const DESIGNS = {
     ascii: { badge: 'ASCII design', line: 'The ASCII design is live: your portrait in characters, rewritten by scrolling.' },
@@ -19,6 +20,7 @@ const DESIGNS = {
     mosaic: { badge: 'Mosaic design', line: 'The Mosaic design is live: a bento profile, a project index with trailing previews and a ⌘K menu.' },
     kinetic: { badge: 'Kinetic design', line: 'The Kinetic design is live: a scroll-driven title sequence with flying type, a 3D project reel and a physics box of tools.' },
     prism: { badge: 'Prism design', line: 'The Prism design is live: real glass over your name, a reeded-glass portrait, projects as one glass shape that morphs, and light you can stir.' },
+    paperwork: { badge: 'Paperwork design', line: 'The Paperwork design is live: a pad of forms you can tear through, with every project printed as the piece of paper it replaced.' },
 };
 
 const greeting = () => {
@@ -120,7 +122,7 @@ const Dashboard = () => {
                     <p>{live.line}</p>
                     <div className="cms-hero__live">
                         <span className="cms-badge cms-badge--live">{live.badge}</span>
-                        {['ascii', 'mosaic', 'kinetic', 'prism'].includes(design) && <span className="cms-badge">{portrait.label} portrait</span>}
+                        {['ascii', 'mosaic', 'kinetic', 'prism', 'paperwork'].includes(design) && <span className="cms-badge">{portrait.label} portrait</span>}
                         {!settings.available && <span className="cms-badge cms-badge--warn">Settings API not deployed</span>}
                     </div>
                     <Link to="/admin/appearance" className="cms-btn cms-btn--primary">
@@ -132,7 +134,7 @@ const Dashboard = () => {
                         <PortraitPreview url={portrait.url} rows={64} />
                     ) : (
                         <img
-                            src={{ fathom: fathomThumb, mosaic: mosaicThumb, kinetic: kineticThumb, prism: prismThumb }[design] || classicThumb}
+                            src={{ fathom: fathomThumb, mosaic: mosaicThumb, kinetic: kineticThumb, prism: prismThumb, paperwork: paperworkThumb }[design] || classicThumb}
                             alt=""
                             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                         />
@@ -176,7 +178,7 @@ const Dashboard = () => {
                     <Link to="/admin/appearance">
                         <FiLayout />
                         <span>
-                            Switch design<small>ASCII, Classic, Fathom, Mosaic, Kinetic or Prism</small>
+                            Switch design<small>ASCII, Classic, Fathom, Mosaic, Kinetic, Prism or Paperwork</small>
                         </span>
                     </Link>
                     <Link to="/admin/about">

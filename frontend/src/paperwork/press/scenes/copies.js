@@ -109,9 +109,9 @@ export const copiesScene = ({ slot }) =>
                     invalidate();
                 },
                 layout() {
-                    place.k = view.narrow ? Math.min(0.6, (view.w * 0.72) / W) : Math.min(1.1, (view.w * 0.36) / W, (view.h * 0.62) / H);
+                    place.k = view.narrow ? Math.min(0.6, (view.w * 0.66) / W, (view.h * 0.46) / H) : Math.min(1.1, (view.w * 0.36) / W, (view.h * 0.62) / H);
                     place.x = view.narrow ? 0 : -view.w * 0.235;
-                    place.y = view.narrow ? -view.h * 0.1 : -view.h * 0.15;
+                    place.y = view.narrow ? -view.h * 0.17 : -view.h * 0.15;
                     const fine = Math.min(2.2, view.dpr * place.k * 1.2);
                     sheets.forEach((s, i) => {
                         if (s.plates && Math.abs(s.plates.asked - fine) < 0.2) return;
@@ -138,7 +138,7 @@ export const copiesScene = ({ slot }) =>
                         shown = before;
                     }
                     const k = place.k;
-                    const apart = Math.max(3, gap.value * (view.narrow ? 188 : 205));
+                    const apart = Math.max(3, gap.value * (view.narrow ? 180 : 205));
                     sheets.forEach((s, i) => {
                         s.mesh.shape((u, v, out) => {
                             const x = u - 0.5;

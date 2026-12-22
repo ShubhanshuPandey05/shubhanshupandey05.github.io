@@ -24,6 +24,8 @@ const PASSES = [
     [1.02, 0.75],
     [-1, 0.1],
 ];
+// The underside of a sheet is a little cooler and greyer, so a corner shows when it is folded over.
+const BACK = [0.89, 0.925, 0.955];
 const PRINTED = 1.8;
 
 export const padScene =
@@ -54,7 +56,7 @@ export const padScene =
 
         const tint = (s, el) => {
             const [stock, a, b, c, type, form] = readColors(el, COLORS);
-            Object.assign(s, { stock, backStock: stock.map((v) => v * (isDark() ? 1.25 : 0.975)), inks: [a, b, c, type, form] });
+            Object.assign(s, { stock, backStock: stock.map((v, i) => v * (isDark() ? 1.25 : BACK[i])), inks: [a, b, c, type, form] });
         };
 
         const print = (s, el) => {

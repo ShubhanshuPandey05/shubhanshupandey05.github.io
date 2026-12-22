@@ -20,6 +20,7 @@
     height: 100%;
     overflow: hidden;
     isolation: isolate;
+    container-type: inline-size;
     background: var(--ground);
     color: #13201b;
 }
@@ -75,10 +76,14 @@
     right: 4px;
     bottom: 4px;
     font-family: 'Anek Latin Variable', system-ui, sans-serif;
-    font-size: 12.5px;
+    font-size: min(12.5px, calc((100cqi - 10px) / var(--long) / 0.56));
     font-weight: 640;
     line-height: 1.02;
     text-align: left;
+}
+.pstamp__name--long {
+    font-size: min(12.5px, calc((100cqi - 10px) / var(--long) / 0.44));
+    font-stretch: 75%;
 }
 .pstamp--light .pstamp__print {
     color: #fff;

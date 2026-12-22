@@ -201,14 +201,15 @@
     }
     .project__paper.pw-canvas {
         top: 40px;
-        height: 62vh;
-        height: 62svh;
+        height: 66vh;
+        height: 66svh;
         -webkit-mask-image: linear-gradient(#000 88%, transparent);
         mask-image: linear-gradient(#000 88%, transparent);
     }
     .project .project__text {
         --col: 100%;
-        padding: calc(62svh - 52px) 10px 14px;
+        padding: calc(66vh - 84px) 10px 14px;
+        padding-top: calc(66svh - 84px);
     }
     .project .project__name {
         --most: 3.5vw;

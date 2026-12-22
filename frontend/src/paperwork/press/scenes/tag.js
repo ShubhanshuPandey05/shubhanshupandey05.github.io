@@ -175,9 +175,9 @@ export const tagScene = ({ slot }) =>
             tint();
             return {
                 layout() {
-                    place.k = view.narrow ? Math.min(0.62, (view.h * 0.66) / H, (view.w * 0.6) / W) : Math.min(1.12, (view.h * 0.69) / H, (view.w * 0.31) / W);
+                    place.k = view.narrow ? Math.min(0.62, (view.h * 0.62) / H, (view.w * 0.58) / W) : Math.min(1.12, (view.h * 0.69) / H, (view.w * 0.31) / W);
                     place.x = view.narrow ? 0 : -view.w * 0.225;
-                    place.string = view.h * (view.narrow ? 0.15 : 0.16);
+                    place.string = view.h * (view.narrow ? 0.24 : 0.16);
                     place.y = view.h / 2 + 14;
                     const fine = Math.min(2.4, view.dpr * place.k * 1.2);
                     tags.forEach((t) => {
