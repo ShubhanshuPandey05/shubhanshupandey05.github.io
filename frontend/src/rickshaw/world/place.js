@@ -105,10 +105,11 @@ export class Place {
     }
 
     // Something the auto bumps into while driving freely. The road itself always stays open.
-    solid(x, z, r, bump = null) {
+    // `note` is what it sounds like: the letters of the name are a xylophone.
+    solid(x, z, r, bump = null, note = null) {
         const m = this.at(x, z).elements;
         const room = Math.min(r, Math.abs(z) - 1.02);
-        if (room > 0.05) this.solids.push({ at: new Vector3(m[12], m[13], m[14]).normalize(), r: room, bump });
+        if (room > 0.05) this.solids.push({ at: new Vector3(m[12], m[13], m[14]).normalize(), r: room, bump, note });
         return this;
     }
 

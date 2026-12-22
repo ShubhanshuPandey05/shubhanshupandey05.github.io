@@ -77,14 +77,25 @@ export const scatter = (R, route, firstIndex) => {
         taken.push([v, r]);
         return true;
     };
-    const put = (z, r, fn, { yaw = 0, solid = r, halo = null, tries = 12 } = {}) => {
+    // The page's words stand in the sky to the left of the parked auto: nothing tall there.
+    const words = route.stops.flatMap((s) => {
+        const kind = s.make.region || 'stop';
+        if (kind === 'stop') return [{ a: s.angle - 3.4 / R, half: 1.4 / R, most: 2.0 }];
+        if (kind === 'read') return [{ a: s.angle - 6 / R, half: 2.6 / R, most: 1.1 }];
+        return [];
+    });
+    const covers = (a, z, high) => {
+        const seen = high - (z * z) / (2 * R); // the ground falls away behind the road
+        return z < 0 && words.some((w) => seen > w.most && Math.abs(Math.atan2(Math.sin(a - w.a), Math.cos(a - w.a))) < w.half);
+    };
+    const put = (z, r, fn, { yaw = 0, solid = r, halo = null, tries = 12, high = 1 } = {}) => {
         for (let k = 0; k < tries; k++) {
             const i = Math.floor(rnd() * SLICES);
             // Slices narrow toward the ends of the axle.
             const narrow = Math.max(0.05, Math.cos(z / R));
             const u = rnd() - 0.5;
             const a = slices[i].a + (u * wide) / R;
-            if (r * 1.1 > wide * narrow * SLICES * 0.5 || !free(a, z, r)) continue;
+            if (r * 1.1 > wide * narrow * SLICES * 0.5 || covers(a, z, high) || !free(a, z, r)) continue;
             const x = (a - slices[i].a) * R;
             slices[i].toy(x, z, (c) => roughly(() => fn(c)), { yaw });
             if (solid) slices[i].solid(x, z, solid);
@@ -114,26 +125,26 @@ export const scatter = (R, route, firstIndex) => {
     const density = R / 20;
     const times = (n) => Math.round(n * density * density);
 
-    for (let i = 0; i < times(15); i++) put(tall(8, quarter * 0.86), 1.5, (c) => hill(c, { r: between(1.2, 2.1), bands: rnd() < 0.5 ? ['green', 'lime', 'green', 'forest'] : ['forest', 'green', 'lime', 'yellow'] }), { solid: 1.6 });
+    for (let i = 0; i < times(15); i++) put(tall(8, quarter * 0.86), 1.5, (c) => hill(c, { r: between(1.2, 2.1), bands: rnd() < 0.5 ? ['green', 'lime', 'green', 'forest'] : ['forest', 'green', 'lime', 'yellow'] }), { solid: 1.6, high: 2 });
     for (let i = 0; i < times(26); i++) {
         const look = { wall: pick(WALLS), doorway: pick(DOORS), awning: pick(['red', 'yellow', 'teal', 'orange']), w: between(1.3, 1.9), h: between(1.2, 1.7), floors: rnd() < 0.35 ? 2 : 1 };
         if (look.floors > 1) look.h += 0.8;
-        put(tall(6.4, quarter * 0.8), 1.35, (c) => house(c, look), { yaw: between(-0.5, 0.5), halo: { at: [look.w * 0.24, 0.6, 0.85], size: 2, power: 0.7 } });
+        put(tall(6.4, quarter * 0.8), 1.35, (c) => house(c, look), { yaw: between(-0.5, 0.5), high: look.h + 1, halo: { at: [look.w * 0.24, 0.6, 0.85], size: 2, power: 0.7 } });
     }
-    for (let i = 0; i < times(4); i++) put(tall(6.5, quarter * 0.7), 1.2, windmill, { yaw: between(-0.4, 0.4), solid: 0.7 });
+    for (let i = 0; i < times(4); i++) put(tall(6.5, quarter * 0.7), 1.2, windmill, { yaw: between(-0.4, 0.4), solid: 0.7, high: 2.9 });
     for (let i = 0; i < times(4); i++) put(tall(6, quarter * 0.7), 0.9, well, { solid: 0.7 });
-    for (let i = 0; i < times(9); i++) put(tall(5.8, quarter * 0.86), 0.6, lamps, { solid: 0.3, halo: { at: [0, 1.0, 0], size: 2.6, power: 0.9, colour: '#ffb03a' } });
-    for (let i = 0; i < times(46); i++) put(tall(6, quarter * 0.92), 0.75, (c) => palm(c, { h: between(1.8, 3), lean: between(-0.16, 0.16), leaves: 7, parts: 5, notches: 4 }), { solid: 0.35, yaw: between(0, 6) });
-    for (let i = 0; i < times(56); i++) put(tall(5.8, quarter * 0.94), 0.62, (c) => tree(c, { h: between(1.1, 1.9), r: between(0.4, 0.62), colours: pick([['green', 'lime', 'yellow'], ['forest', 'green', 'lime'], ['orange', 'marigold', 'yellow'], ['green', 'lime']]) }), { solid: 0.35 });
-    for (let i = 0; i < times(48); i++) put(tall(5.8, quarter * 0.92), 0.52, (c) => ashoka(c, { h: between(1.6, 2.8), r: between(0.3, 0.42) }), { solid: 0.35 });
+    for (let i = 0; i < times(9); i++) put(tall(5.8, quarter * 0.86), 0.6, lamps, { solid: 0.3, high: 1.5, halo: { at: [0, 1.0, 0], size: 2.6, power: 0.9, colour: '#ffb03a' } });
+    for (let i = 0; i < times(46); i++) put(tall(6, quarter * 0.92), 0.75, (c) => palm(c, { h: between(1.8, 3), lean: between(-0.16, 0.16), leaves: 7, parts: 5, notches: 4 }), { solid: 0.35, yaw: between(0, 6), high: 3.2 });
+    for (let i = 0; i < times(56); i++) put(tall(5.8, quarter * 0.94), 0.62, (c) => tree(c, { h: between(1.1, 1.9), r: between(0.4, 0.62), colours: pick([['green', 'lime', 'yellow'], ['forest', 'green', 'lime'], ['orange', 'marigold', 'yellow'], ['green', 'lime']]) }), { solid: 0.35, high: 2.5 });
+    for (let i = 0; i < times(48); i++) put(tall(5.8, quarter * 0.92), 0.52, (c) => ashoka(c, { h: between(1.6, 2.8), r: between(0.3, 0.42) }), { solid: 0.35, high: 2.7 });
     for (let i = 0; i < times(12); i++) put(tall(5.8, quarter * 0.7), 0.8, (c) => cow(c, { patch: pick(['teak', 'walnut', 'ink']) }), { yaw: between(0, 6), solid: 0.6 });
     for (let i = 0; i < times(26); i++) {
         const who = pick(PEOPLE);
         put(tall(5.6, quarter * 0.7), 0.5, (c) => doll(c, { ...who, scale: between(1.2, 1.6) }), { yaw: between(0, 6), solid: 0.4 });
     }
     for (let i = 0; i < times(8); i++) put(tall(5.8, quarter * 0.7), 0.7, (c) => bench(c, { colour: pick(['teal', 'red', 'blue']) }), { yaw: between(-1, 1) });
-    for (let i = 0; i < times(10); i++) put(tall(5.8, quarter * 0.8), 0.4, (c) => flag(c, { colour: pick(['red', 'orange', 'rani', 'teal']), h: between(1.3, 2) }), { solid: 0.2 });
-    for (let i = 0; i < times(16); i++) put(tall(5.8, quarter * 0.8), 0.45, (c) => lamp(c, { colour: pick(['indigo', 'red', 'teal']) }), { yaw: Math.PI / 2, solid: 0.25, halo: { at: LAMP_AT, size: 2.8, power: 1 } });
+    for (let i = 0; i < times(10); i++) put(tall(5.8, quarter * 0.8), 0.4, (c) => flag(c, { colour: pick(['red', 'orange', 'rani', 'teal']), h: between(1.3, 2) }), { solid: 0.2, high: 2 });
+    for (let i = 0; i < times(16); i++) put(tall(5.8, quarter * 0.8), 0.45, (c) => lamp(c, { colour: pick(['indigo', 'red', 'teal']) }), { yaw: Math.PI / 2, solid: 0.25, high: 2.3, halo: { at: LAMP_AT, size: 2.8, power: 1 } });
     for (let i = 0; i < times(60); i++) put(far(3.5, quarter * 0.95), 0.45, (c) => bush(c, { r: between(0.24, 0.42), colour: pick(['green', 'forest']) }), { solid: 0 });
     for (let i = 0; i < times(30); i++) put(far(3.5, quarter * 0.9), 0.5, (c) => marigolds(c, { n: 5 }), { solid: 0 });
     for (let i = 0; i < times(12); i++) put(far(3.6, quarter * 0.8), 0.3, (c) => pot(c, { colour: pick(['orange', 'rani', 'blue']) }), { solid: 0.2 });

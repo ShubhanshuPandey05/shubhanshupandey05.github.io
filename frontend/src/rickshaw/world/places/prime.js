@@ -9,7 +9,7 @@ import { ashoka, bush, palm, tree } from '../toys';
  */
 export const SPAN = 10;
 export const view = {
-    wide: { x: 0.55, y: 2.15, z: -2, w: 8.0, h: 5.4, pitch: 9, yaw: 4, car: -3.5 },
+    wide: { x: 0.55, y: 2.15, z: -2, w: 8.0, h: 5.4, pitch: 9, yaw: 4, car: -3.2 },
     tall: { x: 0.5, y: 1.95, z: -2, w: 7.2, h: 4.8, pitch: 10, yaw: 0, car: -2.7 },
 };
 export const close = {

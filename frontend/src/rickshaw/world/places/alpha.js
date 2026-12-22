@@ -11,7 +11,7 @@ import { ashoka, bush, door, gear, marigolds, tree, windowPane } from '../toys';
  */
 export const SPAN = 10;
 export const view = {
-    wide: { x: 0.35, y: 1.95, z: -2, w: 8.2, h: 5.2, pitch: 10, yaw: -4, car: -3.6 },
+    wide: { x: 0.35, y: 1.95, z: -2, w: 8.2, h: 5.2, pitch: 10, yaw: -4, car: -3.3 },
     tall: { x: 0.35, y: 1.8, z: -2, w: 7.4, h: 4.6, pitch: 11, yaw: 0, car: -2.8 },
 };
 export const close = {

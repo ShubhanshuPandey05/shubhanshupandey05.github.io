@@ -19,7 +19,6 @@ export const view = {
     tall: { x: 0.72, y: 0.9, z: -1.6, w: 13.7, h: 5, pitch: 14, yaw: 0, car: -5.55 },
 };
 
-
 export const build = (p, { content }) => {
     const size = Math.min(4.2, WIDEST / lettering(content.name, 1).width);
     const { glyphs, width } = lettering(content.name, size);
@@ -33,16 +32,23 @@ export const build = (p, { content }) => {
         );
         const state = { mesh, tilt: 0, spin: 0, roll: 0, rollSpin: 0, drop: 0, i, x: mid };
         letters.push(state);
-        p.solid(mid, LINE, Math.max(0.55, g.w * 0.42), (power) => {
-            state.spin -= power;
-            state.rollSpin += (i % 2 ? 1 : -1) * power * 0.4;
-        });
+        p.solid(
+            mid,
+            LINE,
+            Math.max(0.55, g.w * 0.42),
+            (power) => {
+                state.spin -= power;
+                state.rollSpin += (i % 2 ? 1 : -1) * power * 0.4;
+            },
+            i
+        );
         p.hot(mid, LINE, [g.w * 0.96, 2.5, 0.8], `letter:${i}`);
     });
 
     // Surname, in front of the road, on a wooden rail: tails (the y) hang over the front.
+    const S = -0.45;
     p.toy(
-        3.7,
+        S,
         4.15,
         (c) => {
             const { parts, width } = word(content.last, 1.36, 0.34, { round: 0.035, steps: 2 });
@@ -51,7 +57,7 @@ export const build = (p, { content }) => {
         },
         { seed: 0.2 }
     );
-    p.solid(3.7, 4.15, 1.5);
+    p.solid(S, 4.15, 1.5);
 
     p.toy(-7.3, -4.4, (c) => palm(c, { h: 3.4, lean: 0.16 }));
     p.toy(-5.4, -5.4, (c) => palm(c, { h: 2.7, lean: 0.1 }));
@@ -60,10 +66,10 @@ export const build = (p, { content }) => {
     p.toy(-8.6, -3.3, (c) => tree(c));
     p.toy(-6.9, 2.6, (c) => bush(c, { r: 0.36 }));
     p.toy(-4.2, 2.2, (c) => marigolds(c, { n: 7, wide: 1.5 }));
-    p.toy(0.5, 3.6, (c) => bush(c, { r: 0.36, colour: 'forest' }));
-    p.toy(1.4, 1.75, (c) => marigolds(c, { n: 5 }));
-    p.toy(-2.0, 2.7, (c) => cow(c), { yaw: 0.45 });
-    p.solid(-2.0, 2.7, 0.6);
+    p.toy(-3.5, 3.5, (c) => bush(c, { r: 0.3, colour: 'forest' }));
+    p.toy(5.9, 2.1, (c) => marigolds(c, { n: 7, wide: 1.5 }));
+    p.toy(3.55, 3.0, (c) => cow(c), { yaw: 2.7 });
+    p.solid(3.55, 3.0, 0.6);
     [
         [-4.6, -4.3],
         [8.3, -1.75],

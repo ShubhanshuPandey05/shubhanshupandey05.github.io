@@ -10,8 +10,9 @@ import { FACE, PLAIN, fit } from '../signs';
  * picture changes: the driver painted like a film star, his trade, and his numbers.
  */
 export const SPAN = 11;
+export const region = 'read'; // long texts: the auto stays out of the left column
 export const view = {
-    wide: { x: 0.5, y: 2.55, z: -2, w: 7.6, h: 6.1, pitch: 8, yaw: -3, car: -3.7 },
+    wide: { x: 0.35, y: 2.55, z: -2, w: 7.9, h: 6.1, pitch: 8, yaw: -3, car: -2.15 },
     tall: { x: 0.4, y: 2.3, z: -2, w: 6.6, h: 5.2, pitch: 9, yaw: 0, car: -2.6 },
 };
 
@@ -334,9 +335,9 @@ export const build = (p, { content, garbage }) => {
 
     // The audience.
     const crowd = [
-        [-2.9, -1.35, { body: 'rani', band: 'yellow', bun: true }, 1.5, 1.35],
-        [-2.35, -1.5, { body: 'green', band: 'white', turban: 'red' }, 1.35, 1.6],
-        [-1.95, -1.25, { body: 'yellow', band: 'red' }, 1.5, 1.0],
+        [0.35, -1.45, { body: 'rani', band: 'yellow', bun: true }, 1.7, 1.35],
+        [0.95, -1.6, { body: 'green', band: 'white', turban: 'red' }, 1.6, 1.6],
+        [1.45, -1.35, { body: 'yellow', band: 'red' }, 1.8, 1.0],
         [3.7, -1.35, { body: 'blue', band: 'yellow' }, 1.9, 1.5],
     ];
     crowd.forEach(([x, z, look, yaw, scale]) => p.toy(x, z, (c) => doll(c, { ...look, scale: scale * 1.15 }), { yaw }));
@@ -346,6 +347,6 @@ export const build = (p, { content, garbage }) => {
     p.toy(-4.4, -5.2, (c) => house(c, { wall: 'mint', awning: 'orange', h: 1.8, floors: 2 }), { yaw: 0.2 });
     p.toy(4.9, 1.9, (c) => bush(c));
     p.toy(-1.2, 2.4, (c) => marigolds(c, { n: 6, wide: 1.3 }));
-    p.solid(X - 1.7, Z, 0.7).solid(X + 1.7, Z, 0.7).solid(-2.4, -1.4, 0.7);
+    p.solid(X - 1.7, Z, 0.7).solid(X + 1.7, Z, 0.7).solid(0.9, -1.5, 0.7);
     p.hot(X, Z, [W + 0.6, LOW + H + 0.5, 0.8], 'about');
 };

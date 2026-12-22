@@ -13,5 +13,24 @@ export const region = (kind, vw, vh) => {
     if (kind === 'full') return box(0.06, 0.14, 0.94, 0.9);
     if (kind === 'case') return wide ? box(0.02, 0.14, 0.52, 0.88) : box(0.04, 0.08, 0.96, 0.42);
     if (kind === 'sky') return wide ? box(0.4, 0.08, 0.99, 0.9) : box(0.02, 0.5, 0.98, 0.9);
-    return wide ? box(0.42, 0.15, 0.985, 0.87) : box(0.03, 0.56, 0.97, 0.9);
+    if (kind === 'read') return wide ? box(0.445, 0.15, 0.985, 0.87) : box(0.03, 0.56, 0.97, 0.9);
+    return wide ? box(0.435, 0.15, 0.985, 0.87) : box(0.03, 0.56, 0.97, 0.9);
+};
+
+// Which of those a place uses, for the parts of the page that do not know the world.
+export const kindOf = (id) => ({ home: 'hero', about: 'read', school: 'read', stack: 'sky', end: 'whole' })[id] || (id.startsWith('job:') ? 'read' : 'stop');
+
+/*
+ * Where each place keeps its sun: behind the building, so the eye goes there first.
+ */
+export const sunFor = (id, vw, vh) => {
+    const kind = kindOf(id);
+    const r = region(kind, vw, vh);
+    const x = (r.x0 + r.x1) / 2;
+    const y = (r.y0 + r.y1) / 2;
+    const least = Math.min(r.x1 - r.x0, r.y1 - r.y0);
+    if (kind === 'hero') return r.wide ? { x: vw * 0.5, y: vh * 0.7, r: Math.min(vw * 0.48, vh * 0.66) } : { x: vw * 0.5, y: vh * 0.6, r: vw * 0.62 };
+    if (kind === 'whole') return { x, y, r: least * 0.64 };
+    if (kind === 'sky') return { x, y: y + vh * 0.04, r: least * (r.wide ? 0.58 : 0.66) };
+    return { x: x + (r.wide ? vw * 0.02 : 0), y: y - vh * 0.03, r: r.wide ? least * 0.54 : vw * 0.52 };
 };

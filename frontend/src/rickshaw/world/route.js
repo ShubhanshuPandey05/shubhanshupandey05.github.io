@@ -8,6 +8,7 @@ import * as kites from './places/kites';
 import * as milestone from './places/milestone';
 import * as prime from './places/prime';
 import * as round from './places/round';
+import * as school from './places/school';
 import * as stand from './places/stand';
 import * as voice from './places/voice';
 import * as workshop from './places/workshop';
@@ -24,6 +25,7 @@ export const stopsFor = (content) => [
     { id: 'about', make: about },
     ...content.projects.map((item, index) => ({ id: `project:${item.id}`, make: WORKS[item.key] || workshop, item, index, sky: item.key })),
     ...content.jobs.map((item, index) => ({ id: `job:${index}`, make: milestone, item, index })),
+    ...(content.education?.length ? [{ id: 'school', make: school }] : []),
     { id: 'stack', make: kites },
     ...(content.notes ? [{ id: 'notes', make: chai }] : []),
     { id: 'contact', make: stand },

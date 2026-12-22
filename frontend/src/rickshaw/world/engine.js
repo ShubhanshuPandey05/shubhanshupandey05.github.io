@@ -182,6 +182,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
     let puffs = null;
     let width = 1;
     let height = 1;
+    let fit = 1; // the height that is always visible: a phone's toolbars cover the rest
     const hotMeshes = [];
     const garbage = [];
 
@@ -283,6 +284,13 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
                 hotMeshes.push(mesh);
             })
         );
+        const cab = new Mesh(box, ghost);
+        cab.visible = false;
+        cab.position.set(-0.05, 0.95, 0);
+        cab.scale.set(2.1, 1.9, 1.1);
+        cab.userData.id = 'auto';
+        auto.group.add(cab);
+        hotMeshes.push(cab);
         applyTier();
         if (await step()) return;
 
@@ -337,7 +345,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
 
     // Turn "show this box in that part of the screen" into a camera.
     const frame = (view, kind, out) => {
-        const r = region(kind, width, height);
+        const r = region(kind, width, fit);
         const v = r.wide ? view.wide : view.tall || view.wide;
         const tan = Math.tan((FOV * DEG) / 2);
         const rw = Math.max(40, r.x1 - r.x0);
@@ -404,8 +412,10 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
             m.d *= 1 + away * 0.16;
             m.pitch += away * 2.2;
         }
-        goal.angle = mix(a.angle, b.angle, e) + (want.hold * (a.make.drift ?? 0.55)) / state.R;
-        goal.car = m.car + want.hold * 0.2;
+        // While parked the auto creeps along a little; it leaves from the far end of that.
+        const creep = (s) => (s.make.drift ?? 0.55) / state.R;
+        goal.angle = a === b ? a.angle + want.hold * creep(a) : mix(a.angle + creep(a), b.angle - creep(b), e);
+        goal.car = m.car + (a === b ? want.hold : mix(1, -1, e)) * 0.2;
         if (state.focusMix > 0.0005 && state.focusView) blend(m, state.focusView, smoother(state.focusMix), m);
         if (state.whole > 0.0005) blend(m, frame(wholeView(), 'full', poseB), smoother(clamp(state.whole, 0, 1)), m);
         if (state.driveMix > 0.0005 && state.drive) {
@@ -626,9 +636,10 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
             }
             draw(0, true);
         },
-        resize(w, h) {
+        resize(w, h, visible = h) {
             width = Math.max(1, w);
             height = Math.max(1, h);
+            fit = Math.max(1, visible);
             camera.aspect = width / height;
             applyTier();
             if (state.focus) world.focus(state.focus);
@@ -647,6 +658,16 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         },
         setSky(colour) {
             state.dayLight = colour;
+        },
+        // How far the toys have popped up out of the planet (the opening plays with this).
+        pop(v) {
+            U.uPop.value = v;
+        },
+        place(id) {
+            return state.route?.stops.find((s) => s.id === id)?.place || null;
+        },
+        indexOf(id) {
+            return state.route ? state.route.stops.findIndex((s) => s.id === id) : -1;
         },
         // Move in on one place while its case study is open.
         focus(id) {

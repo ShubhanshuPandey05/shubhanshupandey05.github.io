@@ -11,7 +11,7 @@ import { ashoka, bench, bush, marigolds, palm, pot } from '../toys';
  */
 export const SPAN = 8;
 export const view = {
-    wide: { x: 0.5, y: 1.9, z: -1.9, w: 6.8, h: 4.7, pitch: 9, yaw: 3, car: -3.1 },
+    wide: { x: 0.5, y: 1.9, z: -1.9, w: 6.8, h: 4.7, pitch: 9, yaw: 3, car: -2.8 },
     tall: { x: 0.4, y: 1.7, z: -1.9, w: 6.0, h: 4.2, pitch: 10, yaw: 0, car: -2.4 },
 };
 

@@ -10,7 +10,7 @@ import { ashoka, bush, door, marigolds, tree, windowPane } from '../toys';
  */
 export const SPAN = 10;
 export const view = {
-    wide: { x: 0.3, y: 2.35, z: -2, w: 8.4, h: 5.8, pitch: 8, yaw: -3, car: -3.9 },
+    wide: { x: 0.3, y: 2.35, z: -2, w: 8.4, h: 5.8, pitch: 8, yaw: -3, car: -3.6 },
     tall: { x: 0.3, y: 2.2, z: -2, w: 7.0, h: 5.2, pitch: 9, yaw: 0, car: -2.9 },
 };
 export const close = {

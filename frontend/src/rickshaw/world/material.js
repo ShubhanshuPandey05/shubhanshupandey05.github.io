@@ -8,7 +8,7 @@ import { BackSide, Color, DoubleSide, Mesh, MeshBasicMaterial, MeshDepthMaterial
  *
  * The engine writes these uniforms once a frame and every material reads the same ones.
  */
-export const MOST = 40; // places one planet can hold
+export const MOST = 56; // places one planet can hold, the slices of scenery included
 export const U = {
     uTime: { value: 0 },
     uNight: { value: 0 },
