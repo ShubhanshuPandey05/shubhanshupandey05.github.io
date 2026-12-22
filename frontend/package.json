@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/anek-latin": "^5.3.1",
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/fraunces": "^5.3.1",
@@ -24,6 +25,7 @@
     "@fontsource/instrument-serif": "^5.3.0",
     "@fontsource/inter-tight": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/shrikhand": "^5.3.1",
     "@gsap/react": "^2.1.2",
     "@tailwindcss/vite": "^4.2.1",
     "axios": "^1.13.6",
@@ -35,7 +37,8 @@
     "react-dom": "^19.2.0",
     "react-icons": "^5.5.0",
     "react-router-dom": "^7.13.1",
-    "tailwindcss": "^4.2.1"
+    "tailwindcss": "^4.2.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
