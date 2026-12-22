@@ -240,7 +240,7 @@ html:not(.light) .pw button.pw-tab--carbon {
     color: var(--form);
     margin-left: 4px;
 }
-.pw-index__foot {
+.pw .pw-index__foot {
     display: flex;
     justify-content: space-between;
     gap: 16px;
@@ -251,6 +251,12 @@ html:not(.light) .pw button.pw-tab--carbon {
     font-size: 15px;
     width: min(100%, 720px);
     margin-inline: auto;
+}
+.pw-index__foot > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
 }
 
 /* ---------- The page turn ---------- */

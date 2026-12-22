@@ -283,7 +283,7 @@ html:not(.light) .pad-received {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 30px;
-    margin-top: 8px !important;
+    margin-top: 8px;
 }
 .pad-tick {
     position: relative;
@@ -431,7 +431,7 @@ html:not(.light) .pad-received {
     .pad-ticks {
         flex-direction: column;
         gap: 0;
-        margin-top: 3px !important;
+        margin-top: 3px;
     }
     .pad-tick {
         min-height: 32px;

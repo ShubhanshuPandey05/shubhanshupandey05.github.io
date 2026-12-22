@@ -38,7 +38,7 @@
     width: calc(var(--kit-w) / var(--widest) * 100%);
 }
 .project__deck {
-    margin-top: clamp(16px, 2.6vh, 28px) !important;
+    margin-top: clamp(16px, 2.6vh, 28px);
     font-size: clamp(20px, 1.74vw, 28px);
     line-height: 1.24;
     font-weight: 520;
@@ -55,7 +55,7 @@
 }
 .project__facts {
     display: flex;
-    margin: auto 0 0 -18px !important;
+    margin: auto 0 0 -18px;
     border-top: 1px solid var(--form);
     border-bottom: 1px solid var(--form);
 }
@@ -74,7 +74,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 16px !important;
+    margin-top: 16px;
 }
 /* These two lie on the left, and the words go to the right of them. */
 .project--tag .project__text,
@@ -132,13 +132,13 @@
 .project--strip .project__facts {
     grid-column: 1 / 3;
     grid-row: 4;
-    margin-right: -16px !important;
+    margin-right: -16px;
 }
 .project--strip .project__links {
     grid-column: 2;
     grid-row: 3;
     align-self: end;
-    margin-bottom: 16px !important;
+    margin-bottom: 16px;
 }
 
 /* The map is wide: the words keep to a narrow column, like its legend. */
@@ -179,7 +179,7 @@
 .is-flat .project__facts.project__facts {
     grid-column: 1 / -1;
     grid-row: 4;
-    margin-right: -16px !important;
+    margin-right: -16px;
 }
 
 .topcopy {
@@ -227,7 +227,7 @@
         --most: min(3.5vw, 18px);
     }
     .project .project__facts {
-        margin: 18px -16px 0 -18px !important;
+        margin: 18px -16px 0 -18px;
     }
     .project--tag .fh,
     .project--copies .fh {
@@ -249,7 +249,7 @@
         display: flex;
     }
     .project--strip .project__links {
-        margin-bottom: 0 !important;
+        margin-bottom: 0;
         align-self: start;
     }
     .project .project__body {
@@ -270,7 +270,7 @@
         margin: 14px 0 0;
     }
     .is-flat .project__facts.project__facts {
-        margin-right: -10px !important;
+        margin-right: -10px;
     }
     .project .project__text {
         padding-inline: 10px;
@@ -285,7 +285,7 @@
         font-size: 21px;
     }
     .project .project__facts {
-        margin-inline: -10px !important;
+        margin-inline: -10px;
     }
     .project__facts > div {
         padding-inline: 10px;

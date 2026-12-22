@@ -1,15 +1,45 @@
 import { useEffect, useState } from 'react';
 import { FiArrowUpRight, FiDownload } from 'react-icons/fi';
 import api from '../../utils/api';
+import { education } from '../../data/content';
+import { experienceFrom } from '../../data/live';
 import Page from './Page';
+import { Label } from '../ui';
 import { useMedia, useTitle } from '../lib';
 
 // The copy bundled with the site, for when the CMS can't be reached.
 const BUNDLED = '/Shubhanshu_Pandey_Resume.pdf';
 
+// Phones hardly ever show a PDF inside a page. There the main lines of it are typed out.
+const Digest = ({ jobs }) => (
+    <div className="digest" data-in="kids">
+        <p>
+            <Label>In short</Label>
+        </p>
+        <ol>
+            {jobs.map((job) => (
+                <li key={job.company + job.start}>
+                    <span className="pw-typed">
+                        {job.start} to {job.end.toLowerCase() === 'present' ? 'now' : job.end}
+                    </span>
+                    <b>{job.role}</b>
+                    <span>{job.company}</span>
+                </li>
+            ))}
+            {education.map((e) => (
+                <li key={e.school}>
+                    <span className="pw-typed">{e.years}</span>
+                    <b>{e.degree}</b>
+                    <span>{e.school}</span>
+                </li>
+            ))}
+        </ol>
+    </div>
+);
+
 const ResumeViewer = () => {
     const [url, setUrl] = useState('');
-    // Phones hardly ever show a PDF inside a page, so there it is a link.
+    const [jobs, setJobs] = useState(() => experienceFrom());
     const inline = useMedia('(min-width: 721px)');
     useTitle('Résumé');
 
@@ -18,6 +48,9 @@ const ResumeViewer = () => {
         api.get('/about')
             .then(({ data }) => alive && setUrl(data?.resumeUrl || BUNDLED))
             .catch(() => alive && setUrl(BUNDLED));
+        api.get('/experience')
+            .then(({ data }) => alive && setJobs(experienceFrom(data)))
+            .catch(() => {});
         return () => {
             alive = false;
         };
@@ -32,7 +65,7 @@ const ResumeViewer = () => {
             copy="Blue copy: take it with you"
             word="résumé"
             wordClass="page__word--accents"
-            watch={url}
+            watch={`${url}${jobs.length}${inline}`}
             aside={
                 url && (
                     <div className="page__ctas" data-in="rise">
@@ -46,10 +79,12 @@ const ResumeViewer = () => {
                 )
             }
         >
-            {inline && (
+            {inline ? (
                 <div className="cv" data-in="sheet">
                     {url ? <iframe title="Résumé (PDF)" src={url} /> : <p className="page__wait pw-typed">Fetching the PDF…</p>}
                 </div>
+            ) : (
+                <Digest jobs={jobs} />
             )}
         </Page>
     );

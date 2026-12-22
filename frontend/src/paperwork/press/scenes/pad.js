@@ -162,8 +162,10 @@ export const padScene =
                 invalidate();
             },
             frame(seconds, dt, passed) {
+                const el = root();
+                if (!el) return false; // the page is being taken down
                 clock += passed;
-                const box = root().getBoundingClientRect();
+                const box = el.getBoundingClientRect();
                 const scrolled = clamp(-box.top / Math.max(1, box.height));
                 const k = corner();
 

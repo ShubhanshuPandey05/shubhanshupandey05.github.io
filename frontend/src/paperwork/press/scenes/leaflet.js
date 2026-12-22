@@ -7,25 +7,30 @@ import { FORM, TYPED, createPlates } from '../plates';
 import { paperOf, stageScene } from '../stage';
 
 /*
- * A project the pad has not met before, added in the CMS: a leaflet folded in three, with
- * the project's own name and tools on the inside. It opens like a letter.
+ * A project the pad has not met before, added in the CMS: a leaflet folded in three. It
+ * opens like a letter; inside are the project's initials, one of the kit's shapes and what
+ * it is built with.
  */
 const PANEL = 270;
 const W = PANEL * 3;
 const H = 540;
+const SHAPES = [PARTS.circle(0, 0, 1.6), PARTS.ring(0, 0, 1.75), PARTS.arc(0, 0, 90, 270, 2), PARTS.arc(0, 0, 0, 180, 2), PARTS.circle(-0.7, -0.7, 1.1) + PARTS.circle(0.9, 0.9, 1.1)];
 
 const print = (plates, { lines, kicker, tools }) => {
-    plates.ink(2, (ctx) => {
-        paintPart(ctx, PARTS.circle(0, 0, 1), { x: PANEL * 2.35, y: 170, u: 150 });
-        ctx.fillRect(0, H - 120, PANEL, 120);
-    });
-    plates.ink(1, (ctx) => paintPart(ctx, PARTS.arc(0, 0, 0, 180, 1.7), { x: PANEL * 0.5, y: H - 120, u: 60 }));
-    const widest = Math.max(1, ...lines.map((l) => setLine(l).width));
-    const u = Math.min(26, (W - 72) / widest);
-    lines.forEach((line, i) => [0, 1].forEach((plate) => plates.ink(plate, (ctx) => paintLine(ctx, line, plate, { x: 36, y: 66 + u * 5.2 + i * u * 7.2, u }))));
+    const words = lines.join(' ').split(' ').filter(Boolean);
+    const initials = words.map((w) => w[0]).slice(0, 2).join('') || '?';
+    const seed = [...lines.join('')].reduce((n, c) => n + c.charCodeAt(0), 0);
+    const u = Math.min(62, (PANEL * 2 - 40) / setLine(initials).width);
+    plates.ink(2, (ctx) => paintPart(ctx, SHAPES[seed % SHAPES.length], { x: PANEL * 1.42, y: H * 0.42, u: 108 }));
+    [0, 1].forEach((plate) => plates.ink(plate, (ctx) => paintLine(ctx, initials, plate, { x: 34, y: H - 118, u })));
     plates.ink(FORM, (ctx) => {
         ctx.font = `600 19px ${FORM_FONT}`;
-        ctx.fillText(kicker, 36, 48);
+        ctx.fillText(kicker, 34, 48);
+        if (tools.length) {
+            ctx.fillText('Built with', PANEL * 2 + 28, 48);
+            ctx.fillRect(PANEL * 2 + 28, 62, PANEL - 62, 1.4);
+        }
+        tools.slice(0, 9).forEach((_, i) => ctx.fillRect(PANEL * 2 + 28, 110 + i * 48, PANEL - 62, 1));
         ctx.setLineDash([5, 5]);
         ctx.beginPath();
         [1, 2].forEach((k) => {
@@ -35,8 +40,8 @@ const print = (plates, { lines, kicker, tools }) => {
         ctx.stroke();
     });
     plates.ink(TYPED, (ctx) => {
-        ctx.font = `400 21px ${TYPED_FONT}`;
-        tools.slice(0, 6).forEach((tool, i) => ctx.fillText(tool, PANEL * (1 + (i % 2)) + 24, H - 92 + Math.floor(i / 2) * 32));
+        ctx.font = `400 22px ${TYPED_FONT}`;
+        tools.slice(0, 9).forEach((tool, i) => ctx.fillText(tool.slice(0, 16), PANEL * 2 + 28, 98 + i * 48));
     });
     [0, 1, 2].forEach((plate) => plates.knock(plate, (ctx) => [1, 2].forEach((k) => ctx.fillRect(k * PANEL - 0.8, 0, 1.6, H))));
     return plates;

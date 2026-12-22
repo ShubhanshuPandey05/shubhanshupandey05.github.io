@@ -62,6 +62,8 @@ const Contact = ({ email, socials, groupOf, sheet, order }) => {
     const [posted, setPosted] = useState(0);
     const timer = useRef(0);
     const time = useClock();
+    // The address has a cell of its own.
+    const elsewhere = socials.filter((s) => s.url && !/^mailto:/i.test(s.url));
     const href = useMemo(() => letter(email, message, picks), [email, message, picks]);
 
     const copy = async () => {
@@ -153,7 +155,7 @@ const Contact = ({ email, socials, groupOf, sheet, order }) => {
                                 {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
                             </button>
                         </Cell>
-                        {socials.map((s) => (
+                        {elsewhere.map((s) => (
                             <Cell as="li" key={s.platform} label="Or on">
                                 <External href={s.url} className="pw-typed">
                                     {s.platform} <FiArrowUpRight aria-hidden="true" />

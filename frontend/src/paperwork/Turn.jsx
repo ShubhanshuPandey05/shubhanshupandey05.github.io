@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { gsap } from './motion';
+import { jump } from './hash';
 import { reducedMotion } from './lib';
 import { store, useStore } from './store';
 
@@ -36,8 +37,10 @@ export const TLink = ({ to, onClick, children, ...rest }) => {
                 onClick?.(e);
                 if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                 e.preventDefault();
-                if (path === pathname) navigate(to);
-                else turnTo(to, navigate);
+                if (path === pathname) {
+                    if (hash) jump(hash);
+                    navigate(to);
+                } else turnTo(to, navigate);
             }}
             {...rest}
         >

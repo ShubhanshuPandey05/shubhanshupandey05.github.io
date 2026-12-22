@@ -25,7 +25,7 @@
     line-height: 1.2;
 }
 .fh > * {
-    padding: 11px 14px 9px !important;
+    padding: 11px 14px 9px;
 }
 .fh > * + * {
     border-left: 1px solid var(--form);
@@ -46,7 +46,7 @@
     flex: 1;
 }
 .fh__sheet {
-    margin-left: auto !important;
+    margin-left: auto;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -62,7 +62,7 @@
 
 @media (max-width: 720px) {
     .fh > * {
-        padding: 9px 10px 7px !important;
+        padding: 9px 10px 7px;
     }
     .fh__copy {
         display: none;

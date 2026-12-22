@@ -159,26 +159,26 @@ html.pw-on ::selection {
 .pw *::after {
     box-sizing: border-box;
 }
-.pw h1,
-.pw h2,
-.pw h3,
-.pw p,
-.pw ul,
-.pw ol,
-.pw dl,
-.pw dd,
-.pw figure {
+:where(.pw) h1,
+:where(.pw) h2,
+:where(.pw) h3,
+:where(.pw) p,
+:where(.pw) ul,
+:where(.pw) ol,
+:where(.pw) dl,
+:where(.pw) dd,
+:where(.pw) figure {
     margin: 0;
     padding: 0;
 }
-.pw ul,
-.pw ol {
+:where(.pw) ul,
+:where(.pw) ol {
     list-style: none;
 }
-.pw a {
+:where(.pw) a {
     color: inherit;
 }
-.pw button {
+:where(.pw) button {
     font: inherit;
     color: inherit;
     background: none;

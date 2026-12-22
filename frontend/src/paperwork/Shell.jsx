@@ -14,6 +14,7 @@ import { gsap, lockScroll, onScroll, scrollTo } from './motion';
 import { NAME, ROLE, isDark, reducedMotion, useClock } from './lib';
 import { grainUrl, pinholesUrl } from './press/grain';
 import { pageReady, store, useStore } from './store';
+import { jump } from './hash';
 
 // The dividers of the file, in the order the sheets come. Each has the colour of its sheet.
 export const TABS = [
@@ -216,11 +217,11 @@ const CardIndex = () => {
         store.set({ index: false });
         const path = typeof to === 'string' ? to : to.pathname;
         if (path === pathname && typeof to !== 'string') {
-            navigate(to);
-            if (hash === to.hash) {
-                const el = document.getElementById(to.hash.slice(1));
-                if (el) scrollTo(el);
-            }
+            // After the index has let go of the page.
+            setTimeout(() => {
+                jump(to.hash);
+                navigate(to);
+            }, 0);
         } else setTimeout(() => turnTo(to, navigate), reducedMotion() ? 0 : 240);
     };
 
@@ -247,7 +248,7 @@ const CardIndex = () => {
                 <a href={`mailto:${content.profile.email}`}>
                     {content.profile.email} <FiArrowUpRight aria-hidden="true" />
                 </a>
-                <span>Surat, India, {time} IST</span>
+                <span>Surat, {time} IST</span>
             </p>
         </div>
     );

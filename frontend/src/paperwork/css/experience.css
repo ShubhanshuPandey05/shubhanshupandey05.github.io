@@ -46,7 +46,7 @@
     border-top: 1px solid color-mix(in srgb, var(--form), transparent 62%);
 }
 .punch__head + ul {
-    margin-top: 8px !important;
+    margin-top: 8px;
 }
 .punch__name {
     font-size: clamp(15px, 1.25vw, 18.5px);
@@ -228,12 +228,12 @@ html:not(.light) .pw button.rack__slot {
     letter-spacing: -0.012em;
 }
 .timecard__company {
-    margin-top: 4px !important;
+    margin-top: 4px;
     color: var(--type-2);
 }
 .timecard__clock {
     display: flex;
-    margin-right: 24px !important;
+    margin-right: 24px;
     border: 1px solid var(--form);
 }
 .timecard__clock > div {
@@ -247,13 +247,13 @@ html:not(.light) .pw button.rack__slot {
     font-size: 17px;
 }
 .timecard__summary {
-    margin-top: 12px !important;
+    margin-top: 12px;
     font-size: clamp(17.5px, 1.35vw, 20px);
     font-weight: 540;
     line-height: 1.3;
 }
 .timecard__points {
-    margin-top: 10px !important;
+    margin-top: 10px;
     font-size: 15.5px;
     line-height: 1.42;
 }
@@ -275,8 +275,8 @@ html:not(.light) .pw button.rack__slot {
     background: var(--a);
 }
 .timecard__tags {
-    margin-top: 10px !important;
-    padding-top: 10px !important;
+    margin-top: 10px;
+    padding-top: 10px;
     border-top: 1px solid color-mix(in srgb, var(--form), transparent 55%);
     font-size: 15.5px;
     color: var(--type-2);

@@ -12,7 +12,7 @@ import Contact from './sections/Contact';
 import Backing from './sections/Backing';
 import { withPapers } from './sections/papers';
 import { useEntrances, usePadEdges } from './motion';
-import { useHashScroll } from './hash';
+import { HashScroll } from './hash';
 import { useTitle } from './lib';
 import { useHomeData } from '../data/useHomeData';
 import { education, skillGroups } from '../data/content';
@@ -24,7 +24,6 @@ const PaperworkHome = () => {
     const data = useHomeData();
     const root = useRef(null);
     useTitle();
-    useHashScroll();
     useEntrances(root, data);
     usePadEdges(root, data);
 
@@ -41,6 +40,7 @@ const PaperworkHome = () => {
 
     return (
         <Shell home>
+            <HashScroll />
             <main id="main" ref={root}>
                 <Hero profile={data.profile} {...next()} />
                 <About profile={data.profile} preface={data.preface} experience={data.experience} education={education} {...next()} />

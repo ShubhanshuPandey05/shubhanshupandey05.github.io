@@ -64,7 +64,7 @@ const Project = ({ project, n, order, sheet }) => {
                     <div className="project__text">
                         <h3 id={titleId} className={`project__name project__name--${paper.lines.length}`} style={{ '--widest': widest }} data-in="print">
                             <span className="pw-sr">{title}</span>
-                            {(status === 'failed' || paper.kind !== 'leaflet') && paper.lines.map((line) => (
+                            {paper.lines.map((line) => (
                                 <Kit key={line} sr={false} tight>
                                     {line}
                                 </Kit>
