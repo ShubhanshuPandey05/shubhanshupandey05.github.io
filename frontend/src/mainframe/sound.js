@@ -148,3 +148,26 @@ export const play = (name) => {
     }
     SOUNDS[name]?.();
 };
+
+/*
+ * One step of the sequencer on the Experience panel: a chord that changes every quarter, one
+ * voice per job held that month, over a soft kick and hat. Pressing Play is asking for sound,
+ * so this plays whatever the sound switch says.
+ */
+const CHORDS = [
+    [110, 164.8, 261.6, 329.6, 493.9],
+    [87.3, 174.6, 261.6, 349.2, 440],
+    [130.8, 196, 261.6, 329.6, 392],
+    [98, 196, 293.7, 392, 493.9],
+];
+export const strike = (month, voices) => {
+    if (!audio()) return;
+    const chord = CHORDS[Math.floor(month / 3) % 4];
+    if (month % 3 === 0) tone({ freq: 120, to: 46, peak: 0.5, decay: 0.16, glide: 0.09 });
+    burst({ freq: 7600, q: 0.7, type: 'highpass', peak: month % 2 ? 0.035 : 0.07, decay: 0.03 });
+    voices.forEach((v) => {
+        const freq = chord[v % chord.length] * (v >= chord.length ? 2 : 1);
+        tone({ freq, type: 'triangle', peak: 0.2, attack: 0.004, decay: 0.26 });
+        tone({ freq: freq * 2, peak: 0.05, attack: 0.002, decay: 0.12 });
+    });
+};

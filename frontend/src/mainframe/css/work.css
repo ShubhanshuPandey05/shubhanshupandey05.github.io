@@ -3,6 +3,7 @@
 .mf-work__stage {
     position: relative;
     display: grid;
+    grid-template-rows: auto 1fr;
     gap: clamp(18px, 2.6vh, 30px);
 }
 .mf-work__top {
@@ -24,11 +25,13 @@
 
 /* ---------- Cartridges ---------- */
 
-.mf-tape {
+.mf-tape--yellow {
     --shell: #d9a21c;
     --shell-hi: #f6cb55;
     --shell-lo: #a87708;
     --band: #7a5200;
+}
+.mf-tape {
     container-type: inline-size;
     position: relative;
     display: block;

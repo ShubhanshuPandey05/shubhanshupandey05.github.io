@@ -59,9 +59,9 @@ html.light .mf {
     --steel: #9fa9a4;
     --steel-hi: #b9c1bc;
     --steel-lo: #7f8a85;
-    --signal: #cf3a20;
-    --signal-hi: #dc4d33;
-    --signal-lo: #b52f17;
+    --signal: #c4341b;
+    --signal-hi: #d2452b;
+    --signal-lo: #ab2a13;
 
     --ink: #142019;
     --ink-2: #34463a;
@@ -325,6 +325,10 @@ html:not(.light) .mf-unit[data-finish='black'] .mf-unit__face::before {
     padding: 34px var(--pad) 40px;
     row-gap: 20px;
     align-content: space-between;
+}
+/* Panels grow in whole units; what is left over goes to the instruments, not to a gap. */
+.mf-unit:not(.mf-unit--bare) > .mf-unit__face > .mf-unit__in {
+    grid-template-rows: auto 1fr;
 }
 .mf-unit__head {
     display: flex;

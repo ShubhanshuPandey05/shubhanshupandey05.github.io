@@ -1,5 +1,8 @@
 /* SP-101, the operator's panel: the monitor, its controls, and the counting tubes. */
 
+.mf-about.mf-unit > .mf-unit__face > .mf-unit__in {
+    grid-template-rows: auto 1fr auto;
+}
 .mf-about__main {
     display: grid;
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);

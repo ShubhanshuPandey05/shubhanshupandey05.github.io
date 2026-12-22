@@ -1,0 +1,178 @@
+/* SP-404, the plate that is not there, and SP-606, the message centre. */
+
+/* ---------- SP-404 ---------- */
+
+.mf-missing .mf-unit__in {
+    padding-block: 0;
+    align-content: center;
+}
+.mf-missing__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: clamp(18px, 2.6vw, 44px);
+}
+.mf-missing p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.32em;
+    font-size: clamp(2.1rem, 4.3vw, 4.4rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.015em;
+    text-shadow: 0 1px 0 var(--cut);
+}
+.mf-missing p span {
+    font-weight: 450;
+}
+.mf-handle {
+    position: relative;
+    display: block;
+    width: 26px;
+    height: 112px;
+    border-radius: 13px;
+    background: linear-gradient(90deg, #59635e, #f4f7f4 28%, #cfd6d1 48%, #7d8782 74%, #3e4743);
+    box-shadow:
+        10px 12px 14px rgb(0 0 0 / 0.42),
+        0 0 0 1px rgb(0 0 0 / 0.4);
+}
+.mf-handle::before,
+.mf-handle::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #fff, #a7b0ab 55%, #59635e);
+}
+.mf-handle::before {
+    top: 4px;
+}
+.mf-handle::after {
+    bottom: 4px;
+}
+html:not(.light) .mf-handle {
+    filter: brightness(0.6);
+}
+
+/* ---------- The vacuum fluorescent display ---------- */
+
+.mf-notes__main {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.34fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(24px, 3.2vw, 60px);
+}
+.mf-notes__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+.mf-notes__side .mf-title {
+    font-size: clamp(2.4rem, 4vw, 4.2rem);
+}
+.mf-notes__side p {
+    max-width: 22em;
+    color: var(--ink-2);
+    font-size: 16.5px;
+    line-height: 1.45;
+}
+.mf-notes__side .mf-key {
+    height: 54px;
+    margin-top: auto;
+}
+.mf-vfd {
+    --glow: 120 246 226;
+    position: relative;
+    padding: 8px clamp(14px, 1.6vw, 28px);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #071110, #0b1716 50%, #060d0c);
+    color: rgb(var(--glow));
+    font-family: var(--dots);
+    font-weight: 900;
+    box-shadow:
+        inset 0 4px 14px #000,
+        inset 0 0 0 1px #000,
+        0 0 0 4px #2a2f2c,
+        0 0 0 5px rgb(255 255 255 / 0.18),
+        0 10px 20px rgb(0 0 0 / 0.5);
+}
+/* The grid wires in front of the phosphor. */
+.mf-vfd::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+        linear-gradient(112deg, rgb(255 255 255 / 0.08) 0 26%, transparent 26.5%),
+        repeating-linear-gradient(90deg, rgb(0 0 0 / 0.2) 0 1px, transparent 1px 5px);
+    pointer-events: none;
+}
+.mf-vfd ol {
+    display: grid;
+    height: 100%;
+}
+.mf-vfd li {
+    display: grid;
+    align-items: center;
+}
+.mf-vfd li + li {
+    border-top: 1px dashed rgb(var(--glow) / 0.24);
+}
+.mf-vfd a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 15px 0 16px;
+    text-decoration: none;
+    opacity: 0.09;
+    transition: opacity 0.2s linear calc(var(--i) * 130ms);
+}
+.mf-vfd.is-on a {
+    opacity: 1;
+    text-shadow: 0 0 14px rgb(var(--glow) / 0.65);
+}
+.mf-vfd__meta {
+    display: flex;
+    gap: 22px;
+    color: rgb(var(--glow) / 0.78);
+    font-size: 17px;
+    line-height: 1.1;
+}
+.mf-vfd b {
+    font-size: clamp(1.45rem, 2.1vw, 2.15rem);
+    font-weight: 900;
+    line-height: 1.12;
+    text-wrap: balance;
+}
+@media (hover: hover) {
+    .mf-vfd a:hover b {
+        background: rgb(var(--glow));
+        color: #06100f;
+        text-shadow: none;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+        display: inline;
+    }
+}
+
+@media (max-width: 860px) {
+    .mf-notes__main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 560px) {
+    .mf-missing__row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .mf-missing .mf-handle {
+        display: none;
+    }
+    .mf-missing p {
+        flex-direction: column;
+        font-size: 2rem;
+    }
+}
