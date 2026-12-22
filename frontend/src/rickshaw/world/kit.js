@@ -39,7 +39,11 @@ export const LAC = {
     ink: '#27121d',
     slate: '#5a4a55',
     steel: '#cdd6da',
-    skin: '#a8673f',
+    skin: '#bd7d52',
+    tan: '#dba274',
+    grey: '#8f8a94',
+    mint: '#9fe0c0',
+    peach: '#ffb48a',
 };
 
 const cache = new Map();
@@ -200,12 +204,22 @@ export const ball = (r, seg = 24, squash = 1) => {
     return out;
 };
 
+// The top of a ball, down to `reach` radians from its pole, hollow underneath.
+export const cap = (r, reach = 1.6, { seg = 20, thick = 0.02, rings = 8, squash = 1 } = {}) => {
+    const profile = [[Math.sin(reach) * (r - thick), Math.cos(reach) * (r - thick) * squash]];
+    for (let i = rings; i >= 0; i--) {
+        const a = (i / rings) * reach;
+        profile.push([Math.sin(a) * r, Math.cos(a) * r * squash]);
+    }
+    return turn(profile, { seg, round: thick * 0.7, arc: 2 });
+};
+
 /*
  * The saw: a flat outline cut from a board and rounded over. The outline lies in x and y,
  * the board's thickness runs along z, centred. Faces and sides can take different paint.
  * `outline` is { o: [x, y, …], h: [[x, y, …], …] } or a list of [x, y] points.
  */
-export const slab = (outline, depth, { round = 0.04, steps = 2, face = null, side = null, back = null, crease = 0.6 } = {}) => {
+export const slab = (outline, depth, { round = 0.04, steps = 2, face = null, side = null, back = null, crease = 0.6, flat: plain = false } = {}) => {
     const flat = Array.isArray(outline) ? { o: outline.flat(), h: [] } : outline;
     const ring = (list, ccw) => {
         let pts = [];
@@ -250,6 +264,28 @@ export const slab = (outline, depth, { round = 0.04, steps = 2, face = null, sid
         out.c.push(c);
         return out.c.length - 1;
     };
+
+    // Small lettering is only a face and its sides: nobody sees the back of it.
+    if (plain) {
+        const tris = ShapeUtils.triangulateShape(loops[0], loops.slice(1));
+        loops.flat().forEach((v) => vert(v.x, v.y, half, 0, 0, 1, face));
+        tris.forEach((t) => out.i.push(...t));
+        loops.forEach((pts, l) => {
+            const n = pts.length;
+            for (let i = 0; i < n; i++) {
+                const j = (i + 1) % n;
+                const na = soft[l][i].out;
+                const nb = soft[l][j].in;
+                const q = out.c.length;
+                vert(pts[i].x, pts[i].y, half, na[0], na[1], 0, side ?? face);
+                vert(pts[j].x, pts[j].y, half, nb[0], nb[1], 0, side ?? face);
+                vert(pts[i].x, pts[i].y, -half, na[0], na[1], 0, side ?? face);
+                vert(pts[j].x, pts[j].y, -half, nb[0], nb[1], 0, side ?? face);
+                out.i.push(q, q + 2, q + 1, q + 1, q + 2, q + 3);
+            }
+        });
+        return out;
+    }
 
     // The two faces, cut from the rounded-in outline.
     const cap = loops.map((pts, l) => pts.map((_, i) => new Vector2(...inset(l, i, bevel))));
@@ -419,7 +455,7 @@ export const tube = (points, r = 0.03, { seg = 8, steps = 5, closed = false } = 
             const b = i * seg + ((s + 1) % seg);
             const c = ((i + 1) % n) * seg + s;
             const d = ((i + 1) % n) * seg + ((s + 1) % seg);
-            out.i.push(a, b, c, b, d, c);
+            out.i.push(a, c, b, b, c, d);
         }
     return out;
 };
@@ -433,8 +469,30 @@ export const torus = (r, thick, { seg = 28, ring = 10 } = {}) =>
 
 /* ---------- Letters ---------- */
 
+// Drop the points of an outline that lie (nearly) on the line between their neighbours.
+const thin = (list, tol) => {
+    let pts = [];
+    for (let i = 0; i < list.length; i += 2) pts.push([list[i], list[i + 1]]);
+    let again = true;
+    while (again && pts.length > 8) {
+        again = false;
+        const next = [];
+        for (let i = 0; i < pts.length; i++) {
+            const a = next.length ? next[next.length - 1] : pts[pts.length - 1];
+            const b = pts[i];
+            const c = pts[(i + 1) % pts.length];
+            const l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+            const off = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / l;
+            if (off < tol && i % 2) again = true;
+            else next.push(b);
+        }
+        pts = next;
+    }
+    return pts.flat();
+};
+
 // The outlines of a word in Shrikhand, `size` tall per em, and how wide it runs.
-export const lettering = (text, size = 1) => {
+export const lettering = (text, size = 1, coarse = 0) => {
     const k = size / font.units;
     const out = [];
     let x = 0;
@@ -445,18 +503,29 @@ export const lettering = (text, size = 1) => {
             return;
         }
         if (i) x += (font.kern[all[i - 1] + ch] || 0) * k;
-        const scale = (list) => list.map((v, j) => v * k + (j % 2 ? 0 : x));
+        const scale = (list) => {
+            const l = list.map((v, j) => v * k + (j % 2 ? 0 : x));
+            return coarse ? thin(l, coarse * size) : l;
+        };
         out.push({ ch, x, w: g.w * k, solids: g.s.map((s) => ({ o: scale(s.o), h: s.h.map(scale) })) });
         x += g.w * k;
     });
     return { glyphs: out, width: x };
 };
 
-// A word carved from one board, centred on x and standing on y = 0.
-export const word = (text, size, depth, paintwork) => {
-    const { glyphs, width } = lettering(text, size);
+// A word carved from one board, centred on x and standing on y = 0. Small words are cut
+// from fewer points and left unrounded.
+export const word = (text, size, depth, paintwork = {}) => {
+    const { glyphs, width } = lettering(text, size, paintwork.flat ? 0.012 : 0.003);
     const shift = (list) => list.map((v, j) => (j % 2 ? v : v - width / 2));
     return { parts: glyphs.flatMap((g) => g.solids.map((s) => slab({ o: shift(s.o), h: s.h.map(shift) }, depth, paintwork))), width };
+};
+
+// A carved word that never runs wider than `max`: long names are cut smaller.
+export const fitWord = (text, size, max, depth, paintwork) => {
+    const { width } = lettering(text, size);
+    const k = width > max ? max / width : 1;
+    return { ...word(text, size * k, depth, paintwork), size: size * k };
 };
 
 /* ---------- Placing pieces ---------- */
@@ -472,6 +541,22 @@ export const moved = (part, matrix) => {
         out.p.push(_v.x, _v.y, _v.z);
         _v.set(part.n[k], part.n[k + 1], part.n[k + 2]).applyMatrix3(_n3).normalize();
         out.n.push(_v.x, _v.y, _v.z);
+    }
+    return out;
+};
+
+// Bend a flat piece: `drop(x)` lowers what lies x along it, normals follow.
+export const bent = (part, drop) => {
+    const out = { p: part.p.slice(), n: part.n.slice(), i: part.i, c: part.c };
+    for (let k = 0; k < out.p.length; k += 3) {
+        const x = out.p[k];
+        const slope = (drop(x + 0.01) - drop(x - 0.01)) / 0.02;
+        out.p[k + 1] += drop(x);
+        const nx = out.n[k] - slope * out.n[k + 1];
+        const l = Math.hypot(nx, out.n[k + 1], out.n[k + 2]) || 1;
+        out.n[k] = nx / l;
+        out.n[k + 1] /= l;
+        out.n[k + 2] /= l;
     }
     return out;
 };
@@ -566,20 +651,48 @@ export class Crate {
             const plain = paint(color);
             _n3.getNormalMatrix(m);
             const flip = m.determinant() < 0;
-            for (let k = 0; k < part.p.length; k += 3, v++) {
-                _v.set(part.p[k], part.p[k + 1], part.p[k + 2]);
-                const shade = tint ? tint(_v.x, _v.y, _v.z) : 1;
-                _v.applyMatrix4(m);
-                pos.set([_v.x, _v.y, _v.z], v * 3);
-                _v.set(part.n[k], part.n[k + 1], part.n[k + 2]).applyMatrix3(_n3).normalize();
-                nor.set([_v.x, _v.y, _v.z], v * 3);
-                const own = part.c?.[k / 3];
-                const rgb = own ? paint(own) : plain;
-                col[v * 3] = rgb[0] * shade;
-                col[v * 3 + 1] = rgb[1] * shade;
-                col[v * 3 + 2] = rgb[2] * shade;
-                base.set(b, v * 4);
-                look.set(l, v * 4);
+            const e = m.elements;
+            const q = _n3.elements;
+            const P = part.p;
+            const N = part.n;
+            let named = null;
+            let rgb = plain;
+            for (let k = 0; k < P.length; k += 3, v++) {
+                const x = P[k];
+                const y = P[k + 1];
+                const z = P[k + 2];
+                const at3 = v * 3;
+                const at4 = v * 4;
+                pos[at3] = e[0] * x + e[4] * y + e[8] * z + e[12];
+                pos[at3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+                pos[at3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+                const nx = N[k];
+                const ny = N[k + 1];
+                const nz = N[k + 2];
+                const a = q[0] * nx + q[3] * ny + q[6] * nz;
+                const b2 = q[1] * nx + q[4] * ny + q[7] * nz;
+                const c = q[2] * nx + q[5] * ny + q[8] * nz;
+                const len = Math.sqrt(a * a + b2 * b2 + c * c) || 1;
+                nor[at3] = a / len;
+                nor[at3 + 1] = b2 / len;
+                nor[at3 + 2] = c / len;
+                const own = part.c ? part.c[k / 3] : null;
+                if (own !== named) {
+                    named = own;
+                    rgb = own ? paint(own) : plain;
+                }
+                const shade = tint ? tint(x, y, z) : 1;
+                col[at3] = rgb[0] * shade;
+                col[at3 + 1] = rgb[1] * shade;
+                col[at3 + 2] = rgb[2] * shade;
+                base[at4] = b[0];
+                base[at4 + 1] = b[1];
+                base[at4 + 2] = b[2];
+                base[at4 + 3] = b[3];
+                look[at4] = l[0];
+                look[at4 + 1] = l[1];
+                look[at4 + 2] = l[2];
+                look[at4 + 3] = l[3];
             }
             if (flip) for (let k = 0; k < part.i.length; k += 3) idx.set([start + part.i[k], start + part.i[k + 2], start + part.i[k + 1]], t + k);
             else for (let k = 0; k < part.i.length; k++) idx[t + k] = start + part.i[k];

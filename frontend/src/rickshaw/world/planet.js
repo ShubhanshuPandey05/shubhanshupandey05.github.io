@@ -26,7 +26,7 @@ const BANDS = [
     [ROAD + 14.8, 'teal'],
 ];
 
-export const ballGeometry = (R, seg = 200) => {
+export const ballGeometry = (R, seg = 144) => {
     const quarter = (Math.PI / 2) * R;
     const pos = [];
     const nor = [];
@@ -35,8 +35,8 @@ export const ballGeometry = (R, seg = 200) => {
     const bands = BANDS.filter(([d]) => d < quarter - 0.4);
     // Where to put rings: evenly, plus a few around every groove.
     const stops = [];
-    for (let i = 0; i <= 60; i++) stops.push({ d: (i / 60) * quarter });
-    const cut = 0.05;
+    for (let i = 0; i <= 26; i++) stops.push({ d: (i / 26) * quarter });
+    const cut = 0.075;
     bands.slice(1).forEach(([d], i) => {
         [-1, -0.55, -0.2].forEach((k) => stops.push({ d: d + k * cut }));
         stops.push({ d, edge: i });
@@ -50,7 +50,7 @@ export const ballGeometry = (R, seg = 200) => {
         });
         return paint(c);
     };
-    const groove = (d) => bands.slice(1).reduce((dip, [at]) => Math.max(dip, Math.max(0, 1 - ((d - at) / cut) ** 2)), 0) * 0.035;
+    const groove = (d) => bands.slice(1).reduce((dip, [at]) => (Math.abs(d - at) < cut ? 0.5 + 0.5 * Math.cos(((d - at) / cut) * Math.PI) : dip), 0) * 0.04;
     let rings = 0;
     const ring = (b, d, rgb) => {
         const r = R - groove(d);
