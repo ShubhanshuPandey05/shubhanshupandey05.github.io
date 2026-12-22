@@ -56,7 +56,20 @@ const TopBar = ({ home }) => {
     const { hash } = useLocation();
     const menu = useStore((s) => s.menu);
     const stop = useStore((s) => s.stop);
+    const bar = useRef(null);
     const active = home ? sectionOf(stop) : null;
+    useEffect(() => {
+        if (home) return undefined;
+        let last = window.scrollY;
+        const onScroll = () => {
+            const y = window.scrollY;
+            if (Math.abs(y - last) < 6) return;
+            bar.current?.classList.toggle('is-up', y > last && y > 140);
+            last = y;
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, [home]);
     const toTop = (e) => {
         if (!home || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
@@ -64,7 +77,7 @@ const TopBar = ({ home }) => {
         if (hash) navigate({ pathname: '/', hash: '' }, { replace: true, state: { rk: 'keep' } });
     };
     return (
-        <header className="rk-top">
+        <header className="rk-top" ref={bar}>
             <TLink to="/" className="rk-brand" onClick={toTop} aria-label="Shubhanshu Pandey, home">
                 <AutoIcon />
                 <span>

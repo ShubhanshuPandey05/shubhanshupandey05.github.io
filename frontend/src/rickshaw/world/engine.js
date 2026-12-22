@@ -23,7 +23,7 @@ import { makeAuto } from './auto';
 import { createDrive } from './drive';
 import { makeBeam, makeHalos, makePuffs } from './effects';
 import { setDetail } from './kit';
-import { region } from './layout';
+import { isLow, isWide, region } from './layout';
 import { U, cotton, forgetMaterials, lacquer, studio, toyMesh } from './material';
 import { Place, hopOf } from './place';
 import { ballGeometry, roadGeometry } from './planet';
@@ -170,6 +170,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         afar: 0, // 1: the planet is seen as a whole, clouds and all
         still,
         shake: 0,
+        lamp: 1, // the headlight, 0 to 1
         planeAt: -0.55,
     };
 
@@ -296,7 +297,10 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
 
         // Compile every shader now, so nothing stutters on the first ride.
         U.uUp.value.fill(1);
-        state.places.forEach((p) => (p.group.visible = true));
+        state.places.forEach((p) => {
+            p.group.visible = true;
+            p.onView?.(isWide(width, fit));
+        });
         pose();
         if (renderer.compileAsync) await renderer.compileAsync(scene, camera).catch(() => {});
         if (state.dead) return;
@@ -329,7 +333,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         fill.color.copy(state.dayLight ? _sky.set(state.dayLight).lerp(side.key, 0.4) : side.key);
         fill.groundColor.copy(side.ground);
         fill.intensity = side.fill;
-        headlamp.intensity = 34 * n;
+        headlamp.intensity = 34 * n * state.lamp;
         cotton().emissiveIntensity = mix(0.42, 0.05, n);
         cotton().color.set('#ffffff').lerp(_dusk, n);
         U.uNight.value = n;
@@ -346,7 +350,9 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
     // Turn "show this box in that part of the screen" into a camera.
     const frame = (view, kind, out) => {
         const r = region(kind, width, fit);
-        const v = r.wide ? view.wide : view.tall || view.wide;
+        let v = r.wide ? view.wide : view.tall || view.wide;
+        // On a phone lying on its side the auto stands closer to the building.
+        if (kind === 'stop' && isLow(width, fit)) v = { ...v, w: v.w * 1.2, car: v.car + 1.1 };
         const tan = Math.tan((FOV * DEG) / 2);
         const rw = Math.max(40, r.x1 - r.x0);
         const rh = Math.max(40, r.y1 - r.y0);
@@ -560,6 +566,11 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
             plane.pivot.visible = state.afar > 0.5;
             if (plane.pivot.visible) plane.update(state.time, state.planeAt);
         }
+        // Dipped where the auto stands close to something with small print on it.
+        const stop = state.route.stops[state.want.mix < 0.5 ? state.want.from : state.want.to];
+        const lamp = state.drive ? 1 : (stop.make.beam ?? 1);
+        state.lamp += (lamp - state.lamp) * (dt ? damp(4, dt) : 1);
+        beam.material.uniforms.uPower.value = state.lamp;
         beam.visible = state.night > 0.02;
         auto.group.updateWorldMatrix(true, true);
         headlamp.position.set(0.95, 0.62, 0).applyMatrix4(auto.group.matrixWorld);
@@ -642,6 +653,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
             fit = Math.max(1, visible);
             camera.aspect = width / height;
             applyTier();
+            state.places.forEach((p) => p.onView?.(isWide(width, fit)));
             if (state.focus) world.focus(state.focus);
             if (state.ready) world.redraw();
         },

@@ -172,7 +172,7 @@ const Horn = () => {
                     <path d="M10 22a16 16 0 0 0 0 20" />
                     <path d="M3 16a26 26 0 0 0 0 32" />
                 </g>
-                <path className="rk-horn__bell" d="M18 14c2 0 4 1.5 6 4 6 7 14 9.5 26 9.500v9C38 36.5 30 39 24 46c-2 2.5-4 4-6 4-3 0-3.5-8-3.5-18S15 14 18 14Z" />
+                <path className="rk-horn__bell" d="M18 14c2 0 4 1.5 6 4 6 7 14 9.5 26 9.5v9C38 36.5 30 39 24 46c-2 2.5-4 4-6 4-3 0-3.5-8-3.5-18S15 14 18 14Z" />
                 <path className="rk-horn__shine" d="M19.5 19c4 6.5 12 11.5 27 11.5" />
                 <rect className="rk-horn__neck" x="47" y="25" width="9" height="14" rx="3" />
                 <g className="rk-horn__bulb">
@@ -187,7 +187,7 @@ const Horn = () => {
 const WheelIcon = () => (
     <svg viewBox="0 0 40 40" aria-hidden="true" className="rk-wheel">
         <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" strokeWidth="5" />
-        <path d="M20 20 6.5 15.500M20 20l13.5-4.500M20 20v14" stroke="currentColor" strokeWidth="4.4" strokeLinecap="round" />
+        <path d="M20 20 6.5 15.5M20 20l13.5-4.5M20 20v14" stroke="currentColor" strokeWidth="4.4" strokeLinecap="round" />
         <circle cx="20" cy="20" r="5" fill="currentColor" />
     </svg>
 );
@@ -363,7 +363,7 @@ const Hud = ({ places, onVisit }) => {
                 </button>
                 <div className="rk-hud__meter">
                     <Meter />
-                    <p key={here?.id}>
+                    <p key={here?.id} className={i ? '' : 'rk-sr'}>
                         <span className="rk-sr">Stop {pad(i + 1)}: </span>
                         {here?.label}
                     </p>

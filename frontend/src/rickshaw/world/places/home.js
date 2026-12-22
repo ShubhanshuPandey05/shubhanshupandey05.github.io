@@ -16,7 +16,7 @@ export const region = 'hero';
 export const drift = 0.2;
 export const view = {
     wide: { x: 0, y: 1.0, z: -1.6, w: 15.7, h: 4.6, pitch: 12, yaw: 0, car: -5.65 },
-    tall: { x: 0.72, y: 0.9, z: -1.6, w: 13.7, h: 5, pitch: 14, yaw: 0, car: -5.55 },
+    tall: { x: 0.28, y: 0.9, z: -1.6, w: 14.35, h: 5, pitch: 14, yaw: 0, car: -5.6 },
 };
 
 export const build = (p, { content }) => {
@@ -68,8 +68,8 @@ export const build = (p, { content }) => {
     p.toy(-4.2, 2.2, (c) => marigolds(c, { n: 7, wide: 1.5 }));
     p.toy(-3.5, 3.5, (c) => bush(c, { r: 0.3, colour: 'forest' }));
     p.toy(5.9, 2.1, (c) => marigolds(c, { n: 7, wide: 1.5 }));
-    p.toy(3.55, 3.0, (c) => cow(c), { yaw: 2.7 });
-    p.solid(3.55, 3.0, 0.6);
+    p.toy(3.3, 2.25, (c) => cow(c), { yaw: 2.75 });
+    p.solid(3.3, 2.25, 0.6);
     [
         [-4.6, -4.3],
         [8.3, -1.75],

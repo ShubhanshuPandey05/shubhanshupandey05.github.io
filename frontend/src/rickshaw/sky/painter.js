@@ -131,9 +131,10 @@ export const createSky = (canvas) => {
         /*
          * from, to: ids of two places; t: how far along between them.
          * sunA, sunB: where each keeps its sun ({ x, y, r } in pixels).
-         * night: 0 day, 1 night; travel: how far the planet has turned; veil: 1 hides the clouds.
+         * night: 0 day, 1 night; travel: how far the planet has turned; veil: 1 hides the
+         * clouds; words: 1 when there is text on the left, where clouds then dissolve.
          */
-        paint({ from, to = from, t = 0, sunA, sunB = sunA, night = 0, travel = 0, time = 0, veil = 0, ripple = 0 }) {
+        paint({ from, to = from, t = 0, sunA, sunB = sunA, night = 0, travel = 0, time = 0, veil = 0, ripple = 0, words = 0 }) {
             ctx.setTransform(k, 0, 0, k, 0, 0);
             const a = at(from, night);
             const b = to === from ? a : at(to, night);
@@ -147,9 +148,12 @@ export const createSky = (canvas) => {
                 for (let i = 0; i < n; i++) {
                     const [u, v, z] = stars[i];
                     const x = (((u - travel * (0.02 + z * 0.05)) % 1) + 1) % 1;
+                    const y = 0.02 + v * 0.72;
+                    // Hardly a glint behind the words, or they look like dirt between letters.
+                    const text = w / h > 0.95 ? words * smooth(clamp((0.5 - x) / 0.1)) * smooth(clamp((y - 0.08) / 0.06)) : smooth(clamp((0.58 - y) / 0.08)) * smooth(clamp((y - 0.06) / 0.05));
                     const beat = 0.62 + 0.38 * Math.sin(time * (0.8 + z * 1.6) + u * 40);
                     ctx.beginPath();
-                    diamond(x * w, (0.02 + v * 0.72) * h, (1.6 + z * 3.4) * beat * night);
+                    diamond(x * w, y * h, (1.6 + z * 3.4) * beat * night * (1 - text * 0.8));
                     ctx.fill();
                 }
             }
@@ -180,10 +184,11 @@ export const createSky = (canvas) => {
                     const room = w + cw * 2;
                     const x = ((((x0 * w - travel * move * 420 + time * (3 + move * 5)) % room) + room) % room) - cw;
                     const y = y0 * h * (w < 700 ? 0.9 : 1) + Math.sin(time * 0.5 + i * 1.9) * 5;
+                    const alpha = (1 - veil) * mix(1, smooth(clamp((x + cw * 0.3 - w * 0.36) / (w * 0.12))), words);
                     const ch = day.height * size * scale;
-                    ctx.globalAlpha = (1 - veil) * (1 - night);
+                    ctx.globalAlpha = alpha * (1 - night);
                     if (ctx.globalAlpha > 0.01) ctx.drawImage(day, x, y, cw, ch);
-                    ctx.globalAlpha = (1 - veil) * night;
+                    ctx.globalAlpha = alpha * night;
                     if (ctx.globalAlpha > 0.01) ctx.drawImage(dark, x, y, cw, ch);
                 });
                 ctx.globalAlpha = 1;

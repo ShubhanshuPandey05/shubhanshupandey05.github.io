@@ -85,7 +85,7 @@ export const makeBeam = () => {
     const material = new ShaderMaterial({
         ...glow,
         side: DoubleSide,
-        uniforms: { uNight: U.uNight },
+        uniforms: { uNight: U.uNight, uPower: { value: 1 } },
         vertexShader: /* glsl */ `
             varying vec2 vUv;
             varying vec3 vN;
@@ -100,13 +100,14 @@ export const makeBeam = () => {
         `,
         fragmentShader: /* glsl */ `
             uniform float uNight;
+            uniform float uPower;
             varying vec2 vUv;
             varying vec3 vN;
             varying vec3 vV;
             void main() {
                 float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6);
                 float fade = pow(1.0 - vUv.y, 1.7);
-                gl_FragColor = vec4(vec3(1.0, 0.82, 0.48) * edge * fade * 0.2 * uNight, 0.0);
+                gl_FragColor = vec4(vec3(1.0, 0.82, 0.48) * edge * fade * 0.2 * uNight * uPower, 0.0);
                 #include <colorspace_fragment>
                 gl_FragColor.a = 0.0;
             }

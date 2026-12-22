@@ -8,7 +8,7 @@ import { ashoka, bench, bush, lamp, LAMP_AT, marigolds, palm } from '../toys';
  */
 export const SPAN = 11;
 export const view = {
-    wide: { x: 0.6, y: 2.0, z: -2, w: 8.0, h: 5.0, pitch: 9, yaw: 3, car: -3.2 },
+    wide: { x: 0.6, y: 2.0, z: -2, w: 8.0, h: 5.0, pitch: 9, yaw: 3, car: -2.95 },
     tall: { x: 0.5, y: 1.8, z: -2, w: 7.0, h: 4.4, pitch: 10, yaw: 0, car: -2.7 },
 };
 

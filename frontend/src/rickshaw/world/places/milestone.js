@@ -9,9 +9,10 @@ import { ashoka, bench, bush, cow, flag, house, lamp, LAMP_AT, marigolds, palm, 
  */
 export const SPAN = 6;
 export const drift = 0.35;
+export const beam = 0.3; // the headlight is dipped, or the stone cannot be read
 export const region = 'read'; // long texts: the auto stays out of the left column
 export const view = {
-    wide: { x: 0.05, y: 1.85, z: -1.9, w: 7.1, h: 4.7, pitch: 8, yaw: 3, car: -2.3 },
+    wide: { x: 0.05, y: 1.85, z: -1.9, w: 7.1, h: 4.7, pitch: 8, yaw: 3, car: -1.55 },
     tall: { x: 0.2, y: 1.55, z: -1.9, w: 5.8, h: 3.9, pitch: 9, yaw: 0, car: -2.1 },
 };
 

@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry, CanvasTexture, SRGBColorSpace } from '
 import { doll } from '../auto';
 import { ball, block, cyl, place, rod, turn } from '../kit';
 import { toyMesh, variant } from '../material';
-import { ashoka, bush, house, marigolds, palm } from '../toys';
+import { ashoka, bush, marigolds, palm } from '../toys';
 import { FACE, PLAIN, fit } from '../signs';
 
 /*
@@ -13,7 +13,7 @@ export const SPAN = 11;
 export const region = 'read'; // long texts: the auto stays out of the left column
 export const view = {
     wide: { x: 0.35, y: 2.55, z: -2, w: 7.9, h: 6.1, pitch: 8, yaw: -3, car: -2.15 },
-    tall: { x: 0.4, y: 2.3, z: -2, w: 6.6, h: 5.2, pitch: 9, yaw: 0, car: -2.6 },
+    tall: { x: 0.65, y: 2.4, z: -2, w: 7.1, h: 5.5, pitch: 9, yaw: 0, car: -2.5 },
 };
 
 const W = 5.4;
@@ -342,9 +342,8 @@ export const build = (p, { content, garbage }) => {
     ];
     crowd.forEach(([x, z, look, yaw, scale]) => p.toy(x, z, (c) => doll(c, { ...look, scale: scale * 1.15 }), { yaw }));
     p.toy(5.0, -3.6, (c) => palm(c, { h: 3.2, lean: -0.12 }));
-    p.toy(-4.4, -3.2, (c) => ashoka(c, { h: 3 }));
-    p.toy(-5.0, -2.6, (c) => ashoka(c, { h: 2.4 }));
-    p.toy(-4.4, -5.2, (c) => house(c, { wall: 'mint', awning: 'orange', h: 1.8, floors: 2 }), { yaw: 0.2 });
+    p.toy(-2.9, -3.4, (c) => ashoka(c, { h: 2.9 }));
+    p.toy(-2.3, -4.2, (c) => ashoka(c, { h: 3.3 }));
     p.toy(4.9, 1.9, (c) => bush(c));
     p.toy(-1.2, 2.4, (c) => marigolds(c, { n: 6, wide: 1.3 }));
     p.solid(X - 1.7, Z, 0.7).solid(X + 1.7, Z, 0.7).solid(0.9, -1.5, 0.7);

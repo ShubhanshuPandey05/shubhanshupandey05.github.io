@@ -5,7 +5,7 @@ import { createSky } from './sky/painter';
 import { at, css } from './sky/colours';
 import { horn, knock, thud } from './sound';
 import { store } from './store';
-import { sunFor } from './world/layout';
+import { isWide, sunFor } from './world/layout';
 
 /*
  * Where the page and the planet meet. The page is ordinary: a column of sections that
@@ -181,6 +181,7 @@ const paintSky = () => {
         travel: world?.state.ready ? world.state.angle : (tour.from + tour.mix) * 0.42,
         time,
         veil: Math.min(1, afar * 1.4),
+        words: !isWide(W, H) ? 0 : (a === 'home' ? 0 : 1 - tour.mix) + (b === 'home' ? 0 : tour.mix),
         ripple: clamp(ripple / 1.1),
     });
 };
@@ -757,7 +758,7 @@ export const quietSky = (canvas, id) => {
     const paint = () => {
         const w = document.documentElement.clientWidth;
         const h = window.innerHeight;
-        painter.paint({ from: id, sunA: { x: w * (w < 900 ? 0.82 : 0.78), y: h * 0.2, r: Math.min(w, h) * (w < 900 ? 0.44 : 0.4) }, night: n, time: t, travel: window.scrollY / 2600 });
+        painter.paint({ from: id, sunA: { x: w * (w < 900 ? 0.82 : 0.78), y: h * 0.2, r: Math.min(w, h) * (w < 900 ? 0.44 : 0.4) }, night: n, time: t, travel: window.scrollY / 2600, words: isWide(w, h) ? 0.8 : 0 });
     };
     const tick = (_, ms) => {
         const want = isLight() ? 0 : 1;

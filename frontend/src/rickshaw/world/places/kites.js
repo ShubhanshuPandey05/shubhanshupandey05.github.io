@@ -15,7 +15,7 @@ export const region = 'sky';
 export const drift = 0.4;
 export const view = {
     wide: { x: 0.9, y: 4.75, z: -3, w: 10.6, h: 10.6, pitch: 3, yaw: 0, car: -4.2 },
-    tall: { x: 0.4, y: 3.9, z: -3, w: 8.6, h: 8.6, pitch: 4, yaw: 0, car: -2.9 },
+    tall: { x: 0.4, y: 4.0, z: -3, w: 8.6, h: 8.8, pitch: 4, yaw: 0, car: -2.9 },
 };
 
 // Paint for each group: the kite, its lower half, the ink of its cross.
@@ -244,13 +244,15 @@ export const build = (p, { content, garbage }) => {
             };
         });
     };
-    const wide = { x: 1.1, y: 6.7, w: 9.6, h: 6.2 };
+    const WIDE = { x: 1.1, y: 6.7, w: 9.6, h: 6.2 };
+    const TALL_SKY = { x: 0.45, y: 6.45, w: 7.7, h: 6.5 };
+    let box = WIDE;
     const want = Array.from({ length: n }, () => ({ x: 0, y: 5, z: 0, s: 1 }));
     const now = want.map((_, i) => ({ x: jitter(i, 1) * 5, y: 1.5, z: 0, s: 0.01, vx: 0, vy: 0 }));
     let filter = null;
     const arrange = () => {
         const chosen = filter ? skills.map((s, i) => (s.category === filter ? i : -1)).filter((i) => i >= 0) : skills.map((_, i) => i);
-        const spots = lay(chosen.length, wide);
+        const spots = lay(chosen.length, box);
         chosen.forEach((i, k) => {
             const spot = spots[k];
             Object.assign(want[i], { x: spot.x + jitter(i, 2) * spot.size * 0.2, y: spot.y + jitter(i, 3) * spot.size * 0.24, z: jitter(i, 4) * 0.7, s: spot.size });
@@ -264,6 +266,10 @@ export const build = (p, { content, garbage }) => {
         });
     };
     arrange();
+    p.onView = (wide) => {
+        box = wide ? WIDE : TALL_SKY;
+        arrange();
+    };
 
     let lifted = -1;
     p.kites = {
