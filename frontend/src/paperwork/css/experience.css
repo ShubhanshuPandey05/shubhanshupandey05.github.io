@@ -289,16 +289,21 @@ html:not(.light) .pw button.rack__slot {
 
 @media (max-width: 900px) {
     .exp__punch {
-        overflow-x: auto;
-        padding: 12px 10px;
+        padding: 10px 8px 6px;
     }
-    .punch {
-        --name: 118px;
-        --cell: 21px;
-        width: max-content;
+    /* No room beside the holes: each name goes over its own row. */
+    .punch__head,
+    .punch__row {
+        grid-template-columns: repeat(var(--months), var(--cell));
+    }
+    .punch__head .punch__name {
+        display: none;
+    }
+    .punch__row {
+        padding: 6px 0 9px;
     }
     .punch__spot {
-        width: 17px;
+        width: min(17px, 88%);
     }
     .punch__month.is-now::after {
         width: 22px;
@@ -307,12 +312,9 @@ html:not(.light) .pw button.rack__slot {
         bottom: -3px;
     }
     .punch__name {
-        position: sticky;
-        left: -10px;
-        z-index: 1;
-        padding: 6px 6px 4px 0;
-        background: var(--stock);
-        font-size: 14px;
+        grid-column: 1 / -1;
+        margin-bottom: 4px;
+        font-size: 15.5px;
     }
     .timecard {
         padding: 16px 15px 14px;

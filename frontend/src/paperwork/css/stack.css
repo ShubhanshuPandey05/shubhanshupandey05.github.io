@@ -59,6 +59,7 @@
 .stack__gap {
     position: absolute;
     inset: 5px;
+    overflow: hidden;
     display: grid;
     place-items: center;
     padding: 6px;
