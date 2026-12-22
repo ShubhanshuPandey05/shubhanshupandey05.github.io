@@ -7,6 +7,61 @@
 
 /* ---------- Paint ---------- */
 
+/* Typed, so that they can change over: at dusk the ink turns when the sky is halfway. */
+@property --rk-ink {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #2a0a1c;
+}
+
+@property --rk-ink-soft {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #2a0a1c;
+}
+
+@property --rk-paper {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #2a0a1c;
+}
+
+@property --rk-paper-side {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #2a0a1c;
+}
+
+@property --rk-paper-ink {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #2a0a1c;
+}
+
+@property --rk-paper-soft {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #2a0a1c;
+}
+
+@property --rk-panel {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #2a0a1c;
+}
+
+@property --rk-panel-side {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #2a0a1c;
+}
+
+@property --rk-panel-2 {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #2a0a1c;
+}
+
 html.rk-on {
     --rk-ink: #ffe9c2;
     --rk-ink-soft: #ffe9c2d9;
@@ -59,6 +114,19 @@ html.rk-on.light {
     background: var(--rk-sky, #ffc52e);
 }
 
+html.rk-dusk {
+    transition:
+        --rk-ink 0.24s linear 0.36s,
+        --rk-ink-soft 0.24s linear 0.36s,
+        --rk-paper 0.24s linear 0.36s,
+        --rk-paper-side 0.24s linear 0.36s,
+        --rk-paper-ink 0.24s linear 0.36s,
+        --rk-paper-soft 0.24s linear 0.36s,
+        --rk-panel 0.24s linear 0.36s,
+        --rk-panel-side 0.24s linear 0.36s,
+        --rk-panel-2 0.24s linear 0.36s;
+}
+
 html.rk-on body {
     background: transparent;
     color: var(--rk-ink);
@@ -68,6 +136,15 @@ html.rk-on body {
 html.rk-lock {
     overflow: hidden;
     scrollbar-gutter: stable;
+}
+
+/* On the planet, the coin and the meter say how far along you are; the world gets the whole window. */
+html.rk-on:has(.rk-page--home) {
+    scrollbar-width: none;
+}
+
+html.rk-on:has(.rk-page--home)::-webkit-scrollbar {
+    display: none;
 }
 
 .rk {
@@ -86,7 +163,7 @@ html.rk-lock {
     box-sizing: border-box;
 }
 
-.rk :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote) {
+:where(.rk) :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote) {
     margin: 0;
     padding: 0;
 }
@@ -881,7 +958,7 @@ html.rk-inside .rk-main,
 }
 
 .rk-kites__names {
-    min-height: 3.2em;
+    min-height: 4.4em;
     font-weight: 660;
     font-size: 1.08em;
     line-height: 1.45;
@@ -1102,6 +1179,23 @@ html.rk-inside .rk-main,
 
 .rk .rk-top__menu {
     display: none;
+}
+
+/* Inside a building the panel takes this corner: the bar pulls up out of its way. */
+.rk-nav,
+.rk-top__tools {
+    transition:
+        transform 0.5s var(--rk-out),
+        visibility 0s;
+}
+
+html.rk-inside .rk-nav,
+html.rk-inside .rk-top__tools {
+    transform: translateY(-170%);
+    visibility: hidden;
+    transition:
+        transform 0.35s ease-in,
+        visibility 0s 0.35s;
 }
 
 /* Day and night */
@@ -1419,6 +1513,10 @@ html:not(.rk-motion) .rk-menu {
     font-size: 15.5px;
     line-height: 1.2;
     font-weight: 700;
+}
+
+.rk-hud__meter > p.is-long {
+    font-stretch: 78%;
 }
 
 .rk-motion .rk-hud__meter > p {
@@ -2020,16 +2118,18 @@ html:not(.rk-motion) .rk-sheet:not(.is-open) {
     position: fixed;
     inset: 0;
     z-index: 60;
+    --disc: min(52vw, 42svh);
     display: grid;
     place-items: center;
     align-content: center;
-    gap: clamp(20px, 4svh, 40px);
+    gap: calc(var(--disc) * 0.24); /* the auto drives through here */
+    padding-top: calc(var(--disc) * 0.12);
     cursor: pointer;
 }
 
 .rk-intro__disc {
     position: relative;
-    width: min(52vw, 46svh);
+    width: var(--disc);
     aspect-ratio: 1;
 }
 
@@ -2040,7 +2140,7 @@ html:not(.rk-motion) .rk-sheet:not(.is-open) {
 }
 
 .rk-intro__ring {
-    transition: transform 0.7s cubic-bezier(0.6, 0, 0.9, 0.4) calc((7 - var(--i)) * 0.035s);
+    transform-origin: 0 var(--pole, 0);
 }
 
 .rk-intro__mark {
@@ -2089,8 +2189,14 @@ html:not(.rk-motion) .rk-sheet:not(.is-open) {
     pointer-events: none;
 }
 
+.rk-intro.is-open .rk-intro__disc {
+    transform: translate(var(--to-x, 0), var(--to-y, 0)) scale(var(--to, 1));
+    transition: transform 0.62s cubic-bezier(0.6, -0.12, 0.2, 1);
+}
+
 .rk-intro.is-open .rk-intro__ring {
     transform: scale(0);
+    transition: transform 0.72s cubic-bezier(0.6, 0, 0.9, 0.5) calc(0.62s + (7 - var(--i)) * 0.04s);
 }
 
 .rk-intro.is-open :is(.rk-intro__text, .rk-intro__mark) {
@@ -2098,9 +2204,18 @@ html:not(.rk-motion) .rk-sheet:not(.is-open) {
     transition: opacity 0.2s;
 }
 
+.rk-intro.is-open .rk-intro__ride {
+    transform: rotate(calc(360deg + var(--lean, 0deg)));
+    transition: transform 0.62s cubic-bezier(0.6, -0.12, 0.2, 1);
+}
+
 .rk-intro.is-open .rk-intro__ride .rk-auto {
-    transform: translateY(-120svh);
-    transition: transform 0.8s cubic-bezier(0.5, -0.4, 0.9, 0.5);
+    transform-origin: 50% 100%;
+    transform: scale(0.34);
+    opacity: 0;
+    transition:
+        transform 0.62s cubic-bezier(0.6, -0.12, 0.2, 1),
+        opacity 0.12s linear 0.62s;
 }
 
 .rk-world {
@@ -2117,7 +2232,7 @@ html:not(.rk-motion) .rk-sheet:not(.is-open) {
 }
 
 .rk-page--home:has(.rk-intro.is-open) .rk-world {
-    transition: opacity 0.35s linear 0.35s;
+    transition: opacity 0.06s linear 0.56s;
 }
 
 /* ---------- Page changes and messages ---------- */
@@ -2154,7 +2269,8 @@ html:not(.rk-motion) .rk-sheet:not(.is-open) {
 }
 
 .rk-wipe__word span {
-    transform: translateY(130%);
+    display: inline-block;
+    will-change: transform;
 }
 
 .rk-toast-region {
@@ -2998,13 +3114,38 @@ html:not(.light) .rk-rim__toy svg {
 
 /* ---------- Without WebGL ---------- */
 
+/* Flat things stay behind the words. */
+.rk-world:has(.rk-flat) {
+    z-index: 0;
+}
+
 .rk-flat {
     position: absolute;
     left: 50%;
-    top: 74svh;
+    top: 76svh;
     width: 190vmax;
     height: 190vmax;
     margin-left: -95vmax;
+}
+
+.rk-flat__planet {
+    position: absolute;
+    inset: 0;
+}
+
+.rk-flat__toy {
+    position: absolute;
+    inset: 0;
+    transform: rotate(var(--at));
+    pointer-events: none;
+}
+
+.rk-flat__toy svg {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 0.9vmax);
+    width: calc(var(--size) * 0.74vmax);
+    transform: translateX(-50%);
 }
 
 .rk-flat__disc {
@@ -3505,4 +3646,8 @@ html:not(.light) .rk-rim__toy svg {
 
 html.rk-previewing .rk-hud {
     padding-bottom: 62px;
+}
+
+html.rk-previewing .rk-cab {
+    bottom: 36px;
 }

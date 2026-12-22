@@ -34,11 +34,20 @@ const sectionOf = (stop) => {
 
 /* ---------- Day and night: a turned disc in a wooden slot ---------- */
 
+let dusk = 0;
+
 export const Daylight = ({ className = '' }) => {
     const { theme, toggleTheme } = useTheme();
     const dark = theme !== 'light';
+    const turn = () => {
+        // The sky takes a second to change; the ink waits until it is halfway there.
+        document.documentElement.classList.add('rk-dusk');
+        clearTimeout(dusk);
+        dusk = setTimeout(() => document.documentElement.classList.remove('rk-dusk'), 1000);
+        toggleTheme();
+    };
     return (
-        <button type="button" className={`rk-day ${dark ? 'is-night' : ''} ${className}`} onClick={toggleTheme} aria-label={dark ? 'Switch to day' : 'Switch to night'}>
+        <button type="button" className={`rk-day ${dark ? 'is-night' : ''} ${className}`} onClick={turn} aria-label={dark ? 'Switch to day' : 'Switch to night'}>
             <span className="rk-day__sky" aria-hidden="true">
                 <i />
                 <i />

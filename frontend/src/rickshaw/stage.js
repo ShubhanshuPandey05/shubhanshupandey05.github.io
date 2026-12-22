@@ -35,6 +35,7 @@ let jump = null;
 let frameNo = 0;
 let dirty = true;
 let shown = -1;
+let focused = null; // the building somebody is reading about
 let opening = null;
 let onOpen = () => {};
 const tour = { from: 0, to: 0, mix: 0, hold: 0 };
@@ -50,9 +51,10 @@ const listen = (target, name, fn, options) => {
 /* ---------- Measuring the page ---------- */
 
 /*
- * Every place has a piece of sky for its words. When they need more, the type gets
- * smaller; then the items of a [data-few] list wait inside, behind the [data-more] button;
- * and if even that is not enough, the text first scrolls through and then waits.
+ * Every place has a piece of sky for its words. When they need more, whatever the planet
+ * already shows ([data-spare]) is left to screen readers; then the type gets smaller; then
+ * the items of a [data-few] list wait inside, behind the [data-more] button; and if even
+ * that is not enough, the text first scrolls through and then waits.
  */
 const fitText = (node, space) => {
     const inner = node.firstElementChild;
@@ -60,11 +62,14 @@ const fitText = (node, space) => {
     const more = [...inner.querySelectorAll('[data-more]')];
     const items = few ? [...few.children] : [];
     const least = Number(few?.dataset.few) || 0;
+    const spare = inner.querySelector('[data-spare]');
     const over = () => Math.max(0, inner.offsetHeight - space);
     node.classList.remove('is-tight');
+    spare?.classList.remove('rk-sr');
     items.forEach((x) => (x.hidden = false));
     more.forEach((x) => (x.hidden = true));
     if (few) few.hidden = false;
+    if (over()) spare?.classList.add('rk-sr');
     if (!over()) return 0;
     node.classList.add('is-tight');
     if (!over() || !few) return over();
@@ -209,6 +214,7 @@ const frame = (_, ms) => {
         panels();
         if (world?.state.ready) {
             world.setSky(css(at(stops[tour.from].id, 0)));
+            world.setNight(want === 1, true);
             toWorld();
             world.redraw();
         }
@@ -218,6 +224,8 @@ const frame = (_, ms) => {
     }
     time += dt;
     ripple += dt;
+    // Our own clock for the opening: a slow computer sees it slower, not with pieces missing.
+    if (opening) opening.time(opening.time() + Math.min(dt, 0.05));
     night += clamp(want - night, -dt / 1.1, dt / 1.1);
     read(dt);
     panels();
@@ -319,12 +327,12 @@ const pointers = () => {
         mouse.y = e.clientY;
         mouse.target = e.target;
         mouse.over = e.pointerType !== 'touch';
-        if (mouse.over && !still) world?.look((e.clientX / W) * 2 - 1, (e.clientY / H) * 2 - 1);
+        if (mouse.over && !still && !opening) world?.look((e.clientX / W) * 2 - 1, (e.clientY / H) * 2 - 1);
         const d = dragging;
         if (!d || e.pointerId !== d.id) return;
         const dx = e.clientX - d.x;
         const dy = e.clientY - d.y;
-        if (!d.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2 && !store.get().driving) {
+        if (!d.moved && !d.onText && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2 && !store.get().driving) {
             d.moved = true;
             document.documentElement.classList.add('rk-drag');
             smooth.get()?.stop();
@@ -340,7 +348,6 @@ const pointers = () => {
         if (e.button !== 0 || e.target.closest?.(BUSY)) return;
         const onText = e.pointerType !== 'touch' && e.target.closest?.(TEXT);
         dragging = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), scroll: window.scrollY, moved: false, onText };
-        if (onText) dragging.moved = false;
     });
     const up = (e) => {
         touching = false;
@@ -438,6 +445,8 @@ const build = async (next) => {
         if (mine === token && !world) store.set({ world: 'flat' });
         return;
     }
+    // A newer planet waits until the opening is over, or whoever is driving gets out.
+    while (mine === token && el && world && (opening || store.get().driving)) await new Promise((ok) => setTimeout(ok, 250));
     if (mine !== token || !el) {
         discard(made);
         return;
@@ -455,14 +464,14 @@ const build = async (next) => {
         }
     });
     const old = world;
-    if (old?.state.drive) stage.drive(false);
     world = made;
     el.host.append(canvas);
+    arrive(!old);
     if (old) discard(old);
-    arrive();
 };
 
-const arrive = () => {
+// `first`: nobody has seen it yet, so its toys may pop up. A replacement just takes over.
+const arrive = (first = true) => {
     const { state } = world;
     state.night = isLight() ? 0 : 1;
     night = state.night;
@@ -477,16 +486,19 @@ const arrive = () => {
     measure();
     read(0);
     toWorld();
+    if (focused) {
+        world.focus(focused);
+        state.focusMix = 1;
+    }
     world.snap();
     store.set({ world: 'ready', built: 1 });
     dirty = true;
-    if (!store.get().intro && !still) {
+    if (first && !store.get().intro && !still) {
         // No opening this time: the toys still pop up around the auto.
         const pop = { v: 0 };
         world.pop(0);
         gsap.to(pop, { v: 1, duration: 1.5, ease: 'none', onUpdate: () => world?.pop(pop.v) });
-    } else if (store.get().intro) world.pop(0);
-    else world.pop(1);
+    } else world.pop(first && store.get().intro ? 0 : 1);
 };
 
 /* ---------- What everything else may ask for ---------- */
@@ -566,6 +578,7 @@ export const stage = {
         sky = null;
         stops = [];
         el = null;
+        focused = null;
         store.set({ world: 'waiting', built: 0 });
     },
 
@@ -649,6 +662,7 @@ export const stage = {
         window.scrollTo({ top: 0, behavior: 'instant' });
     },
     focus(id) {
+        focused = id;
         world?.focus(id);
         dirty = true;
     },
@@ -693,9 +707,10 @@ export const stage = {
     /* ----- The opening ----- */
 
     // From far away: toys pop up all over the planet, the camera comes down, and the name
-    // lands letter by letter.
+    // lands letter by letter. Answers with where the planet is on the screen, for the rings
+    // of the loader to grow onto it first.
     open(done) {
-        if (!world || opening) return;
+        if (!world || opening) return null;
         const { state } = world;
         const { letters } = world.place('home');
         const v = { whole: 1, spin: -2.2, pop: 0 };
@@ -707,6 +722,7 @@ export const stage = {
         for (let i = 0; i < letters.count; i++) letters.fall(i, 0);
         set();
         const tl = gsap.timeline({
+            paused: true,
             onUpdate: set,
             onComplete: () => {
                 opening = null;
@@ -716,15 +732,16 @@ export const stage = {
                 done();
             },
         });
-        tl.to(v, { pop: 1, duration: 1.7, ease: 'none' }, 0.15)
-            .to(v, { spin: 0, duration: 3.1, ease: 'power2.inOut' }, 0)
-            .to(v, { whole: 0, duration: 2.1, ease: 'power2.inOut' }, 1.05);
+        const down = 2.7;
+        tl.to(v, { pop: 1, duration: 1.7, ease: 'none' }, 0.62)
+            .to(v, { spin: 0, duration: 3.3, ease: 'power2.inOut' }, 0.2)
+            .to(v, { whole: 0, duration: 2, ease: 'power2.inOut' }, 1.5);
         for (let i = 0; i < letters.count; i++) {
-            const at0 = 2.35 + i * 0.075;
+            const at0 = down + i * 0.075;
             const f = { v: 0 };
             tl.to(f, { v: 1, duration: 0.42, ease: 'power2.in', onUpdate: () => letters.fall(i, f.v), onComplete: () => letters.land(i) }, at0);
         }
-        const landed = 2.35 + letters.count * 0.075 + 0.36;
+        const landed = down + letters.count * 0.075 + 0.36;
         tl.add(() => {
             ripple = 0;
             world?.honk();
@@ -732,6 +749,8 @@ export const stage = {
         tl.add(() => store.set({ revealed: true }), landed + 0.1);
         tl.to({}, { duration: 0.2 }, landed + 0.3);
         opening = tl;
+        world.look(0, 0);
+        return world.globe();
     },
     skipOpening() {
         if (!opening) return;

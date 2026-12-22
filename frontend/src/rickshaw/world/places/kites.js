@@ -260,9 +260,10 @@ export const build = (p, { content, garbage }) => {
         if (!filter) return;
         const others = skills.map((s, i) => (s.category === filter ? -1 : i)).filter((i) => i >= 0);
         others.forEach((i, k) => {
-            // Up and out of the way, small and far.
+            // Up and out of the way, small and far, but not in front of the words.
             const u = (k + 0.5) / others.length;
-            Object.assign(want[i], { x: (u - 0.5) * 21 + 1, y: 10.2 + jitter(i, 5) * 2.6 + Math.sin(u * Math.PI) * 1.4, z: -9 + jitter(i, 6) * 2, s: 0.75 });
+            const x = box === WIDE ? -3.4 + u * 15 : (u - 0.5) * 17 + 1;
+            Object.assign(want[i], { x, y: 10.2 + jitter(i, 5) * 2.6 + Math.sin(u * Math.PI) * 1.4, z: -9 + jitter(i, 6) * 2, s: 0.75 });
         });
     };
     arrange();

@@ -7,8 +7,8 @@ import { finishIntro, rememberIntro, store, useStore } from './store';
 /*
  * The opening. While the planet is being turned (there is nothing to download, it is made
  * here, so the figure is real progress), the auto drives round the rim of its rings. Then
- * the rings open and there it is, the whole thing, toys popping up all over it; the camera
- * comes down to the road, and the name lands one letter at a time.
+ * the rings grow into the planet itself, toys pop up all over it, the camera comes down to
+ * the road, and the name lands one letter at a time.
  *
  * Plays once a session, on the home page. Any key, click or scroll skips ahead.
  */
@@ -54,8 +54,20 @@ const Intro = () => {
             if (playing.current || !root.current) return;
             playing.current = true;
             rememberIntro();
+            const globe = stage.open(finishIntro);
+            if (globe) {
+                // The rings grow until they cover the planet exactly, and then run into its pole.
+                const disc = root.current.querySelector('.rk-intro__disc');
+                const r = disc.getBoundingClientRect();
+                const size = globe.r / (r.width * 0.46);
+                const set = (name, value) => disc.style.setProperty(name, value);
+                set('--to-x', `${(globe.x - r.left - r.width / 2).toFixed(1)}px`);
+                set('--to-y', `${(globe.y - r.top - r.height / 2).toFixed(1)}px`);
+                set('--to', size.toFixed(4));
+                set('--lean', `${globe.lean.toFixed(4)}rad`);
+                set('--pole', `${(((globe.pole - globe.y) / globe.r) * 92).toFixed(1)}px`);
+            }
             root.current.classList.add('is-open');
-            stage.open(finishIntro);
         }, 420);
         return () => clearTimeout(timer);
     }, [world]);

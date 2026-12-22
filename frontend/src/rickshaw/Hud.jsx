@@ -363,7 +363,7 @@ const Hud = ({ places, onVisit }) => {
                 </button>
                 <div className="rk-hud__meter">
                     <Meter />
-                    <p key={here?.id} className={i ? '' : 'rk-sr'}>
+                    <p key={here?.id} className={i ? (here.label.length > 24 ? 'is-long' : '') : 'rk-sr'}>
                         <span className="rk-sr">Stop {pad(i + 1)}: </span>
                         {here?.label}
                     </p>

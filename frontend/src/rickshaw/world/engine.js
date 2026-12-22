@@ -671,6 +671,22 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         setSky(colour) {
             state.dayLight = colour;
         },
+        // Where the planet's outline and its pole are on the screen while all of it is in view.
+        globe() {
+            const v = frame(wholeView(), 'full', {});
+            const p = v.pitch * DEG;
+            const lens = height / 2 / Math.tan((v.fov * DEG) / 2);
+            const over = v.y + state.R; // the camera looks a little above the middle
+            const deep = v.d + over * Math.sin(p);
+            const row = (up, depth) => height / 2 - (up / depth) * lens - (v.sy * height) / 2;
+            return {
+                x: (width / 2) * (1 + v.sx),
+                y: row(-over * Math.cos(p), deep),
+                r: lens * Math.tan(Math.asin(state.R / Math.hypot(deep, over * Math.cos(p)))),
+                pole: row(-over * Math.cos(p) - state.R * Math.sin(p), deep - state.R * Math.cos(p)),
+                lean: goal.car / state.R, // how far from the very top the auto stands
+            };
+        },
         // How far the toys have popped up out of the planet (the opening plays with this).
         pop(v) {
             U.uPop.value = v;
@@ -685,10 +701,10 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         focus(id) {
             const stop = id && state.route?.stops.find((s) => s.id === id);
             state.focus = stop ? id : null;
+            if (state.still) state.focusMix = stop ? 1 : 0;
             if (!stop) return;
             const close = stop.make.close || stop.make.view;
             state.focusView = frame(close, 'case', state.focusView || {});
-            if (state.still) state.focusMix = 1;
         },
         // Take the wheel. The tour waits; drive.input says where to go.
         drive() {

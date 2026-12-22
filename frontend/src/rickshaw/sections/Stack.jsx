@@ -48,7 +48,7 @@ const Stack = ({ skills, groups }) => {
                     </button>
                 ))}
             </div>
-            <div className="rk-kites__names" aria-live="polite">
+            <div className="rk-kites__names" aria-live="polite" data-spare>
                 {chosen ? (
                     <p key={chosen.key} onPointerLeave={() => lift(null)}>
                         {chosen.names.map((n, i) => (

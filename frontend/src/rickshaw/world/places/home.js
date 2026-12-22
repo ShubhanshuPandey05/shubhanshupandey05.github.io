@@ -107,6 +107,7 @@ export const build = (p, { content }) => {
             const idle = Math.sin(t * 1.3 + l.i * 0.7) * 0.012;
             l.mesh.rotation.set(l.tilt + idle, 0, l.roll);
             l.mesh.position.y = l.drop * 16;
+            l.mesh.visible = l.drop < 0.999;
         });
     });
 };

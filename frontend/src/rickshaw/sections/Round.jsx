@@ -6,17 +6,20 @@ import { useStore } from '../store';
 /* The end of the ride is the whole planet, seen from outside, and the way back to the start. */
 const Round = ({ profile }) => {
     const world = useStore((s) => s.world);
+    const canDrive = world === 'ready' && !reducedMotion();
     return (
         <Stop id="end" anchor="end" kind="end" as="footer">
             <p className="rk-title">
                 <Pop>That’s the whole planet</Pop>
             </p>
-            <p className="rk-lede">It’s small, but I know every corner of it. Go round once more, or take the wheel and find the diamond at the top.</p>
+            <p className="rk-lede">
+                It’s small, but I know every corner of it. {canDrive ? 'Go round once more, or take the wheel and find the diamond at the top.' : 'Shall we go round once more?'}
+            </p>
             <div className="rk-row">
                 <Block tone="red" onClick={() => stage.again()}>
                     Go round again
                 </Block>
-                {world === 'ready' && !reducedMotion() && (
+                {canDrive && (
                     <Block tone="paper" onClick={() => stage.drive(true)}>
                         Drive it yourself
                     </Block>
