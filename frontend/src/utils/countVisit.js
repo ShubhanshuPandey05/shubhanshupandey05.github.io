@@ -12,8 +12,12 @@ import api from './api';
 const KEY = 'portfolio_visits_v1';
 const OWNER_KEY = 'portfolio_owner';
 
-// A local copy of the site reads the live API unless told otherwise, and must not add to its numbers.
-const LOCAL_COPY = ['localhost', '127.0.0.1'].includes(window.location.hostname) && !import.meta.env.VITE_API_URL;
+// These copies of the site use the live API too, but must not add to its numbers: the one on your
+// own computer (unless it's given another API), and the preview that Vercel makes of each branch
+// (shubhanshudev-git-my-branch-shubhanshu-pandeys-projects-be21878c.vercel.app).
+const { hostname } = window.location;
+const LOCAL = ['localhost', '127.0.0.1'].includes(hostname) && !import.meta.env.VITE_API_URL;
+const PREVIEW = /-projects-\w+\.vercel\.app$/.test(hostname);
 
 // Your own visits don't count. Signing in to the CMS marks the browser, and signing out keeps the mark.
 const isOwner = () => {
@@ -62,7 +66,7 @@ const send = async (from) => {
 
 const countVisit = () => {
     try {
-        if (isOwner() || LOCAL_COPY || navigator.webdriver || window.location.pathname.startsWith('/admin')) return;
+        if (isOwner() || LOCAL || PREVIEW || navigator.webdriver || window.location.pathname.startsWith('/admin')) return;
         const from = arrivedFrom();
         const count = () => send(from).catch(() => {});
         // A tab opened in the background counts when the visitor looks at it.

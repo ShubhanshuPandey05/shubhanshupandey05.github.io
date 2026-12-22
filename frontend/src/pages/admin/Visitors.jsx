@@ -86,7 +86,7 @@ const Visitors = () => {
                     {problem === 'missing' ? (
                         <div>
                             <strong>The server doesn’t count visitors yet.</strong>
-                            Deploy the backend from the main branch (it adds <code>/api/visits</code>), then reload this page. Counting starts from then.
+                            Counting starts once Vercel has the latest backend online, about a minute after a merge into main. If this message stays, redeploy it there.
                         </div>
                     ) : (
                         <div>
@@ -155,7 +155,8 @@ const Visitors = () => {
                     </div>
 
                     <p className="cms-visits__note">
-                        Each visitor counts once a day for every place they come from. Bots are left out, and so is any browser you’ve signed in to Studio with.
+                        Each visitor counts once a day for every place they come from. Bots are left out, and so is any browser that has signed in to Studio at this
+                        address.
                     </p>
                 </>
             )}

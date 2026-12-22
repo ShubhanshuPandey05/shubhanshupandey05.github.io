@@ -14,8 +14,8 @@ import blogRoutes from './routes/blogs.js';
 import uploadRoutes from './routes/uploads.js';
 import settingsRoutes from './routes/settings.js';
 import experienceRoutes from './routes/experience.js';
-import resumeRoutes from './routes/resume.js';
 import visitRoutes from './routes/visits.js';
+import resumeRoutes from './routes/resume.js';
 import { applyBundledResume } from './services/bundledResume.js';
 
 dotenv.config();
