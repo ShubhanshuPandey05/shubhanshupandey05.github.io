@@ -211,7 +211,9 @@ void main() {
         : 1.0 + 0.07 * (facing - level) / max(0.05, 1.0 - level);
     // A little light comes through the sheet when the lamp is behind it.
     lit += (1.0 - uDark) * 0.10 * smoothstep(0.0, 0.8, -facing);
-    float shade = shadowAt(vLamp + vec3(0.0, 0.0, -0.0004), 0.0022 + 0.004 * (1.0 - abs(facing)));
+    // Where the sheet turns away from the lamp it is dark already, and a cast shadow there
+    // would only show the triangles it is made of.
+    float shade = shadowAt(vLamp + vec3(0.0, 0.0, -0.0004), 0.0022 + 0.004 * (1.0 - abs(facing))) * smoothstep(0.0, 0.4, facing);
     col *= lit * (1.0 - shade * mix(0.34, 0.5, uDark));
     // Carbon paper has a waxy shine.
     vec3 h = normalize(uSun + vec3(0.0, 0.0, 1.0));

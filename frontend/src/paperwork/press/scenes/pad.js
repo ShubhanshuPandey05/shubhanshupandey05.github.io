@@ -88,8 +88,8 @@ export const padScene =
             torn = false;
             at.x.set(0);
             at.y.set(0);
-            slip.x.set(26);
-            slip.y.set(-9);
+            slip.x.set(still ? 0 : 26);
+            slip.y.set(still ? 0 : -9);
             onTorn?.();
         };
 
