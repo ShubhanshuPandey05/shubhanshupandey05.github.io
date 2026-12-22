@@ -176,3 +176,10 @@ html:not(.light) .mf-handle {
         font-size: 2rem;
     }
 }
+@media (max-width: 356px) {
+    .mf-vfd__meta {
+        gap: 14px;
+        font-size: 15px;
+        white-space: nowrap;
+    }
+}

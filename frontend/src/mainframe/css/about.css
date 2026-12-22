@@ -15,11 +15,19 @@
 .mf-crt {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 22px;
+}
+/* Spare height goes to the air above the controls first, and then to the cabinet. */
+.mf-crt::after {
+    content: '';
+    order: 1;
+    flex: 99 1 0;
+    max-height: 26px;
 }
 .mf-crt__bezel {
     position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
     padding: clamp(14px, 1.8vw, 28px) clamp(14px, 1.8vw, 28px) 0;
     border-radius: 26px 26px 16px 16px;
     background:
@@ -34,6 +42,7 @@
 }
 .mf-crt__screen {
     position: relative;
+    flex: none;
     aspect-ratio: 4 / 3;
     border-radius: 11% / 13%;
     background: #050706;
@@ -91,11 +100,30 @@ html:not(.light) .mf-crt.is-on .mf-crt__screen {
     font-weight: 500;
     text-align: right;
 }
+/* A taller cabinet has a loudspeaker in it. */
+.mf-crt__grille {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+}
+@container (min-height: 46px) {
+    .mf-crt__grille::before {
+        content: '';
+        display: block;
+        height: calc(100% - 22px);
+        margin-inline: 4px;
+        background:
+            radial-gradient(circle at 50% 50%, #040504 2.4px, transparent 3px) 0 0 / 11px 11px round,
+            radial-gradient(circle at 50% 58%, rgb(255 255 255 / 0.2) 2.7px, transparent 3.3px) 0 0 / 11px 11px round;
+    }
+}
 .mf-crt__desk {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 8px;
+    order: 2;
+    margin-top: 22px;
 }
 .mf-dial {
     display: grid;
@@ -136,7 +164,7 @@ html:not(.light) .mf-crt.is-on .mf-crt__screen {
     gap: 18px 22px;
 }
 .mf-about__title .mf-title {
-    font-size: clamp(2.5rem, 7.2vw - 30px, 5.1rem);
+    font-size: clamp(2.5rem, min(7.2vw - 30px, 10.5vw - 68px), 5.1rem);
     flex: 1 1 0;
     min-width: min(100%, 5.6em);
 }
@@ -269,6 +297,18 @@ html:not(.light) .mf-crt.is-on .mf-crt__screen {
     font-size: 14.5px;
 }
 
+@media (min-width: 1001px) and (max-width: 1080px) {
+    .mf-crt__desk {
+        gap: 4px;
+    }
+    .mf-crt__gauss.mf-key {
+        width: 54px;
+    }
+    .mf-dial .mf-label {
+        font-size: 11px;
+        letter-spacing: 0.02em;
+    }
+}
 @media (max-width: 1000px) {
     .mf-about__main {
         grid-template-columns: minmax(0, 1fr);

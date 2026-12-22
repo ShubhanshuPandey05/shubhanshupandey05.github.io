@@ -237,6 +237,7 @@ const Crt = ({ photos, name, role }) => {
                     <span>SP Monitor</span>
                     <span>{stained ? 'Your pointer is a magnet. Try Degauss.' : 'Solid state'}</span>
                 </p>
+                <span className="mf-crt__grille" aria-hidden="true" />
                 <p className="mf-sr">{card ? 'The monitor shows a test card.' : `The monitor shows a black and white portrait of ${name}.`}</p>
             </div>
             <div className="mf-crt__desk">

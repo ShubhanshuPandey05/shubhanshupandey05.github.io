@@ -932,6 +932,23 @@ html.mf-vt::view-transition-new(root) {
         font-size: 16px;
     }
 }
+/* The narrowest phones, 320 to 344 wide. */
+@media (max-width: 356px) {
+    .mf-bar__in {
+        gap: 10px;
+        padding-inline: 11px;
+    }
+    .mf-bar__brand {
+        gap: 9px;
+    }
+    .mf-bar__brand b {
+        font-size: 15px;
+    }
+    .mf-badge {
+        width: 34px;
+        height: 34px;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .mf *,

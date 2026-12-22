@@ -709,3 +709,14 @@ html:not(.light) .mf-deck {
         gap: 3px;
     }
 }
+@media (max-width: 356px) {
+    .mf-scope__desk .mf-dial {
+        grid-auto-flow: row;
+    }
+    .mf-deck__keys .mf-key__cap {
+        padding: 0 1px;
+    }
+    .mf-deck__keys svg {
+        width: 18px;
+    }
+}

@@ -572,6 +572,15 @@ html:not(.light) .mf-inside {
         padding-inline: 14px;
     }
 }
+@media (max-width: 356px) {
+    .mf-inside .mf-model b,
+    .mf-inside .mf-unit__rule {
+        display: none;
+    }
+    .mf-inside .mf-unit__head {
+        justify-content: space-between;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .mf-unit.has-behind > .mf-unit__face,

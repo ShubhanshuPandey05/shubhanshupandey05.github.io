@@ -345,3 +345,13 @@ html:not(.light) .mf-board__bay {
         display: none;
     }
 }
+@media (max-width: 356px) {
+    .mf-hero__strip .mf-model b {
+        display: none;
+    }
+    .mf-hero__keys .mf-key__cap {
+        gap: 6px;
+        padding-inline: 6px;
+        font-size: 15px;
+    }
+}

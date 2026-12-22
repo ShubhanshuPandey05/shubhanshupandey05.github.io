@@ -313,6 +313,11 @@ html:not(.light) .mf-lcd__top {
         height: 148px;
     }
 }
+@media (max-width: 356px) {
+    .mf-contact__mail {
+        font-size: 1.1rem;
+    }
+}
 
 /* ---------- SP-808 ---------- */
 

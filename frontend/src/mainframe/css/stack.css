@@ -266,6 +266,7 @@ html:not(.light) .mf-chip:not(.is-on) {
     }
     .mf-rotary {
         flex: 0 0 390px;
+        margin-right: 12px;
     }
 }
 @media (max-width: 560px) {
@@ -312,5 +313,10 @@ html:not(.light) .mf-chip:not(.is-on) {
     }
     .mf-wall__desk {
         flex-direction: column;
+    }
+}
+@media (max-width: 356px) {
+    .mf-windows {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
