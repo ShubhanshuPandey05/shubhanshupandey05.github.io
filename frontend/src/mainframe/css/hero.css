@@ -316,7 +316,8 @@ html:not(.light) .mf-board__bay {
         height: 48px;
     }
     .mf-board__count {
-        grid-template-columns: repeat(6, auto);
+        grid-template-columns: none;
+        grid-auto-flow: column;
         gap: 9px;
     }
     .mf-board__count i {
