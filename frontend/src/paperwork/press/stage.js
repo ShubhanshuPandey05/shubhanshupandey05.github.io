@@ -12,6 +12,8 @@ import { createPress } from './press';
  *   retint()    light and carbon have changed places: look the colours up again
  *   frame(now)  move, and return { sheets, more, ...what press.render takes }
  *
+ * `view.narrow` is true where the paper lies above the words instead of beside them.
+ *
  * `now` is { at, dt, seconds, lean, speed }: `at` is 0 when the sheet is still covered, 1 when
  * it has just been uncovered, and goes on counting while it lies open.
  */
@@ -44,7 +46,7 @@ export const stageScene =
             },
             resize(w, h, dpr, cssW, cssH) {
                 press.resize(w, h, cssW, cssH);
-                Object.assign(view, { w: cssW, h: cssH, dpr, narrow: cssW < 760 });
+                Object.assign(view, { w: cssW, h: cssH, dpr, narrow: getComputedStyle(canvas).getPropertyValue('--stacked').trim() === '1' });
                 if (!scene) scene = build({ press, view, still, invalidate });
                 scene.layout?.();
                 drawn = false;

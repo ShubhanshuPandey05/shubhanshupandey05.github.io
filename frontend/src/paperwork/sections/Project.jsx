@@ -5,6 +5,7 @@ import Kit from '../kit/Kit';
 import { setLine } from '../kit/alphabet';
 import Sheet from '../Sheet';
 import Paper from '../press/Paper';
+import { canPress } from '../press/press';
 import { SAMPLE } from '../press/scenes/copies';
 import { External, FormHead, Label } from '../ui';
 import { host } from '../lib';
@@ -39,7 +40,7 @@ const Project = ({ project, n, order, sheet }) => {
     const { paper, title } = project;
     const slot = useRef(null);
     const control = useRef(null);
-    const [status, setStatus] = useState('idle');
+    const [status, setStatus] = useState(() => (canPress() ? 'idle' : 'failed'));
     const scene = useMemo(() => paper.scene({ slot: () => slot.current, project }), [paper, project]);
     const widest = Math.max(1, ...paper.lines.map((line) => setLine(line).width));
     const titleId = `project-title-${project.id}`;
@@ -79,7 +80,7 @@ const Project = ({ project, n, order, sheet }) => {
                                 ))}
                             </div>
                         )}
-                        {paper.kind === 'copies' && <TopCopy control={control} />}
+                        {paper.kind === 'copies' && status !== 'failed' && <TopCopy control={control} />}
                         <dl className="project__facts" data-in="rise">
                             {project.techStack.length > 0 && (
                                 <div>

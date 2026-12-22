@@ -77,7 +77,7 @@ export const stripScene = ({ slot }) =>
             const plan = () => {
                 const half = view.w / 2 / k + 320;
                 const R = view.narrow ? 92 : 112;
-                const loops = view.narrow ? [-view.w * 0.02 / k] : [-view.w * 0.2 / k, view.w * 0.21 / k];
+                const loops = view.w < 700 ? [(-view.w * 0.02) / k] : [(-view.w * 0.2) / k, (view.w * 0.21) / k];
                 const step = WIDE + 16;
                 const parts = [];
                 let s = 0;

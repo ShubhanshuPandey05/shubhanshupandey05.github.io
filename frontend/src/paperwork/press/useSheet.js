@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { reducedMotion } from '../lib';
 import { fontsReady } from '../fonts';
 import { onScroll } from '../motion';
+import { canPress } from './press';
 
 /*
  * Runs a paper scene in a canvas that sits in the page, so it scrolls with the page and
@@ -11,13 +12,17 @@ import { onScroll } from '../motion';
  * that says it has come to rest stops drawing until the page scrolls or the pointer moves.
  * With reduced motion it draws single frames, when something changes.
  *
+ * A phone may take the graphics memory back while the page is away. The scene is then made
+ * again from scratch, on a new canvas (that is what onGone asks for), a few times at most.
+ *
  * factory(canvas, { still, invalidate }) returns null (no WebGL) or
  * { resize(w, h, dpr, cssW, cssH), frame(seconds, dt, passed) → true to keep going, destroy() }.
  * `dt` is kept short so springs stay steady; `passed` is the time that has really gone by, for
  * anything that has to finish on time even when the machine is slow.
  */
 export const useSheet = (canvasRef, factory, { maxDpr = 2, minDpr = 0.8, key = '', keep = false, near = 60, far = 220, onGone } = {}) => {
-    const [status, setStatus] = useState('idle'); // idle | live | failed
+    const [status, setStatus] = useState(() => (canPress() ? 'idle' : 'failed')); // idle | live | failed
+    const losses = useRef(0);
     const make = useRef(factory);
     const gone = useRef(onGone);
     const handle = useRef({ scene: null, kick: () => {} });
@@ -29,7 +34,7 @@ export const useSheet = (canvasRef, factory, { maxDpr = 2, minDpr = 0.8, key = '
 
     useEffect(() => {
         const canvas = canvasRef.current;
-        if (!canvas) return undefined;
+        if (!canvas || !canPress()) return undefined;
         const still = reducedMotion();
         const t0 = performance.now();
         let scene = null;
@@ -161,13 +166,16 @@ export const useSheet = (canvasRef, factory, { maxDpr = 2, minDpr = 0.8, key = '
             kick();
         });
         themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-        const lost = (e) => {
-            e.preventDefault();
+        const lost = () => {
+            if (!scene) return;
             cancelAnimationFrame(raf);
             raf = 0;
             scene = null;
             handle.current.scene = null;
-            setStatus('failed');
+            losses.current += 1;
+            const again = gone.current && losses.current < 4;
+            setStatus(again ? 'idle' : 'failed');
+            if (again) gone.current();
         };
         canvas.addEventListener('webglcontextlost', lost);
         handle.current.kick = kick;

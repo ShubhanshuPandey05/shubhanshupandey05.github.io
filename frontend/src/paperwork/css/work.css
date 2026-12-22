@@ -67,7 +67,7 @@ html:not(.light) .pw .work__rows li[data-stock] {
     --b: var(--ink-pink);
 }
 .work__name .kit__plates {
-    width: calc(var(--kit-w) * clamp(8.5px, 1.55vh, 17px));
+    width: calc(var(--kit-w) * min(clamp(8.5px, 1.55vh, 17px), var(--most, min(0.85vw, 14px))));
     max-width: 100%;
 }
 .work__name .kit__plate {
@@ -139,6 +139,9 @@ html:not(.light) .pw .work__rows li[data-stock] {
     }
     .work__what {
         display: none;
+    }
+    .work__name {
+        --most: 1.1vw;
     }
 }
 @media (max-width: 720px) {

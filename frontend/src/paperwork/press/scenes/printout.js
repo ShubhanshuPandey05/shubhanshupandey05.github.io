@@ -157,7 +157,7 @@ export const printoutScene = ({ slot }) =>
             tint();
             return {
                 layout() {
-                    place.scale = view.narrow ? Math.min(0.74, (view.w * 0.86) / W) : Math.min(1.1, (view.w * 0.42) / W);
+                    place.scale = view.narrow ? Math.min(1, (view.w * 0.86) / W) : Math.min(1.1, (view.w * 0.42) / W);
                     place.x = view.narrow ? view.w * 0.02 : view.w * 0.243;
                     const fine = Math.min(2, view.dpr * place.scale * 1.15);
                     if (!paper.plates || Math.abs(paper.plates.asked - fine) > 0.2) {

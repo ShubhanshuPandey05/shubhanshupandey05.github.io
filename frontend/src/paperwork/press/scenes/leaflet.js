@@ -54,7 +54,7 @@ export const leafletScene = ({ slot, project }) =>
             tint();
             return {
                 layout() {
-                    place.k = view.narrow ? Math.min(0.5, (view.w * 0.94) / W) : Math.min(1.1, (view.w * 0.5) / W);
+                    place.k = view.narrow ? Math.min(1, (view.w * 0.94) / W) : Math.min(1.1, (view.w * 0.5) / W);
                     place.x = view.narrow ? 0 : view.w * 0.22;
                     const fine = Math.min(2.2, view.dpr * place.k * 1.2);
                     if (sheet.plates && Math.abs(sheet.plates.asked - fine) < 0.2) return;

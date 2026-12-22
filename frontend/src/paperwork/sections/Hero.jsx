@@ -222,7 +222,7 @@ const Hero = ({ profile }) => {
     };
 
     return (
-        <Sheet first order={0} className={`pad ${live ? 'is-live' : ''} ${moving ? 'is-moving' : ''}`} labelledby="hero-title">
+        <Sheet first order={0} className={`pad ${live ? 'is-live' : ''} ${status === 'failed' ? 'is-flat' : ''} ${moving ? 'is-moving' : ''}`} labelledby="hero-title">
             <div className="pad__in" ref={root} id="top">
                 <h1 id="hero-title" className="pw-sr">
                     {NAME}, {ROLE.toLowerCase()} in {profile.location}

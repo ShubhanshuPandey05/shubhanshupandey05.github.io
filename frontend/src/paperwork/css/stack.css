@@ -125,13 +125,11 @@
     transform: none;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 720px) {
     .stack__set {
         flex-basis: 100%;
         padding: 14px 10px 16px;
     }
-}
-@media (max-width: 720px) {
     .stack__stamps {
         width: auto;
     }

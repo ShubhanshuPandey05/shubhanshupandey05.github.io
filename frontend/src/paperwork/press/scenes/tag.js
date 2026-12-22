@@ -136,8 +136,8 @@ const printBehind = (word, shape) => (plates) => {
 
 const TAGS = [
     { stock: 'pink', print: printBehind('downtime', PARTS.circle(0, 0, 1.5)), rest: 0.17, size: 0.9, z: 12, long: 0.9 },
-    { stock: 'white', print: printBehind('purchase', PARTS.arc(0, 0, 0, 180, 1.7)), rest: -0.19, size: 0.94, z: 52, long: 0.98 },
-    { stock: 'canary', print: printFront, rest: -0.02, size: 1, z: 100, long: 1.08 },
+    { stock: 'white', print: printBehind('purchase', PARTS.arc(0, 0, 0, 180, 1.7)), rest: -0.19, size: 0.94, z: 64, long: 0.98 },
+    { stock: 'canary', print: printFront, rest: -0.02, size: 1, z: 120, long: 1.08 },
 ];
 
 export const tagScene = ({ slot }) =>
@@ -149,7 +149,7 @@ export const tagScene = ({ slot }) =>
                 swing: createSpring(t.rest, { stiffness: 26, damping: 1.7 }),
                 turn: createSpring(0, { stiffness: 38, damping: 2.4 }),
                 drop: createSpring(still ? 1 : 0, { stiffness: 60, damping: 8.5 }),
-                sheet: { mesh: createSheet(press, 10, 14), plates: null, size: [W, H], mask: true, pass: new Float32Array([1, 1, 0, 1, 1]) },
+                sheet: { mesh: createSheet(press, 10, 14), plates: null, size: [W, H], mask: true, over: true, pass: new Float32Array([1, 1, 0, 1, 1]) },
                 string: { mesh: createSheet(press, 1, 18), size: [8, 200], casts: true },
             }));
             const twine = createPlates(8, 200, 1);
@@ -175,7 +175,7 @@ export const tagScene = ({ slot }) =>
             tint();
             return {
                 layout() {
-                    place.k = view.narrow ? Math.min(0.62, (view.h * 0.62) / H, (view.w * 0.58) / W) : Math.min(1.12, (view.h * 0.69) / H, (view.w * 0.31) / W);
+                    place.k = view.narrow ? Math.min(1.1, (view.h * 0.62) / H, (view.w * 0.58) / W) : Math.min(1.12, (view.h * 0.69) / H, (view.w * 0.31) / W);
                     place.x = view.narrow ? 0 : -view.w * 0.225;
                     place.string = view.h * (view.narrow ? 0.24 : 0.16);
                     place.y = view.h / 2 + 14;
@@ -194,6 +194,8 @@ export const tagScene = ({ slot }) =>
                     // The wind the pointer makes when it passes close by.
                     const vx = pointer.active ? clamp((pointer.x - was.x) / Math.max(8, seconds * 1000 - was.t), -3, 3) : 0;
                     was = { x: pointer.x, t: seconds * 1000 };
+                    // They hang against each other, so they turn more or less together.
+                    const lead = clamp(tags[2].turn.value, -0.55, 0.55);
                     const near = pointer.active && Math.abs(pointer.x - view.w / 2 - place.x) < 300 * place.k ? 1 : 0;
                     let busy = false;
                     tags.forEach((t, i) => {
@@ -207,7 +209,7 @@ export const tagScene = ({ slot }) =>
                             t.turn.step(dt);
                         }
                         const angle = clamp(t.swing.value, -0.7, 0.7);
-                        const turn = clamp(t.turn.value, -0.8, 0.8) + Math.sin(seconds * 0.8 + i * 2) * 0.05;
+                        const turn = lead + clamp(t.turn.value - lead, -0.15, 0.15) + Math.sin(seconds * 0.8 + i * 0.5) * 0.05;
                         const k = place.k * t.size;
                         const reach = place.string * t.long * (0.12 + 0.88 * t.drop.value) - (1 - t.drop.value) * (H * k + 80);
                         // The tag, hanging by its hole.
@@ -215,7 +217,7 @@ export const tagScene = ({ slot }) =>
                             const x = u - 0.5;
                             out[0] = x * W;
                             out[1] = (v - 1) * H + HOLE;
-                            out[2] = x * x * 42 + (1 - v) * (1 - v) * 26 * Math.sin(seconds * 0.7 + i);
+                            out[2] = x * x * 42 + (1 - v) * (1 - v) * 22 * Math.sin(seconds * 0.7 + i * 0.6);
                         });
                         const sway = Math.sin(turn);
                         t.sheet.model = chain(translate(place.x, place.y, t.z), rotateZ(angle), translate(0, -reach, 0), rotateZ(angle * 0.5), rotateY(turn), rotateX(-0.06 + Math.abs(sway) * 0.05), scale(k));

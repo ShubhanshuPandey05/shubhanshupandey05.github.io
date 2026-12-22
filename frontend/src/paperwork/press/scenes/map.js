@@ -241,7 +241,7 @@ export const mapScene = ({ slot }) =>
 
             return {
                 layout() {
-                    place.k = view.narrow ? Math.min(0.62, (view.w * 1.18) / W) : Math.min(1.06, (view.w * 0.6) / W, (view.h * 0.94) / H);
+                    place.k = view.narrow ? Math.min(1.1, (view.w * 1.18) / W) : Math.min(1.06, (view.w * 0.6) / W, (view.h * 0.94) / H);
                     place.x = view.narrow ? view.w * 0.04 : view.w * 0.182;
                     place.y = view.narrow ? -view.h * 0.02 : -view.h * 0.03;
                     const fine = Math.min(2, view.dpr * place.k * 1.15);

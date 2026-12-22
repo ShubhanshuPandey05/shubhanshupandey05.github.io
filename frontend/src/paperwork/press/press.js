@@ -44,6 +44,21 @@ const flat3 = (list, count) => {
     return out;
 };
 
+// Asked once, so a page without WebGL 2 is laid out without paper from the start.
+let able = null;
+export const canPress = () => {
+    if (able === null) {
+        try {
+            const gl = document.createElement('canvas').getContext('webgl2');
+            able = !!gl;
+            gl?.getExtension('WEBGL_lose_context')?.loseContext();
+        } catch {
+            able = false;
+        }
+    }
+    return able;
+};
+
 export const createPress = (canvas) => {
     const gl = canvas.getContext('webgl2', {
         alpha: true,
@@ -178,7 +193,8 @@ export const createPress = (canvas) => {
 
     /*
      * Draws one frame. A sheet is { mesh, model, plates, back, stock, backStock, inks,
-     * backInks, reg, pass, roll, size, mask, fade, casts }.
+     * backInks, reg, pass, roll, size, mask, fade, casts, over }. A sheet with `over` lies on
+     * top of all the sheets before it, however they are bent.
      */
     const render = ({ sheets, distance = 1600, sun = [-0.42, 0.62, 1], center = [0, 0, 0], radius = 1000, shadow = 1, floorZ = null, floorShade = [0.05, 0.1, 0.09], dark = false, softness = 0.5 }) => {
         const lampDir = normalize(sun);
@@ -243,6 +259,7 @@ export const createPress = (canvas) => {
         bindTex(paper.at.uGrain, 4, grain);
         list.forEach((s) => {
             const p = s.plates;
+            if (s.over) gl.clear(gl.DEPTH_BUFFER_BIT);
             gl.uniformMatrix4fv(paper.at.uModel, false, s.model || still);
             bindTex(paper.at.uA, 0, p?.texA || blank);
             bindTex(paper.at.uB, 1, p?.texB || blank);
