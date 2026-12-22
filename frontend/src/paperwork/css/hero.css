@@ -268,11 +268,6 @@ html:not(.light) .pad-received {
         opacity: 1;
     }
 }
-.stamp {
-    display: block;
-    width: 100%;
-    overflow: visible;
-}
 .pad-cell--ticks {
     grid-area: 4 / 1;
     border-top-width: 1px;

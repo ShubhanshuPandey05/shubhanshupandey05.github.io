@@ -358,11 +358,6 @@ html:not(.light) .post__text pre {
         opacity: 1;
     }
 }
-.stamp {
-    display: block;
-    width: 100%;
-    overflow: visible;
-}
 .lost__ways {
     display: flex;
     flex-wrap: wrap;

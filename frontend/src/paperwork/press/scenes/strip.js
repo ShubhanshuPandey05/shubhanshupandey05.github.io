@@ -13,6 +13,9 @@ import { paperOf, stageScene } from '../stage';
  */
 const WIDE = 96;
 const LONG = 2048; // the conversation once; the tape repeats it
+const TALL = 384; // how tall the looped tape looks on the table, with some air under it
+const OVER = 242; // and how much of that is above its middle
+const HEAD = 126; // where the head of the form ends, in pixels from the top
 
 const TALK = [
     ['phone', 'I need to move my appointment.'],
@@ -112,7 +115,9 @@ export const stripScene = ({ slot }) =>
 
             return {
                 layout() {
-                    k = view.narrow ? 0.96 : Math.max(0.8, Math.min(1.25, view.w / 1380));
+                    // Beside the words the tape has the strip between the head of the form and
+                    // the name (40vh of it, see project.css) to itself, and fills it.
+                    k = view.narrow ? 0.96 : Math.max(0.6, Math.min(view.w / 1500, (view.h * 0.4 - 8) / TALL));
                     route = plan();
                     tape.repeat = (Math.ceil(route.long / LONG) + 1) * 1;
                     tape.mesh?.free();
@@ -131,7 +136,7 @@ export const stripScene = ({ slot }) =>
                         // Paper tape never lies quite flat.
                         out[2] += Math.sin(s * 0.006 + seconds * 1.2) * 5 + 8;
                     });
-                    const y = view.narrow ? -view.h * 0.05 : view.h * 0.17;
+                    const y = view.narrow ? -view.h * 0.05 : view.h / 2 - HEAD - OVER * k;
                     tape.model = chain(translate(0, y, 20), rotateX(-0.6 - lean.y * 0.18), rotateY(lean.x * 0.1), rotateZ(0.035 + lean.x * 0.02), scale(k));
                     tape.reg = new Float32Array([0, 0, lean.x * 6, -lean.y * 5, -lean.x * 5, lean.y * 4]);
                     return { sheets: [tape], more: at > 0 && at < 2.7, softness: 0.7, center: [0, y, 0] };

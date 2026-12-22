@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { iconFor } from '../../mosaic/icons';
 import { PARTS } from '../kit/alphabet';
 
@@ -33,7 +34,6 @@ const INKS = {
 };
 
 export const Stamp = ({ name, group = 'Other', className = '' }) => {
-    const Icon = iconFor(name);
     const h = hash(name);
     const [ground, shape, light] = INKS[group] || INKS.Other;
     // Long words are set narrower, and then smaller, until they fit.
@@ -44,7 +44,7 @@ export const Stamp = ({ name, group = 'Other', className = '' }) => {
                 <svg className="pstamp__shape" viewBox="-3.1 -3.9 6.2 7.8" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                     <path d={SHAPES[h % SHAPES.length]} transform={`translate(${((h >>> 5) % 5) * 0.4 - 0.8} ${((h >>> 8) % 5) * 0.5 - 1}) rotate(${TURNS[(h >>> 11) % TURNS.length]}) scale(1.24)`} />
                 </svg>
-                <Icon className="pstamp__icon" aria-hidden="true" />
+                {createElement(iconFor(name), { className: 'pstamp__icon', 'aria-hidden': true })}
                 <span className={`pstamp__name ${long > 9 ? 'pstamp__name--long' : ''}`}>{name}</span>
             </span>
         </span>

@@ -7,7 +7,10 @@
     border-bottom-width: 1px;
 }
 .notes__word .kit__plates {
-    width: calc(var(--kit-w) * clamp(12px, 1.75vw, 30px));
+    width: calc(var(--kit-w) * clamp(11px, 1.75vw, 30px));
+}
+.notes__top .pw-btn {
+    white-space: nowrap;
 }
 .notes__cards {
     flex: 1;

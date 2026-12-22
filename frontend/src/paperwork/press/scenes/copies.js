@@ -80,7 +80,7 @@ export const copiesScene = ({ slot }) =>
     stageScene({
         slot,
         build: ({ press, view, still, invalidate }) => {
-            const sheets = COPIES.map((c) => ({ mesh: createSheet(press, 14, 18), plates: null, size: [W, H] }));
+            const sheets = COPIES.map(() => ({ mesh: createSheet(press, 14, 18), plates: null, size: [W, H] }));
             const gap = createSpring(still ? 1 : 0, { stiffness: 90, damping: 13 });
             const place = { x: 0, y: 0, k: 1 };
             let text = SAMPLE;

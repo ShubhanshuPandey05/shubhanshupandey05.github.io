@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { FiArrowUpRight, FiGithub } from 'react-icons/fi';
 import '../css/project.css';
 import Kit from '../kit/Kit';
@@ -41,7 +41,7 @@ const Project = ({ project, n, order, sheet }) => {
     const slot = useRef(null);
     const control = useRef(null);
     const [status, setStatus] = useState(() => (canPress() ? 'idle' : 'failed'));
-    const scene = useMemo(() => paper.scene({ slot: () => slot.current, project }), [paper, project]);
+    const scene = useCallback((canvas, how) => paper.scene({ slot: () => slot.current, project })(canvas, how), [paper, project]);
     const widest = Math.max(1, ...paper.lines.map((line) => setLine(line).width));
     const titleId = `project-title-${project.id}`;
     const live = project.liveUrl && host(project.liveUrl);

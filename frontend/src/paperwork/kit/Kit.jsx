@@ -6,7 +6,8 @@ import { METRICS, setLine } from './alphabet';
  * ink. Screen readers get the word itself. The parts carry their letter number, so they can
  * slide into register one after another (data-in="print" on this or any parent).
  */
-const Kit = ({ children, as: Tag = 'span', className = '', gap, sr = true, tight = false, align = 'left', ...rest }) => {
+const Kit = ({ children, as = 'span', className = '', gap, sr = true, tight = false, align = 'left', ...rest }) => {
+    const Tag = as;
     const text = String(children);
     const line = useMemo(() => setLine(text, gap === undefined ? {} : { gap }), [text, gap]);
     const has = (chars) => [...text.toLowerCase()].some((c) => chars.includes(c));

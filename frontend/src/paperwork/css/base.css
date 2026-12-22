@@ -367,6 +367,11 @@ html:not(.light) .pw-sheet__lip {
     transform-box: fill-box;
     transform-origin: 50% 50%;
 }
+.stamp {
+    display: block;
+    width: 100%;
+    overflow: visible;
+}
 
 /* Into register: the round parts land first, then the stems drop in on top of them. */
 .pw-motion [data-in='print'] path {

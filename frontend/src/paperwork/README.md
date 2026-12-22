@@ -2,8 +2,9 @@
 
 A design made of paper and ink. Shubhanshu's projects have one thing in common: each
 of them replaced a piece of paper. So the whole site is one multi-part pad of forms,
-the kind every office in India fills in, printed in a few see-through inks. The top copy is white; under it lie the coloured ones, and
-scrolling slides them off one by one until only the cardboard backing is left.
+the kind every office in India fills in, printed in a few see-through inks. The top
+copy is white; under it lie the coloured ones, and scrolling slides them off one by
+one until only the cardboard backing is left.
 
 Every project is drawn as the paper it took the place of, as a real sheet that
 prints, folds, curls and casts a shadow:

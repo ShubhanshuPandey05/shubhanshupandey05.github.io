@@ -7,7 +7,7 @@ import { TLink } from '../Turn';
 import { Cell, External, FormHead, Label } from '../ui';
 import { Stamp } from './stamps';
 import { NAME, ROLE, copyText, reducedMotion, suratDate, useClock } from '../lib';
-import { say, useStore } from '../store';
+import { say, store, useStore } from '../store';
 
 const letter = (email, message, picks) => {
     const lines = ['Hello Shubhanshu,', '', message.trim() || 'We are looking for a software engineer.'];
@@ -57,7 +57,7 @@ const Postmark = ({ time }) => (
  */
 const Contact = ({ email, socials, groupOf, sheet, order }) => {
     const picks = useStore((s) => s.picks);
-    const [message, setMessage] = useState('');
+    const message = useStore((s) => s.letter);
     const [copied, setCopied] = useState(false);
     const [posted, setPosted] = useState(0);
     const timer = useRef(0);
@@ -102,7 +102,7 @@ const Contact = ({ email, socials, groupOf, sheet, order }) => {
                             </p>
                             <label className="contact__field" data-in="rise">
                                 <Label n="12">Message</Label>
-                                <textarea className="pw-typed" rows={4} maxLength={600} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="We are looking for a software engineer." />
+                                <textarea className="pw-typed" rows={4} maxLength={600} value={message} onChange={(e) => store.set({ letter: e.target.value })} placeholder="We are looking for a software engineer." />
                             </label>
                             <div className="contact__send" data-in="rise">
                                 <a href={href} className="pw-btn" onClick={post}>

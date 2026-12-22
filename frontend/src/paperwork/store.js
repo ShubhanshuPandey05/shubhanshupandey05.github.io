@@ -8,6 +8,7 @@ import { useSyncExternalStore } from 'react';
  * - index:  the card index (the phone menu) is open
  * - toast:  a short message at the bottom of the screen
  * - picks:  the stamps a visitor has torn off the stack sheet, kept for the reply envelope
+ * - letter: what they have written on the reply so far, kept while they look at other pages
  * - sheets: how many sheets have been torn off the pad in the hero
  */
 const PICKS_KEY = 'pw_picks_v1';
@@ -21,7 +22,7 @@ const readPicks = () => {
     }
 };
 
-let state = { turn: null, ready: true, index: false, toast: null, picks: readPicks(), sheets: 0 };
+let state = { turn: null, ready: true, index: false, toast: null, picks: readPicks(), letter: '', sheets: 0 };
 const listeners = new Set();
 
 export const store = {

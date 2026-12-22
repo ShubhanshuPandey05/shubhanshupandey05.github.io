@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { FiArrowDownRight } from 'react-icons/fi';
 import '../css/hero.css';
 import Kit from '../kit/Kit';
@@ -141,8 +141,8 @@ const Hero = ({ profile }) => {
     const stampState = !live || reducedMotion() ? 'down' : received.sheet === sheets ? received.state : 'up';
     const stamp = useRef(null);
 
-    const scene = useMemo(
-        () =>
+    const scene = useCallback(
+        (canvas, how) =>
             padScene({
                 root: () => root.current,
                 flat: () => flat.current,
@@ -153,7 +153,7 @@ const Hero = ({ profile }) => {
                 onPrinted: () => setReceived({ sheet: store.get().sheets, state: 'falling' }),
                 onTorn: () => store.set({ sheets: store.get().sheets + 1 }),
                 onMove: (pull) => setMoving(pull > 0.11),
-            }),
+            })(canvas, how),
         []
     );
 
