@@ -1,0 +1,286 @@
+/* ---------- The file's dividers, hanging from the top of the screen ---------- */
+
+.pw-tabs {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 200;
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 0 var(--gutter);
+    pointer-events: none;
+}
+.pw-tabs > * {
+    pointer-events: auto;
+}
+.pw-tabs ul {
+    display: flex;
+    gap: 4px;
+}
+.pw-tabs__nav {
+    margin-left: auto;
+}
+.pw-tabs__tools {
+    display: flex;
+    gap: 4px;
+}
+.pw-tab,
+.pw button.pw-tab {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 46px;
+    padding: 0 17px 9px;
+    background-color: var(--stock);
+    background-image: var(--grain, none);
+    color: var(--type);
+    font-size: 15.5px;
+    font-weight: 560;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: 0 0 7px 7px;
+    box-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.5),
+        0 1px 1px rgba(var(--shade), 0.22),
+        0 9px 16px -9px rgba(var(--shade), 0.5);
+    transition:
+        height 0.4s var(--settle),
+        font-weight 0.2s linear;
+}
+html:not(.light) .pw-tab {
+    box-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        0 1px 1px rgba(0, 0, 0, 0.5),
+        0 9px 16px -9px rgba(0, 0, 0, 0.9);
+}
+html:not(.light) .pw-tabs [data-stock] {
+    background-color: color-mix(in srgb, var(--stock), white 7%);
+}
+.pw-tab.is-active {
+    height: 58px;
+    font-weight: 740;
+}
+@media (hover: hover) {
+    .pw-tab:hover {
+        height: 54px;
+    }
+    .pw-tab.is-active:hover {
+        height: 60px;
+    }
+}
+.pw .pw-tab:focus-visible {
+    outline-offset: -5px;
+}
+.pw-tab--brand {
+    gap: 11px;
+    padding: 0 16px 8px 12px;
+    align-items: flex-end;
+    height: 54px;
+}
+.pw-tab--brand:hover {
+    height: 58px;
+}
+.pw-tab__mark {
+    width: 37px;
+    margin-bottom: -7px;
+    flex: none;
+}
+.pw-tab__name {
+    display: grid;
+    gap: 2px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    padding-bottom: 1px;
+}
+.pw-tab__name small {
+    font-size: 13px;
+    font-weight: 470;
+    color: var(--form);
+}
+.pw button.pw-tab--carbon {
+    background: #15171d;
+    color: #f3f1e8;
+    padding: 0 14px 10px;
+    box-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+        0 9px 16px -9px rgba(var(--shade), 0.7);
+}
+html:not(.light) .pw button.pw-tab--carbon {
+    background: #f3f1e8;
+    color: #15171d;
+}
+.pw button.pw-tab--index {
+    display: none;
+    background-color: var(--canary);
+    background-image: var(--grain, none);
+}
+
+@media (max-width: 1020px) {
+    .pw-tabs__nav {
+        display: none;
+    }
+    .pw-tabs__tools {
+        margin-left: auto;
+    }
+    .pw button.pw-tab--index {
+        display: flex;
+    }
+}
+@media (max-width: 720px) {
+    .pw-tab,
+    .pw button.pw-tab {
+        height: 42px;
+        padding: 0 14px 9px;
+    }
+    .pw-tab--brand {
+        height: 46px;
+        padding: 0 12px 7px 10px;
+        gap: 9px;
+    }
+    .pw-tab__mark {
+        width: 32px;
+    }
+    .pw-tab__name {
+        font-size: 14.5px;
+    }
+    .pw-tab__name small {
+        font-size: 12px;
+    }
+    .pw-tab--cv {
+        display: none;
+    }
+}
+@media (max-width: 359px) {
+    .pw-tab__name small {
+        display: none;
+    }
+}
+
+/* ---------- The card index ---------- */
+
+.pw-index {
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    visibility: hidden;
+    background: rgba(var(--shade), 0);
+    transition: background-color 0.3s linear;
+    overflow: hidden;
+}
+.pw-index.is-open {
+    visibility: visible;
+    background: rgba(var(--shade), 0.6);
+}
+.pw button.pw-index__close {
+    position: absolute;
+    top: 0;
+    right: var(--gutter);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 48px;
+    padding: 0 16px;
+    background: var(--canary);
+    color: var(--type);
+    font-weight: 650;
+    border-radius: 0 0 7px 7px;
+}
+.pw-index__stack {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 720px);
+    margin: 60px auto 0;
+}
+.pw-index__card {
+    position: relative;
+    flex: 0 0 auto;
+    height: clamp(62px, 10.6vh, 96px);
+    background-color: var(--stock);
+    background-image: var(--grain, none);
+    box-shadow: 0 -8px 20px -8px rgba(var(--shade), 0.45);
+    border-radius: 8px 8px 0 0;
+}
+.pw-index__card a {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 20px;
+    text-decoration: none;
+}
+.pw-index__card .kit {
+    width: auto;
+    height: 58%;
+    flex: 0 1 auto;
+}
+.pw-index__card .kit__plates {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+}
+.pw-index__tab {
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: calc(14px + var(--i) * 11.5%);
+    padding: 7px 13px 4px;
+    background: var(--stock);
+    border-radius: 7px 7px 0 0;
+    font-size: 13px;
+    line-height: 1.1;
+    font-weight: 600;
+    white-space: nowrap;
+    display: none;
+}
+.pw-index__tab [lang='hi'] {
+    color: var(--form);
+    margin-left: 4px;
+}
+.pw-index__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--type);
+    color: var(--white);
+    font-size: 15px;
+    width: min(100%, 720px);
+    margin-inline: auto;
+}
+
+/* ---------- The page turn ---------- */
+
+.pw-turn {
+    position: fixed;
+    inset: 0;
+    z-index: 190;
+    visibility: hidden;
+    pointer-events: none;
+    background-color: var(--stock);
+    background-image: var(--grain, none);
+    box-shadow: 0 -30px 70px -10px rgba(var(--shade), 0.55);
+    transform-origin: 80% 100%;
+}
+.pw-turn::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 120px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.55), rgba(var(--shade), 0.08) 40px, transparent);
+}
+
+/* ---------- The carbon paper slides in ---------- */
+
+html.pw-vt::view-transition-old(root),
+html.pw-vt::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+html.pw-vt::view-transition-new(root) {
+    z-index: 2;
+}

@@ -6,7 +6,7 @@ import { SettingsProvider, useSettings } from './context/SettingsContext';
 import Designed, { BootScreen, PreviewBadge } from './components/Designed';
 import WorkPage from './pages/WorkPage';
 
-// Six designs for the public site; the CMS picks one (Appearance page). Each loads only when used.
+// Seven designs for the public site; the CMS picks one (Appearance page). Each loads only when used.
 const AsciiHome = lazy(() => import('./ascii/AsciiHome'));
 const AsciiBlog = lazy(() => import('./ascii/pages/BlogPage'));
 const AsciiPost = lazy(() => import('./ascii/pages/BlogPost'));
@@ -40,6 +40,8 @@ const PrismPost = lazy(() => import('./prism/pages/BlogPost'));
 const PrismResume = lazy(() => import('./prism/pages/ResumeViewer'));
 const PrismNotFound = lazy(() => import('./prism/pages/NotFound'));
 const PrismChrome = lazy(() => import('./prism/PrismChrome'));
+const PaperworkHome = lazy(() => import('./paperwork/PaperworkHome'));
+const PaperworkChrome = lazy(() => import('./paperwork/PaperworkChrome'));
 
 // The CMS.
 const Login = lazy(() => import('./pages/admin/Login'));
@@ -55,7 +57,7 @@ const ManageBlogs = lazy(() => import('./pages/admin/ManageBlogs'));
 // Site-wide extras that outlive a page: the classic design's cursor and music, Kinetic's
 // smooth scrolling, cursor and page cuts, Prism's smooth scrolling and glass page wipes.
 // Never in the CMS.
-const CHROME = { classic: ClassicChrome, kinetic: KineticChrome, prism: PrismChrome };
+const CHROME = { classic: ClassicChrome, kinetic: KineticChrome, prism: PrismChrome, paperwork: PaperworkChrome };
 
 const PublicChrome = () => {
     const { pathname } = useLocation();
@@ -80,7 +82,7 @@ function App() {
                         <Suspense fallback={<BootScreen />}>
                             <Routes>
                                 {/* Public portfolio */}
-                                <Route path="/" element={<Designed ascii={AsciiHome} classic={ClassicHome} fathom={FathomHome} mosaic={MosaicHome} kinetic={KineticHome} prism={PrismHome} />} />
+                                <Route path="/" element={<Designed ascii={AsciiHome} classic={ClassicHome} fathom={FathomHome} mosaic={MosaicHome} kinetic={KineticHome} prism={PrismHome} paperwork={PaperworkHome} />} />
                                 <Route path="/work" element={<WorkPage />} />
                                 <Route path="/blog" element={<Designed ascii={AsciiBlog} classic={ClassicBlog} fathom={FathomBlog} mosaic={MosaicBlog} kinetic={KineticBlog} prism={PrismBlog} />} />
                                 <Route path="/blog/:slug" element={<Designed ascii={AsciiPost} classic={ClassicPost} fathom={FathomPost} mosaic={MosaicPost} kinetic={KineticPost} prism={PrismPost} />} />
