@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { skillGroups } from '../../data/content';
 import { Unit, usePower } from '../Rack';
 import { Key, Knob, Label } from '../controls';
@@ -23,6 +23,22 @@ const shortName = (p) => (p.stage?.length ? p.stage.map((w) => (w.length > 2 ? w
 
 const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 
+// How many spare windows it takes to fill the last row, at whatever width the wall has.
+const useSpares = (wall, count) => {
+    const [spares, setSpares] = useState(0);
+    useLayoutEffect(() => {
+        const measure = () => {
+            const columns = getComputedStyle(wall.current.querySelector('.mf-windows')).gridTemplateColumns.split(' ').length;
+            setSpares((columns - (count % columns)) % columns);
+        };
+        measure();
+        const ro = new ResizeObserver(measure);
+        ro.observe(wall.current);
+        return () => ro.disconnect();
+    }, [wall, count]);
+    return spares;
+};
+
 const Annunciator = ({ skills, projects }) => {
     const { on } = usePower();
     const lamps = useMemo(() => uniqueSkills(skills).map((s) => ({ ...s, id: skillKey(s.name) })).sort((a, b) => place(a.category) - place(b.category)), [skills]);
@@ -44,6 +60,8 @@ const Annunciator = ({ skills, projects }) => {
     const [near, setNear] = useState(null);
     const [flash, setFlash] = useState(0); // counts selections, so new lamps flash again
     const timer = useRef(0);
+    const wall = useRef(null);
+    const spares = useSpares(wall, lamps.length);
 
     const at = Math.min(group, groups.length - 1);
     const project = usage.find((u) => u.key === tape);
@@ -90,7 +108,7 @@ const Annunciator = ({ skills, projects }) => {
                     <h2 id="stack-title" className="mf-title">
                         Every lamp works.
                     </h2>
-                    <p className="mf-stack__copy">One window for each thing I build with. Turn the selector to light a group, or press a project to see what it runs on.</p>
+                    <p className="mf-stack__copy">One window for each thing I build with. Pick a group to light it, or a project to see what it runs on.</p>
                 </div>
                 <div className="mf-rotary" role="group" aria-label="Light a group">
                     <Knob size="l" steps={groups.length} min={0} max={groups.length - 1} sweep={sweep} value={at} onChange={pickGroup} label="Group selector" text={groups[at].label} />
@@ -118,7 +136,7 @@ const Annunciator = ({ skills, projects }) => {
                 </div>
             </div>
 
-            <div className="mf-wall">
+            <div className="mf-wall" ref={wall}>
                 <ul className={`mf-windows ${test ? 'is-test' : ''}`} key={flash} onPointerLeave={() => setNear(null)}>
                     {lamps.map((lamp, i) => {
                         const shining = on && (test || isLit(lamp));
@@ -130,10 +148,14 @@ const Annunciator = ({ skills, projects }) => {
                                 style={{ '--i': i }}
                                 onPointerEnter={() => setNear(lamp)}
                             >
-                                <span>{lamp.name}</span>
+                                {/* A word joiner keeps "Multi-tenant" on one line. */}
+                                <span>{lamp.name.replace(/-/g, '-\u2060')}</span>
                             </li>
                         );
                     })}
+                    {Array.from({ length: spares }, (_, i) => (
+                        <li key={`spare-${i}`} className={`mf-window mf-window--spare ${on && test ? 'is-lit' : ''}`} data-light="white" style={{ '--i': lamps.length + i }} aria-hidden="true" />
+                    ))}
                 </ul>
                 <div className="mf-wall__desk">
                     <p className="mf-wall__status" role="status">

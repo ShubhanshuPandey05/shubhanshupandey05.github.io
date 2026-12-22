@@ -198,6 +198,7 @@ export const Unit = ({ as: Tag = 'section', id, model, name, finish = 'sea', u =
 
 // Which panel the middle of the screen is on, for the navigation keys.
 export const useCurrentUnit = (ids, enabled = true) => {
+    const { total } = useRack(); // a panel that arrives with the CMS makes the rack taller
     const [current, setCurrent] = useState(null);
     const key = ids.join(',');
     useEffect(() => {
@@ -218,6 +219,6 @@ export const useCurrentUnit = (ids, enabled = true) => {
         );
         els.forEach((el) => io.observe(el));
         return () => io.disconnect();
-    }, [key, enabled]);
+    }, [key, enabled, total]);
     return current;
 };

@@ -123,6 +123,9 @@ html.mf-lock {
     margin: 0;
     padding: 0;
 }
+.mf :where(p) {
+    text-wrap: pretty;
+}
 .mf :where(ul, ol) {
     list-style: none;
 }
