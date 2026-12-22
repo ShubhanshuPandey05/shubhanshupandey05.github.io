@@ -16,7 +16,7 @@ import SecretsTracker from './SecretsTracker';
 import Preloader from './Preloader';
 import { confetti, unlock } from './secrets';
 import * as content from '../data/content';
-import { curate, experienceFrom, prefaceFrom } from '../data/live';
+import { experienceFrom, prefaceFrom, projectsFrom, skillsFrom } from '../data/live';
 import './site.css';
 
 const ClassicHome = () => {
@@ -62,12 +62,8 @@ const ClassicHome = () => {
             email: about.email || content.profile.email,
             stats: { ...content.profile.stats, ...(about.stats || {}) },
         };
-        const projects = remote.projects.length
-            ? [...remote.projects].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map(curate)
-            : content.projects;
-        const skills = remote.skills.length
-            ? [...remote.skills].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-            : content.skills;
+        const projects = projectsFrom(remote.projects);
+        const skills = skillsFrom(remote.skills);
         const socials = remote.socials.length
             ? [...remote.socials].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
             : content.socials;

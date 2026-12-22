@@ -15,6 +15,8 @@ import { asSoftwareEngineer } from './wording.js';
 //   anything the sync added before that is no longer on the résumé is removed.
 //   Projects and skills added by hand and never matched are left alone, as are the
 //   fields the résumé has no say over (images, featured, proficiency, icons).
+// - Repeats: when the same project, skill or job is stored twice, only the copy edited
+//   last is kept.
 // A section that comes back empty is skipped rather than wiping the site, since that
 // is far more likely to be a misread than a résumé with no skills on it.
 
@@ -131,12 +133,42 @@ const syncExperience = async (items) => {
     return { count: docs.length };
 };
 
+const sameSkill = (a, b) => Boolean(skillKey(a.name)) && skillKey(a.name) === skillKey(b.name);
+
+const sameJob = (a, b) =>
+    ['company', 'role', 'start'].every((field) => clean(a[field]).toLowerCase() === clean(b[field]).toLowerCase());
+
+// Two projects can share a title, so different repositories tell them apart.
+const sameProject = (a, b) => {
+    const repos = [repoKey(a.githubUrl), repoKey(b.githubUrl)];
+    return Boolean(titleKey(a.title)) && titleKey(a.title) === titleKey(b.title) && (repos.includes('') || repos[0] === repos[1]);
+};
+
+const removeRepeatsIn = async (Model, same) => {
+    const rows = [...(await Model.find())].sort(
+        (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0) || String(b._id).localeCompare(String(a._id))
+    );
+    const kept = [];
+    const repeats = [];
+    for (const row of rows) (kept.some((other) => same(other, row)) ? repeats : kept).push(row);
+    if (repeats.length) await Model.deleteMany({ _id: { $in: repeats.map((row) => row._id) } });
+    return repeats.map((row) => row.toObject());
+};
+
+// Leaves one copy of each skill, project and job, and returns the rows it removed.
+export const removeRepeats = async () => ({
+    skills: await removeRepeatsIn(Skill, sameSkill),
+    projects: await removeRepeatsIn(Project, sameProject),
+    experience: await removeRepeatsIn(Experience, sameJob),
+});
+
 // Writes parsed résumé sections to the database. Exported on its own for tests.
 export const applyResume = async (parsed) => {
     const summary = asSoftwareEngineer(clean(parsed.summary));
     const projects = parsed.projects?.length ? await syncProjects(parsed.projects) : { count: 0, skipped: true };
     const skills = parsed.skills?.length ? await syncSkills(parsed.skills) : { count: 0, skipped: true };
     const experience = await syncExperience(parsed.experience || []);
+    await removeRepeats();
     return { summary, projects, skills, experience };
 };
 
