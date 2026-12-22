@@ -63,12 +63,23 @@ export const paint = (name) => {
 const TAU = Math.PI * 2;
 const piece = () => ({ p: [], n: [], i: [], c: null });
 
+// Scenery far from the road is cut with fewer facets: roughly(() => tree(crate)).
+let fine = 1;
+export const roughly = (fn, level = 0.6) => {
+    fine = level;
+    fn();
+    fine = 1;
+};
+const facets = (seg, least = 6) => (fine === 1 ? seg : Math.max(least, Math.round(seg * fine)));
+
 /*
  * The lathe. `profile` is the outline from the bottom of the axis up to the top, as
  * [radius, height, colour]: the colour paints the stretch that starts at that point.
  * Corners are rounded over (`round`), so every edge catches a highlight.
  */
-export const turn = (profile, { seg = 24, round = 0.03, arc = 3 } = {}) => {
+export const turn = (profile, { seg: facetsWanted = 24, round = 0.03, arc: arcWanted = 3 } = {}) => {
+    const seg = facets(facetsWanted, 8);
+    const arc = fine === 1 ? arcWanted : 1;
     const pts = profile.map(([r, y, c, f]) => ({ r, y, c, f: f ?? round }));
     let colour = null;
     pts.forEach((pt) => {
@@ -157,7 +168,8 @@ const from = (geometry, lift = 0) => {
 
 const blocks = new Map();
 // A sanded block that stands on the ground (its origin is the middle of its base).
-export const block = (w, h, d, r = 0.04, s = 2) => {
+export const block = (w, h, d, r = 0.04, smooth = 2) => {
+    const s = fine === 1 ? smooth : 1;
     const key = `${w},${h},${d},${r},${s}`;
     let b = blocks.get(key);
     if (!b) {
@@ -179,7 +191,8 @@ export const cyl = (r, h, { top = r, round = 0.025, seg = 24, c = null } = {}) =
         { seg, round }
     );
 
-export const ball = (r, seg = 24, squash = 1) => {
+export const ball = (r, segWanted = 24, squash = 1) => {
+    const seg = facets(segWanted, 7);
     const steps = Math.max(6, Math.round(seg * 0.6));
     const out = piece();
     for (let j = 0; j <= steps; j++) {
@@ -204,14 +217,38 @@ export const ball = (r, seg = 24, squash = 1) => {
     return out;
 };
 
-// The top of a ball, down to `reach` radians from its pole, hollow underneath.
-export const cap = (r, reach = 1.6, { seg = 20, thick = 0.02, rings = 8, squash = 1 } = {}) => {
-    const profile = [[Math.sin(reach) * (r - thick), Math.cos(reach) * (r - thick) * squash]];
-    for (let i = rings; i >= 0; i--) {
-        const a = (i / rings) * reach;
-        profile.push([Math.sin(a) * r, Math.cos(a) * r * squash]);
+// The top of a ball, down to `reach` radians from its pole, closed underneath.
+export const cap = (r, reach = 1.6, { seg: segWanted = 20, rings = 8, squash = 1 } = {}) => {
+    const seg = facets(segWanted, 8);
+    const steps = Math.max(3, facets(rings, 4));
+    const out = piece();
+    for (let j = 0; j <= steps; j++) {
+        const v = (1 - j / steps) * reach;
+        for (let s = 0; s < seg; s++) {
+            const a = (s / seg) * TAU;
+            const nx = Math.sin(v) * Math.cos(a);
+            const ny = Math.cos(v);
+            const nz = Math.sin(v) * Math.sin(a);
+            out.p.push(nx * r, ny * r * squash, nz * r);
+            const l = Math.hypot(nx, ny / squash, nz) || 1;
+            out.n.push(nx / l, ny / squash / l, nz / l);
+        }
     }
-    return turn(profile, { seg, round: thick * 0.7, arc: 2 });
+    for (let j = 0; j < steps; j++)
+        for (let s = 0; s < seg; s++) {
+            const a = j * seg + s;
+            const b = j * seg + ((s + 1) % seg);
+            out.i.push(a, a + seg, b);
+            if (j < steps - 1) out.i.push(b, a + seg, b + seg);
+        }
+    // The flat underside.
+    const base = out.p.length / 3;
+    for (let s = 0; s < seg; s++) {
+        out.p.push(out.p[s * 3], out.p[s * 3 + 1], out.p[s * 3 + 2]);
+        out.n.push(0, -1, 0);
+    }
+    for (let s = 1; s < seg - 1; s++) out.i.push(base, base + s, base + s + 1);
+    return out;
 };
 
 /*
@@ -219,7 +256,8 @@ export const cap = (r, reach = 1.6, { seg = 20, thick = 0.02, rings = 8, squash 
  * the board's thickness runs along z, centred. Faces and sides can take different paint.
  * `outline` is { o: [x, y, …], h: [[x, y, …], …] } or a list of [x, y] points.
  */
-export const slab = (outline, depth, { round = 0.04, steps = 2, face = null, side = null, back = null, crease = 0.6, flat: plain = false } = {}) => {
+export const slab = (outline, depth, { round = 0.04, steps: stepsWanted = 2, face = null, side = null, back = null, crease = 0.6, flat: plain = false } = {}) => {
+    const steps = fine === 1 ? stepsWanted : 1;
     const flat = Array.isArray(outline) ? { o: outline.flat(), h: [] } : outline;
     const ring = (list, ccw) => {
         let pts = [];
@@ -387,7 +425,8 @@ const _q = new Quaternion();
 const UP = new Vector3(0, 1, 0);
 
 // A dowel from one point to another.
-export const rod = (a, b, r = 0.03, { seg = 10, end = r } = {}) => {
+export const rod = (a, b, r = 0.03, { seg: segWanted = 10, end = r } = {}) => {
+    const seg = facets(segWanted, 5);
     _a.set(...a);
     _b.set(...b);
     const len = _a.distanceTo(_b);
@@ -398,7 +437,7 @@ export const rod = (a, b, r = 0.03, { seg = 10, end = r } = {}) => {
             [end, len],
             [0, len],
         ],
-        { seg, round: Math.min(r, end) * 0.45, arc: 2 }
+        { seg: fine === 1 ? seg : seg / fine, round: Math.min(r, end) * 0.45, arc: 2 }
     );
     _q.setFromUnitVectors(UP, _b.sub(_a).normalize());
     const m = new Matrix4().compose(new Vector3(...a), _q, new Vector3(1, 1, 1));
@@ -406,7 +445,9 @@ export const rod = (a, b, r = 0.03, { seg = 10, end = r } = {}) => {
 };
 
 // A bent dowel (or a wire) along a smooth path.
-export const tube = (points, r = 0.03, { seg = 8, steps = 5, closed = false } = {}) => {
+export const tube = (points, r = 0.03, { seg: segWanted = 8, steps: stepsWanted = 5, closed = false } = {}) => {
+    const seg = facets(segWanted, 5);
+    const steps = Math.max(1, facets(stepsWanted, 2));
     const m = points.length;
     const at = (i) => points[closed ? (i + m) % m : Math.min(m - 1, Math.max(0, i))];
     const path = [];

@@ -8,15 +8,15 @@ import { ashoka, bush, cow, lamp, LAMP_AT, marigolds, palm, tree } from '../toys
  * touched, and rocks when the auto runs into it.
  */
 export const SPAN = 15;
-const WIDEST = 12.4; // the name always fills the same stretch of road
-const X = 1.35; // and leaves room for the auto on its left
+const WIDEST = 11.9; // the name always fills the same stretch of road
+const X = 1.6; // and leaves room for the auto on its left
 const LINE = -2.5;
 
 export const region = 'hero';
 export const drift = 0.2;
 export const view = {
-    wide: { x: 0, y: 1.0, z: -1.6, w: 15.7, h: 4.6, pitch: 12, yaw: 0, car: -6.15 },
-    tall: { x: 0.1, y: 1.0, z: -1.6, w: 15.4, h: 5, pitch: 14, yaw: 0, car: -6.0 },
+    wide: { x: 0, y: 1.0, z: -1.6, w: 15.7, h: 4.6, pitch: 12, yaw: 0, car: -5.65 },
+    tall: { x: 0.1, y: 1.0, z: -1.6, w: 15.2, h: 5, pitch: 14, yaw: 0, car: -5.6 },
 };
 
 
@@ -41,24 +41,27 @@ export const build = (p, { content }) => {
     });
 
     // Surname, in front of the road.
-    p.toy(4.6, 3.3, (c) => c.all(word(content.last, 1.36, 0.34, { round: 0.035, steps: 2 }).parts, { color: 'white' }), { seed: 0.2, up: -0.03 });
-    p.solid(4.6, 3.3, 1.5);
+    p.toy(3.6, 3.3, (c) => c.all(word(content.last, 1.36, 0.34, { round: 0.035, steps: 2 }).parts, { color: 'white' }), { seed: 0.2, up: -0.03 });
+    p.solid(3.6, 3.3, 1.5);
 
     p.toy(-7.3, -4.4, (c) => palm(c, { h: 3.4, lean: 0.16 }));
-    p.toy(-5.0, -5.2, (c) => palm(c, { h: 2.7, lean: 0.1 }));
+    p.toy(-5.4, -5.4, (c) => palm(c, { h: 2.7, lean: 0.1 }));
     p.toy(8.5, -4.6, (c) => palm(c, { h: 3.1, lean: -0.18 }));
     p.toy(9.1, -3.2, (c) => ashoka(c));
     p.toy(-8.6, -3.3, (c) => tree(c));
     p.toy(-6.9, 2.6, (c) => bush(c, { r: 0.36 }));
-    p.toy(-3.6, 2.4, (c) => marigolds(c, { n: 7, wide: 1.5 }));
+    p.toy(-4.2, 2.2, (c) => marigolds(c, { n: 7, wide: 1.5 }));
     p.toy(0.5, 3.6, (c) => bush(c, { r: 0.36, colour: 'forest' }));
     p.toy(1.4, 1.75, (c) => marigolds(c, { n: 5 }));
-    p.toy(-1.2, 1.9, (c) => cow(c), { yaw: 0.45 });
-    p.solid(-1.2, 1.9, 0.6);
-    [-4.1, 8.0].forEach((x) => {
-        p.toy(x, -1.75, (c) => lamp(c), { yaw: Math.PI / 2 });
-        p.lamp(x, -1.75, LAMP_AT, { yaw: Math.PI / 2, size: 3 });
-        p.solid(x, -1.75, 0.3);
+    p.toy(-2.0, 2.7, (c) => cow(c), { yaw: 0.45 });
+    p.solid(-2.0, 2.7, 0.6);
+    [
+        [-4.6, -4.3],
+        [8.3, -1.75],
+    ].forEach(([x, z]) => {
+        p.toy(x, z, (c) => lamp(c), { yaw: Math.PI / 2 });
+        p.lamp(x, z, LAMP_AT, { yaw: Math.PI / 2, size: 3 });
+        p.solid(x, z, 0.3);
     });
     [-1, 2.4, 5.6].forEach((x) => p.lamp(X + x, LINE, [0, 1.2, 0.6], { size: 5, power: 0.3, colour: '#ff5a3c' }));
 

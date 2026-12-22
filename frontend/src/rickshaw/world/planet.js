@@ -24,6 +24,16 @@ const BANDS = [
     [ROAD + 12.3, 'rani'],
     [ROAD + 14.2, 'cream'],
     [ROAD + 14.8, 'teal'],
+    [ROAD + 17.6, 'yellow'],
+    [ROAD + 18.4, 'orange'],
+    [ROAD + 20.6, 'cream'],
+    [ROAD + 21.2, 'green'],
+    [ROAD + 23.6, 'yellow'],
+    [ROAD + 24.3, 'red'],
+    [ROAD + 26.4, 'cream'],
+    [ROAD + 27, 'blue'],
+    [ROAD + 29, 'marigold'],
+    [ROAD + 29.8, 'rani'],
 ];
 
 export const ballGeometry = (R, seg = 144) => {

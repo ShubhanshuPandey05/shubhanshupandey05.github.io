@@ -26,7 +26,7 @@ import { U, cotton, forgetMaterials, lacquer, studio, toyMesh } from './material
 import { Place, hopOf } from './place';
 import { ballGeometry, roadGeometry } from './planet';
 import { planRoute } from './route';
-import { scatter } from './scatter';
+import { makeDiamond, scatter } from './scatter';
 import { createSigns, signGeometry, signMaterial } from './signs';
 import { makeClouds, makePlane, makeStars } from './sky';
 
@@ -240,14 +240,21 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
             state.places.push(place);
         };
         for (const stop of route.stops) {
+            if (!stop.make.build) {
+                stop.place = route.stops[route.stops.indexOf(stop) - 1].place;
+                continue;
+            }
             const place = new Place(R, stop.angle, stop.id, state.places.length + 1);
             place.reach = stop.span / 2 + 2;
-            stop.make.build(place, { content, signs, stop, item: stop.item, index: stop.index, garbage });
+            stop.make.build(place, { content, signs, auto, item: stop.item, index: stop.index, garbage });
             stop.place = place;
             add(place);
             if (await step()) return;
         }
-        for (const place of scatter(R, route)) add(place);
+        for (const place of scatter(R, route, state.places.length + 1)) add(place);
+        const gem = makeDiamond(R);
+        planet.add(gem);
+        garbage.push(gem.material);
         if (await step()) return;
 
         clouds = makeClouds(R);
@@ -380,8 +387,8 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         const b = route.stops[want.to];
         const t = want.mix;
         const e = smoother(t);
-        frame(a.make.view, a.make.region || 'stop', poseA);
-        if (a !== b) frame(b.make.view, b.make.region || 'stop', poseB);
+        frame(a.make.view || wholeView(), a.make.region || 'stop', poseA);
+        if (a !== b) frame(b.make.view || wholeView(), b.make.region || 'stop', poseB);
         const m = a === b ? Object.assign(poseC, poseA) : blend(poseA, poseB, e, poseC);
         // Lean back a little on the way, to see the road ahead.
         const away = Math.sin(Math.PI * t);
@@ -496,7 +503,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         const { stops } = state.route;
         const here = stops[state.want.from].place;
         const next = stops[state.want.to].place;
-        const all = state.drive || state.whole > 0.02 || now.d > state.R * 2.2;
+        const all = state.drive || state.whole > 0.02 || (stops[state.want.to].make.whole && (state.want.mix > 0.2 || state.want.from === state.want.to));
         const up = U.uUp.value;
         state.places.forEach((p) => {
             const away = Math.acos(clamp(p.up.dot(_view), -1, 1));

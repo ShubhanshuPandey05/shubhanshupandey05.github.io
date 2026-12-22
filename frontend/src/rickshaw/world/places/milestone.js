@@ -53,27 +53,30 @@ export const build = (p, { item, index, signs }) => {
         },
         { seed }
     );
-    const face = signs.paint(520, 470, STONE_W * 0.97, (ctx, w, h) => {
+    const tall = 2.62;
+    const face = signs.paint(520, Math.round((520 * tall) / (STONE_W * 0.97)), STONE_W * 0.97, (ctx, w, h) => {
+        const at = (y) => h * (1 - y / tall); // height on the stone → pixels
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'alphabetic';
+        ctx.textBaseline = 'middle';
         ctx.fillStyle = '#27121d';
-        // On the yellow: the years. On the white: the company.
+        // On the yellow: the years. On the white: the company, then the town.
         const from = year(item.start);
         const to = /present|now|current/i.test(item.end || '') ? 'now' : year(item.end);
-        const years = from && to && from !== to ? `${from} – ${to}` : from || to || '';
-        ctx.font = `800 ${fit(ctx, years, PLAIN, 58, w * 0.74, 800)}px ${PLAIN}`;
-        ctx.fillText(years, w / 2, 96);
+        const years = from && to && from !== to ? [from, `to ${to}`] : [from || to || ''];
+        const px = years.length > 1 ? 88 : 104;
+        ctx.font = `${px}px ${FACE}`;
+        years.forEach((l, i) => ctx.fillText(l, w / 2, at(years.length > 1 ? 2.4 - i * 0.37 : 2.2)));
         const lines = breakLines(item.company, 2);
-        const size = Math.min(...lines.map((l) => fit(ctx, l, FACE, lines.length > 1 ? 92 : 108, w * 0.9)));
+        const size = Math.min(...lines.map((l) => fit(ctx, l, FACE, lines.length > 1 ? 96 : 112, w * 0.9)));
         ctx.font = `${size}px ${FACE}`;
         ctx.fillStyle = '#c4200f';
-        lines.forEach((l, i) => ctx.fillText(l, w / 2, 238 + i * size * 1.02 + (lines.length === 1 ? 34 : 0)));
+        lines.forEach((l, i) => ctx.fillText(l, w / 2, at(lines.length > 1 ? 1.2 : 1.02) + i * size * 1.0));
         ctx.fillStyle = '#27121d';
         const spot = String(item.place || '').split(',')[0];
-        ctx.font = `700 ${fit(ctx, spot, PLAIN, 44, w * 0.8, 700)}px ${PLAIN}`;
-        ctx.fillText(spot, w / 2, h - 28);
+        ctx.font = `750 ${fit(ctx, spot, PLAIN, 48, w * 0.8, 750)}px ${PLAIN}`;
+        ctx.fillText(spot, w / 2, at(0.42));
     });
-    if (face) p.sign(X, Z, { ...face, gloss: 0.8, glow: 0.5 }, place([0, 1.18, 0.335]), { seed });
+    if (face) p.sign(X, Z, { ...face, gloss: 0.8, glow: 0.5 }, place([0, tall / 2, 0.335]), { seed });
     p.lamp(X, Z, [0, 1.4, 0.8], { size: 5, power: 0.4, colour: '#ffdf9a' });
     p.solid(X, Z, 1.3);
 
@@ -82,13 +85,13 @@ export const build = (p, { item, index, signs }) => {
     if (scene === 0) {
         // Remote work: a laptop, a headset and a cup of chai under a tree.
         p.toy(2.95, -1.9, (c) => {
-            c.add(block(1.0, 0.08, 0.6, 0.03), { color: 'wood', wood: 1, at: [0, 0.62, 0] });
-            [-0.4, 0.4].forEach((x) => c.add(rod([x, 0, 0], [x, 0.64, 0], 0.045, { seg: 8 }), { color: 'red' }));
-            c.add(block(0.44, 0.03, 0.3, 0.01), { color: 'steel', at: [0.02, 0.7, -0.02] });
-            c.add(slab(outline.plate(0.44, 0.3, 0.03, 3), 0.03, { round: 0.01, steps: 1 }), { color: 'indigo', at: [0.02, 0.72, 0.12], rot: [0.28, 0, 0] });
-            c.add(cyl(0.05, 0.1, { top: 0.065, seg: 12 }), { color: 'orange', at: [0.36, 0.7, -0.05] });
+            c.add(block(1.1, 0.08, 0.6, 0.03), { color: 'wood', wood: 1, at: [0, 0.46, 0] });
+            [-0.45, 0.45].forEach((x) => c.add(rod([x, 0, 0], [x, 0.48, 0], 0.045, { seg: 8 }), { color: 'red' }));
+            c.add(block(0.42, 0.03, 0.28, 0.01), { color: 'steel', at: [0, 0.54, 0] });
+            c.add(slab(outline.plate(0.42, 0.26, 0.03, 3), 0.03, { round: 0.01, steps: 1 }), { color: 'indigo', at: [0, 0.56, 0.14], rot: [0.3, 0, 0] });
+            c.add(cyl(0.05, 0.1, { top: 0.065, seg: 12 }), { color: 'orange', at: [0.4, 0.54, 0.02] });
         });
-        p.toy(2.95, -2.6, (c) => doll(c, { body: 'blue', band: 'white', quiff: true, glasses: true, scale: 1.75 }), { yaw: -Math.PI / 2 });
+        p.toy(2.95, -2.6, (c) => doll(c, { body: 'blue', band: 'white', quiff: true, glasses: true, scale: 1.75 }), { yaw: -Math.PI / 2, up: 0.2 });
         p.toy(4.1, -3.0, (c) => tree(c, { h: 2.4, r: 0.75 }));
         p.toy(-2.4, -3.2, (c) => palm(c, { h: 2.9 }));
     } else if (scene === 1) {

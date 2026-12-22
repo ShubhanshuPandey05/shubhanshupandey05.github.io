@@ -7,13 +7,13 @@ import { ball, bent, block, cap, cyl, moved, outline, place, rod, slab, tube, tu
 const TAU = Math.PI * 2;
 
 const LEAF = [];
-const leaf = (long, wide, droop) => {
-    const key = `${long},${wide},${droop}`;
+const leaf = (long, wide, droop, notches = 7) => {
+    const key = `${long},${wide},${droop},${notches}`;
     const known = LEAF.find((l) => l.key === key);
     if (known) return known.part;
     // A frond cut from thin board (notched along both edges), laid flat, then bent.
     const pts = [];
-    const n = 7;
+    const n = notches;
     for (let i = 0; i <= n; i++) {
         const u = i / n;
         const w = wide * Math.sin(Math.pow(u, 0.7) * Math.PI * 0.96 + 0.06);
@@ -27,8 +27,7 @@ const leaf = (long, wide, droop) => {
     return part;
 };
 
-export const palm = (c, { h = 2.4, lean = 0.12, leaves = 9, colour = 'green' } = {}) => {
-    const parts = 7;
+export const palm = (c, { h = 2.4, lean = 0.12, leaves = 9, colour = 'green', parts = 7, notches = 7 } = {}) => {
     let x = 0;
     for (let i = 0; i < parts; i++) {
         const u = i / parts;
@@ -52,7 +51,7 @@ export const palm = (c, { h = 2.4, lean = 0.12, leaves = 9, colour = 'green' } =
     for (let i = 0; i < leaves; i++) {
         const a = (i / leaves) * TAU + 0.3;
         const low = i % 2;
-        c.add(leaf(low ? 1.35 : 1.12, 0.17, low ? 0.62 : 0.4), { color: low ? colour : 'lime', at: top, rot: [0, a, 0], sway: 0.8 });
+        c.add(leaf(low ? 1.35 : 1.12, 0.17, low ? 0.62 : 0.4, notches), { color: low ? colour : 'lime', at: top, rot: [0, a, 0], sway: 0.8 });
     }
     [0, 1, 2].forEach((i) => c.add(ball(0.1, 12), { color: 'walnut', at: [x + Math.cos(i * 2.1) * 0.13, h - 0.1, Math.sin(i * 2.1) * 0.13], sway: 0.25 }));
 };

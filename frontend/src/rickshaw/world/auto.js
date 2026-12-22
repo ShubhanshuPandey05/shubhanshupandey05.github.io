@@ -234,11 +234,12 @@ export const makeAuto = () => {
     const body = new Group();
     const crate = new Crate();
     bodyParts(crate);
-    crate.in(place([0.12, 0.45, 0]), () => doll(crate, { body: 'white', band: 'blue', glasses: true, quiff: true, tache: true, scale: 1.02, arms: [[0.31, 0.35, -0.19], [0.31, 0.35, 0.19]] }));
-    // The passenger: whoever is reading.
-    crate.in(place([-0.36, 0.72, 0.12]), () => doll(crate, { body: 'rani', band: 'yellow', scale: 0.86, bun: true }));
     const shell = toyMesh(crate.build());
-    body.add(shell);
+    const crew = new Crate();
+    crew.in(place([0.12, 0.45, 0]), () => doll(crew, { body: 'white', band: 'blue', glasses: true, quiff: true, tache: true, scale: 1.02, arms: [[0.31, 0.35, -0.19], [0.31, 0.35, 0.19]] }));
+    // The passenger: whoever is reading.
+    crew.in(place([-0.36, 0.72, 0.12]), () => doll(crew, { body: 'rani', band: 'yellow', scale: 0.86, bun: true }));
+    body.add(shell, toyMesh(crew.build()));
 
     const pane = new Crate();
     const lean = Math.atan2(POST[1][0] - POST[0][0], POST[0][1] - POST[1][1]);
@@ -264,6 +265,20 @@ export const makeAuto = () => {
         group.add(w);
         return w;
     });
-    return { group, body, shell, wheels };
+    // A parked auto: the same geometry again, so it costs no memory.
+    const copy = () => {
+        const g = new Group();
+        [shell, screen].forEach((m) => {
+            const twin = toyMesh(m.geometry, { material: m.material, cast: m.castShadow });
+            g.add(twin);
+        });
+        wheels.forEach((w) => {
+            const twin = toyMesh(w.geometry);
+            twin.position.copy(w.position);
+            g.add(twin);
+        });
+        return g;
+    };
+    return { group, body, shell, wheels, copy };
 };
 
