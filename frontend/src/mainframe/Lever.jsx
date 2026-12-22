@@ -98,6 +98,8 @@ const Lever = ({ onPull, label = 'Pull the lever' }) => {
                 e.preventDefault();
                 if (!e.repeat) throwIt();
             }}
+            // Firefox clicks a button when the space bar comes up, whatever happened on the way down.
+            onKeyUp={(e) => e.key === ' ' && e.preventDefault()}
             // Screen readers send a click without a pointer or a key.
             onClick={(e) => {
                 if (e.detail === 0 && !drag.current) throwIt();

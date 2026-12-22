@@ -110,7 +110,7 @@ const Side = ({ project, side, shown }) => {
                             ))}
                         </div>
                     ) : (
-                        <p className="mf-side__closed">Built for a client, so there is no public link.</p>
+                        <p className="mf-side__closed">There is no public link for this one.</p>
                     )}
                 </>
             ) : (

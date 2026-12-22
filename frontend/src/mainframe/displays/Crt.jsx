@@ -60,6 +60,9 @@ const Crt = ({ photos, name, role }) => {
         }
         screen.current.prepend(canvas);
         tube.current = t;
+        // A phone short of memory takes the context back: show the photo instead of a dead tube.
+        let alive = true;
+        canvas.addEventListener('webglcontextlost', () => alive && setPlain(true));
         const calm = reducedMotion();
         let ratio = 1;
         const size = () => {
@@ -148,6 +151,7 @@ const Crt = ({ photos, name, role }) => {
         document.addEventListener('visibilitychange', run);
         size();
         return () => {
+            alive = false;
             live.current = null;
             stop?.();
             io.disconnect();

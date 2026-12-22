@@ -140,7 +140,9 @@ const SOUNDS = {
 let lastFlap = 0;
 
 export const play = (name) => {
-    if (!store.get().sound || !audio()) return;
+    // Browsers hold sound back until the first click or key. Skip what comes before it, or it
+    // would all play at once on that first click.
+    if (!store.get().sound || navigator.userActivation?.hasBeenActive === false || !audio()) return;
     if (name === 'flap') {
         // A board turning over is a clatter, not hundreds of voices.
         if (ctx.currentTime - lastFlap < 0.016) return;

@@ -1,8 +1,8 @@
 /*
  * A panel that opens. The face swings on its left edge; what is behind it is bare metal,
  * plated in yellow chromate like the inside of old equipment. The edge of the opening and the
- * back of the door are orange: in the safety code the rest of the colours come from, orange is
- * for the insides of things that ought to be closed.
+ * back of the door are orange: in the safety code the rest of the colours come from, orange
+ * marks the parts of a machine that can hurt you, such as the inside of a guard.
  */
 
 .mf-unit.has-behind {
@@ -547,18 +547,16 @@ html:not(.light) .mf-inside {
     .mf-inside__words {
         margin-bottom: -10px;
     }
-    .mf-card {
-        padding: 46px 54px 46px 24px;
+    .mf-card,
+    .mf-card--api,
+    .mf-card--queue {
+        padding: 46px 54px 58px 24px;
     }
     .mf-card--interface {
         padding-top: 24px;
     }
     .mf-card--database {
         padding-bottom: 24px;
-    }
-    .mf-card--api,
-    .mf-card--queue {
-        padding-bottom: 46px;
     }
 }
 @media (max-width: 560px) {
