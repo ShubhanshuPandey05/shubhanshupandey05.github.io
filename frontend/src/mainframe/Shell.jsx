@@ -6,11 +6,13 @@ import './css/base.css';
 import './css/controls.css';
 import './css/hero.css';
 import './css/about.css';
+import './css/inside.css';
 import './css/work.css';
 import './css/experience.css';
 import './css/stack.css';
 import './css/notes.css';
 import './css/contact.css';
+import './css/pages.css';
 import { useTheme } from '../context/ThemeContext';
 import { useSettings } from '../context/SettingsContext';
 import { Rack, useCurrentUnit, useRack, UNIT } from './Rack';
@@ -178,7 +180,7 @@ const Bar = ({ home }) => {
                     <Key as={TLink} tone="red" to="/resume" label="Résumé" className="mf-bar__cv">
                         Résumé
                     </Key>
-                    <Key className="mf-bar__menu" onClick={() => store.set({ menu: !menu })} aria-expanded={menu} aria-controls="mf-directory" lit={menu}>
+                    <Key className={`mf-bar__menu ${menu ? 'is-down' : ''}`} onClick={() => store.set({ menu: !menu })} aria-expanded={menu} aria-controls="mf-directory">
                         {menu ? 'Close' : 'Menu'}
                     </Key>
                 </div>

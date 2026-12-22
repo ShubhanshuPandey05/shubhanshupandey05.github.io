@@ -290,7 +290,7 @@
 .mf-scope {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-content: space-between;
+    grid-template-rows: minmax(0, 1fr) auto;
     padding: clamp(12px, 1.4vw, 22px) clamp(12px, 1.4vw, 22px) 14px;
     border-radius: 16px;
     background: linear-gradient(180deg, #343a37, #1f2321 8%, #171a19 70%, #101211);
@@ -301,9 +301,9 @@
 }
 .mf-scope__tube {
     position: relative;
-    aspect-ratio: 4 / 3;
+    min-height: 412px;
     overflow: hidden;
-    border-radius: 5% / 6.5%;
+    border-radius: 34px;
     background: #030c07;
     box-shadow: 0 0 0 5px #070908;
 }
@@ -458,7 +458,7 @@ html:not(.light) .mf-deck {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-.mf-key.is-lit .mf-key__cap {
+.mf-key--black.is-lit .mf-key__cap {
     color: #9dffb9;
 }
 
@@ -634,16 +634,41 @@ html:not(.light) .mf-deck {
         0 1px 0 rgb(255 255 255 / 0.16);
 }
 
+@media (min-width: 1001px) and (max-width: 1360px) {
+    .mf-side {
+        gap: 10px;
+    }
+    .mf-side__body {
+        font-size: 14.75px;
+    }
+    .mf-side__links .mf-key {
+        height: 48px;
+    }
+}
+@media (min-width: 1600px) {
+    .mf-scope__tube {
+        min-height: 540px;
+    }
+}
 @media (max-width: 1000px) {
     .mf-work__top,
     .mf-work__main {
         grid-template-columns: minmax(0, 1fr);
+    }
+    .mf-scope__tube {
+        aspect-ratio: 4 / 3;
+        min-height: 0;
     }
     .mf-shelf {
         grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     }
 }
 @media (max-width: 720px) {
+    /* The panel is as tall as its longest tape needs, so on a short one the link stays with the text. */
+    .mf-side__links,
+    .mf-side__closed {
+        margin-top: 6px;
+    }
     /* One row that scrolls sideways, right above the display it controls. */
     .mf-shelf {
         display: flex;

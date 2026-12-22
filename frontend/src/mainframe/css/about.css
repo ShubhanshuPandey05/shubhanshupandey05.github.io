@@ -128,6 +128,22 @@ html:not(.light) .mf-crt.is-on .mf-crt__screen {
     gap: 24px;
 }
 
+.mf-about__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px 22px;
+}
+.mf-about__title .mf-title {
+    font-size: clamp(2.5rem, 7.2vw - 30px, 5.1rem);
+    flex: 1 1 0;
+    min-width: min(100%, 5.6em);
+}
+.mf-about__title .mf-key {
+    margin-bottom: 9px;
+}
+
 /* ---------- Counting tubes ---------- */
 
 .mf-tally {

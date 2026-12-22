@@ -12,6 +12,7 @@ import { useStore } from './store';
  */
 export const UNIT = 168;
 const SEAM = 3;
+const SPARE = 24;
 
 const RackContext = createContext({ total: 0 });
 export const useRack = () => useContext(RackContext);
@@ -98,6 +99,7 @@ const useWake = (ref, early) => {
 export const Unit = ({ as: Tag = 'section', id, model, name, finish = 'sea', u = 1, fill = false, watch, early = false, powered = true, className = '', labelledby, children, bare = false, behind, open = false }) => {
     const ref = useRef(null);
     const inner = useRef(null);
+    const back = useRef(null);
     const seen = useWake(ref, early);
     const [on, setOn] = useState(true);
     const [n, setN] = useState(u);
@@ -108,15 +110,16 @@ export const Unit = ({ as: Tag = 'section', id, model, name, finish = 'sea', u =
         if (!el || !box) return;
         const bar = 64;
         const wide = window.innerWidth >= 720;
-        const least = fill ? clamp(Math.round((window.innerHeight - bar) / UNIT), wide ? 4 : 3, 7) : u;
-        // Measure at the least height, where anything that does not fit overflows.
-        const before = el.style.getPropertyValue('--n');
-        el.style.setProperty('--n', String(least));
-        const need = Math.ceil((box.scrollHeight + SEAM) / UNIT - 0.01);
-        const next = Math.max(least, need);
-        el.style.setProperty('--n', before || String(next));
+        // On a phone the next panel may show its top edge, so rather a unit less than too many.
+        const least = fill ? clamp(Math.floor((window.innerHeight - bar) / UNIT + (wide ? 0.5 : 0.15)), wide ? 4 : 3, 7) : u;
+        // How tall the content is when nothing holds it. A panel may use up to 24 px of its lower
+        // margin before it takes another whole unit.
+        box.style.height = 'auto';
+        const tall = Math.max(box.offsetHeight - SPARE, open ? back.current.scrollHeight : 0);
+        box.style.height = '';
+        const next = Math.max(least, Math.ceil((tall + SEAM) / UNIT - 0.01));
         setN(next);
-    }, [u, fill]);
+    }, [u, fill, open]);
 
     useLayoutEffect(() => {
         fit();
@@ -134,29 +137,31 @@ export const Unit = ({ as: Tag = 'section', id, model, name, finish = 'sea', u =
             fit();
         });
         ro.observe(el);
-        let alive = true;
-        document.fonts?.ready.then(() => alive && fit());
+        // The lettering arrives after the first layout, sometimes in more than one go.
+        document.fonts?.addEventListener?.('loadingdone', fit);
+        document.fonts?.ready.then(() => ref.current && fit());
         return () => {
-            alive = false;
+            document.fonts?.removeEventListener?.('loadingdone', fit);
             ro.disconnect();
         };
     }, [fit, fill]);
 
     const h = hashString(id || model || name || 'panel');
-    const power = useMemo(() => ({ on: on && seen, seen }), [on, seen]);
+    // Opening a panel cuts its power, as the interlock on a real one does.
+    const power = useMemo(() => ({ on: on && seen && !open, seen }), [on, seen, open]);
 
     return (
         <Tag
             id={id}
             ref={ref}
-            className={`mf-unit ${bare ? 'mf-unit--bare' : ''} ${power.on ? 'is-on' : 'is-off'} ${open ? 'is-open' : ''} ${className}`}
+            className={`mf-unit ${bare ? 'mf-unit--bare' : ''} ${power.on ? 'is-on' : 'is-off'} ${behind ? 'has-behind' : ''} ${open ? 'is-open' : ''} ${className}`}
             data-finish={finish}
             style={{ '--n': n }}
             aria-labelledby={labelledby}
         >
             <PowerContext.Provider value={power}>
                 {behind && (
-                    <div className="mf-unit__behind" inert={!open}>
+                    <div className="mf-unit__behind" ref={back} inert={!open}>
                         {behind}
                     </div>
                 )}
@@ -185,6 +190,7 @@ export const Unit = ({ as: Tag = 'section', id, model, name, finish = 'sea', u =
                         {children}
                     </div>
                 </div>
+                {behind && <span className="mf-unit__lining" aria-hidden="true" />}
             </PowerContext.Provider>
         </Tag>
     );

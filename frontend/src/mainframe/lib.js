@@ -127,14 +127,17 @@ export const seeded = (seed) => {
     };
 };
 
-export const excerpt = (post, length = 150) =>
-    post.excerpt ||
-    `${(post.content || '')
+export const excerpt = (post, length = 150) => {
+    if (post.excerpt) return post.excerpt;
+    const text = (post.content || '')
         .replace(/```[\s\S]*?```/g, ' ')
-        .replace(/[#>*`_[\]()-]/g, '')
+        .replace(/^#+ .*$/gm, ' ')
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/[#>*`_]/g, '')
         .replace(/\s+/g, ' ')
-        .trim()
-        .slice(0, length)}…`;
+        .trim();
+    return text.length <= length ? text : `${text.slice(0, text.lastIndexOf(' ', length)).replace(/[,;:.]$/, '')}…`;
+};
 
 export const readTime = (post) => {
     const words = String(post.content || post.excerpt || '')

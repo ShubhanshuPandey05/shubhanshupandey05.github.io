@@ -7,7 +7,7 @@ const BOOT = {
     mosaic: { light: '#ecece7', dark: '#0b0b0a' },
     kinetic: { light: '#f1ede6', dark: '#0b0a0f' },
     prism: { light: '#f3f3f0', dark: '#070709' },
-    mainframe: { light: '#a7c1ab', dark: '#111a15' },
+    mainframe: { light: '#2a322d', dark: '#0d120f' }, // the machine is off until its page switches it on
     default: { light: '#f4f3ef', dark: '#0b0b0c' },
 };
 

@@ -37,13 +37,16 @@ const Scope = ({ program, running, onTime }) => {
         const pen = createPen();
         const calm = reducedMotion();
         let scale = 1;
+        let origin = [0, 0];
         let near = false;
         let stop = null;
 
         const clear = (alpha) => {
+            g.setTransform(1, 0, 0, 1, 0, 0);
             g.globalCompositeOperation = 'source-over';
             g.fillStyle = `rgba(3,12,7,${alpha})`;
             g.fillRect(0, 0, canvas.current.width, canvas.current.height);
+            g.translate(...origin);
         };
         const frame = (_, dt) => {
             const c = s.current;
@@ -92,7 +95,9 @@ const Scope = ({ program, running, onTime }) => {
             const ratio = Math.min(window.devicePixelRatio || 1, 2);
             canvas.current.width = Math.round(w * ratio);
             canvas.current.height = Math.round(h * ratio);
-            scale = canvas.current.width / SHEET.w;
+            // The sheet sits in the middle of the glass, whatever shape the panel gives it.
+            scale = Math.min(canvas.current.width / SHEET.w, canvas.current.height / SHEET.h);
+            origin = [(canvas.current.width - SHEET.w * scale) / 2, (canvas.current.height - SHEET.h * scale) / 2];
             clear(1);
             run();
         };

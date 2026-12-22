@@ -850,6 +850,11 @@ html.mf-vt::view-transition-new(root) {
 
 /* ---------- Narrower racks ---------- */
 
+@media (max-width: 1360px) {
+    .mf-bar__pos span {
+        display: none;
+    }
+}
 @media (max-width: 1240px) {
     .mf-bar__pos {
         display: none;
