@@ -148,12 +148,13 @@ const Bar = ({ home }) => {
     return (
         <header className="mf-bar">
             <div className="mf-bar__in">
-                <TLink to="/" className="mf-bar__brand" aria-label={`${NAME}, home`} onClick={toTop}>
+                <TLink to="/" className="mf-bar__brand" onClick={toTop}>
                     <Badge />
                     <span>
                         <b>{NAME}</b>
                         <small>{ROLE}</small>
                     </span>
+                    <span className="mf-sr">{home ? ', back to the top' : ', home'}</span>
                 </TLink>
                 <nav className="mf-bar__nav" aria-label="Panels">
                     <ul>

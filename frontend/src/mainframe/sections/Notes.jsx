@@ -1,7 +1,7 @@
 import { Unit, usePower } from '../Rack';
-import { Arrow, Key } from '../controls';
+import { Arrow, Dots, Key } from '../controls';
 import { TLink } from '../Shutter';
-import { dots, noteDate, readTime } from '../lib';
+import { noteDate, readTime } from '../lib';
 
 /* The latest notes on a vacuum fluorescent display: every line is a link. */
 const Lines = ({ blogs }) => {
@@ -23,10 +23,16 @@ const Lines = ({ blogs }) => {
                         <li key={b._id || b.slug} style={{ '--i': i }}>
                             <TLink to={`/blog/${b.slug}`} label={b.title}>
                                 <span className="mf-vfd__meta">
-                                    <span>{dots(noteDate(b.createdAt))}</span>
-                                    <span>{dots(readTime(b))}</span>
+                                    <span>
+                                        <Dots>{noteDate(b.createdAt)}</Dots>
+                                    </span>
+                                    <span>
+                                        <Dots>{readTime(b)}</Dots>
+                                    </span>
                                 </span>
-                                <b>{dots(b.title)}</b>
+                                <b>
+                                    <Dots>{b.title}</Dots>
+                                </b>
                             </TLink>
                         </li>
                     ))}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Unit, usePower } from '../Rack';
-import { Arrow, Key, Label, Lamp, Meter } from '../controls';
+import { Arrow, Key, Label, Meter } from '../controls';
 import { copyText, dots, host, pad, reducedMotion, useClock } from '../lib';
 import { play } from '../sound';
 import { say } from '../store';
@@ -144,7 +144,6 @@ const Transmitter = ({ profile, socials }) => {
                             <Label aria-hidden="true">Lift</Label>
                         </button>
                     </div>
-                    <Lamp color="amber" on={sending} blink={sending} label="On air" className="mf-sender__lamp" />
                 </div>
             </div>
         </div>

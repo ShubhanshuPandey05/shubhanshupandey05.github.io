@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePower } from '../Rack';
 import { reducedMotion } from '../lib';
 
@@ -76,9 +76,8 @@ const tubes = (value) => {
 
 const Nixie = ({ value, label }) => {
     const { on } = usePower();
-    const ref = useRef(null);
     return (
-        <div className="mf-nixie" ref={ref}>
+        <div className="mf-nixie">
             <dt className="mf-label">{label}</dt>
             <dd>
                 <span className="mf-sr">{value}</span>

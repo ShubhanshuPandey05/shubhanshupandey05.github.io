@@ -150,7 +150,7 @@ html:not(.light) .mf-inside {
     flex-direction: column;
     gap: 14px;
 }
-.mf-inside h3 {
+.mf-inside h2 {
     font-size: clamp(2.1rem, 3.35vw, 3.5rem);
     font-weight: 700;
     line-height: 1;
@@ -232,7 +232,7 @@ html:not(.light) .mf-inside {
 .mf-card--database {
     padding-bottom: 58px;
 }
-.mf-card h4 {
+.mf-card h3 {
     font-size: 27px;
     font-weight: 700;
     line-height: 1;

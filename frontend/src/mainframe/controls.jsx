@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useRef } from 'react';
-import { clamp, reducedMotion } from './lib';
+import { clamp, dots, reducedMotion } from './lib';
 import { play } from './sound';
 import { spring } from './ticker';
 
@@ -30,6 +30,17 @@ export const Label = ({ as: Tag = 'span', className = '', children, ...rest }) =
         {children}
     </Tag>
 );
+
+// Text on a dot display, where a zero is drawn as a letter O. Screen readers get the zero.
+export const Dots = ({ children = '' }) =>
+    children.includes('0') ? (
+        <>
+            <span className="mf-sr">{children}</span>
+            <span aria-hidden="true">{dots(children)}</span>
+        </>
+    ) : (
+        children
+    );
 
 /* ---------- Lamps ---------- */
 

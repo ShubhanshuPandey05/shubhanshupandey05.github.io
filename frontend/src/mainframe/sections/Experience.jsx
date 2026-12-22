@@ -192,7 +192,7 @@ const Sequencer = ({ jobs }) => {
             <div className={`mf-acrylic ${on ? 'is-on' : ''}`} data-light={LIGHTS[at % LIGHTS.length]}>
                 <div className="mf-acrylic__sheets">
                     {tracks.map((t, i) => (
-                        <article
+                        <div
                             key={`${t.company}-${t.start}`}
                             id={`sheet-${i}`}
                             role="tabpanel"
@@ -225,7 +225,7 @@ const Sequencer = ({ jobs }) => {
                                     <li key={p.slice(0, 40)}>{p}</li>
                                 ))}
                             </ul>
-                        </article>
+                        </div>
                     ))}
                 </div>
                 <span className="mf-acrylic__base" aria-hidden="true">

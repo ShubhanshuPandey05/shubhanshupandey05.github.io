@@ -40,13 +40,12 @@
 .mf-log a {
     padding-block: 20px 21px;
 }
-.mf-log__wait,
-.mf-log__none p {
-    font-size: 30px;
-    line-height: 1.2;
-}
-.mf-log__wait {
+.mf-log__line--big {
     padding: 26px 0;
+    color: rgb(var(--glow));
+    font-size: 30px;
+}
+.mf-log__line.is-waiting {
     animation: mf-wait 1.1s steps(2, jump-none) infinite;
 }
 @keyframes mf-wait {
@@ -54,14 +53,10 @@
         opacity: 0.3;
     }
 }
-.mf-log__none {
-    display: grid;
-    gap: 22px;
-    justify-items: start;
-    padding: 26px 0;
-}
-.mf-log__none .mf-key {
-    font-family: var(--letter);
+.mf-log__top .mf-key {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 6px;
 }
 
 /* ---------- A note ---------- */
@@ -132,13 +127,6 @@
     font-size: 24px;
     font-weight: 600;
 }
-.mf-note__none {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 22px;
-}
-
 .mf-prose {
     max-width: 40em;
     font-size: clamp(1.09rem, 1.25vw, 1.22rem);
@@ -362,6 +350,13 @@
     align-items: center;
     gap: 14px 24px;
 }
+/* Wide enough for both of their names, so nothing moves when they change. */
+.mf-sampler__keys .mf-key:nth-child(1) {
+    min-width: 86px;
+}
+.mf-sampler__keys .mf-key:nth-child(2) {
+    min-width: 128px;
+}
 .mf-sampler__home.mf-key {
     height: 56px;
 }
@@ -491,8 +486,9 @@
     .mf-sampler__keys .mf-well {
         width: 100%;
     }
-    .mf-sampler__keys .mf-key {
+    .mf-sampler__keys .mf-key:nth-child(n) {
         flex: 1;
+        min-width: 0;
     }
     .mf-sampler__keys .mf-key__cap {
         padding-inline: 10px;

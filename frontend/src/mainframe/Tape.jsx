@@ -38,8 +38,10 @@ const Tape = ({ project, index, side = 'a', className = '' }) => {
     const words = project.stage?.length ? project.stage : project.title.toUpperCase().split(/\s+/);
     const lines = words.length > 2 ? [words[0], words.slice(1).find((w) => w.length > 2) || words[1]] : words;
     const number = String(index + 1).padStart(2, '0');
+    // A long word is set smaller rather than cut off.
+    const fit = Math.min(1, 10 / Math.max(...lines.map((l) => l.length)));
     return (
-        <span className={`mf-tape mf-tape--${TAPE_COLORS[index % TAPE_COLORS.length]} ${side === 'b' ? 'is-b' : ''} ${className}`} aria-hidden="true">
+        <span className={`mf-tape mf-tape--${TAPE_COLORS[index % TAPE_COLORS.length]} ${side === 'b' ? 'is-b' : ''} ${className}`} style={{ '--fit': fit }} aria-hidden="true">
             <span className="mf-tape__shell">
                 <Face side="a" number={number} lines={lines} />
                 <Face side="b" number={number} lines={lines} />

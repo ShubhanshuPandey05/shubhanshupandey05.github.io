@@ -202,12 +202,6 @@ html:not(.light) .mf-lcd__top {
     align-items: center;
     gap: clamp(18px, 2.4vw, 40px);
 }
-.mf-sender__lamp {
-    position: absolute;
-    right: 4px;
-    top: -4px;
-    display: none;
-}
 .mf-guard {
     position: relative;
     height: clamp(132px, 11vw, 168px);

@@ -343,7 +343,7 @@ const Inside = ({ open, onClose, closeRef }) => {
 
     const board = ([id, name, text]) => (
         <section key={id} className={`mf-card mf-card--${id}`} data-card={id}>
-            <h4>{name}</h4>
+            <h3>{name}</h3>
             <div className="mf-card__works">{works[id]}</div>
             <p>{text}</p>
         </section>
@@ -361,7 +361,7 @@ const Inside = ({ open, onClose, closeRef }) => {
             <div className="mf-inside__bed" ref={bed}>
                 <div className="mf-inside__left">
                     <div className="mf-inside__words">
-                        <h3>The other side.</h3>
+                        <h2>The other side.</h2>
                         <p>A button is the half people see. This is a small working model of the half they don’t. Press the red key a few times, then switch the worker off and see what happens to the work.</p>
                         <dl>
                             {[

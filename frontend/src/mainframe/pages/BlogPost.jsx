@@ -3,16 +3,36 @@ import { useParams } from 'react-router-dom';
 import api from '../../utils/api';
 import { renderMarkdown } from '../../utils/markdown';
 import Page from './Page';
+import Log, { useNotes } from '../sections/Log';
 import { Unit } from '../Rack';
 import { Arrow, Key } from '../controls';
 import { TLink } from '../Shutter';
 import { noteDate, readTime, useTitle } from '../lib';
 
-const Back = () => (
-    <Key as={TLink} to="/blog" label="Notes" className="mf-note__back">
-        <Arrow dir="left" /> All notes
-    </Key>
-);
+// The address leads nowhere, so here is everything that did arrive.
+const Missing = () => {
+    const { notes, loading } = useNotes();
+    useTitle('Note not found');
+    return (
+        <Unit id="note" model="SP-606" name="Message centre" finish="black" fill early labelledby="note-title" watch={`${loading}-${notes.length}`}>
+            <div className="mf-log__main">
+                <div className="mf-log__top">
+                    <h1 id="note-title" className="mf-title">
+                        That message never arrived.
+                    </h1>
+                    <p>The link may be old, or the note may have been taken down.</p>
+                </div>
+                <Log notes={notes} loading={loading} />
+            </div>
+        </Unit>
+    );
+};
+
+// Code that is wider than the column scrolls sideways, so the keyboard has to be able to reach it.
+const reachCode = (el) =>
+    el?.querySelectorAll('pre').forEach((pre) => {
+        pre.tabIndex = 0;
+    });
 
 const BlogPost = () => {
     const { slug } = useParams();
@@ -21,7 +41,7 @@ const BlogPost = () => {
     const [images, setImages] = useState(0); // pictures change the height of the panel as they arrive
     const loading = loaded.slug !== slug;
     const post = loading ? null : loaded.post;
-    useTitle(post?.title || (loading ? 'Notes' : 'Note not found'));
+    useTitle(post?.title || 'Notes');
 
     useEffect(() => {
         let alive = true;
@@ -36,6 +56,13 @@ const BlogPost = () => {
         };
     }, [slug]);
 
+    if (!loading && !post) {
+        return (
+            <Page>
+                <Missing />
+            </Page>
+        );
+    }
     return (
         <Page>
             <Unit
@@ -47,21 +74,13 @@ const BlogPost = () => {
                 fill
                 early
                 powered={false}
-                labelledby={loading ? undefined : 'note-title'}
-                watch={`${slug}-${loading}-${!!post}-${images}`}
+                labelledby={post ? 'note-title' : undefined}
+                watch={`${slug}-${loading}-${images}`}
             >
                 {loading ? (
                     <p className="mf-note__wait" role="status">
                         Receiving…
                     </p>
-                ) : !post ? (
-                    <div className="mf-note__none">
-                        <h1 id="note-title" className="mf-title">
-                            That message never arrived.
-                        </h1>
-                        <p className="mf-copy">The link may be old, or the note may have been taken down.</p>
-                        <Back />
-                    </div>
                 ) : (
                     <div className="mf-note" onLoadCapture={() => setImages((n) => n + 1)}>
                         <header className="mf-note__head">
@@ -79,7 +98,9 @@ const BlogPost = () => {
                                     ))}
                                 </ul>
                             )}
-                            <Back />
+                            <Key as={TLink} to="/blog" label="Notes" className="mf-note__back">
+                                <Arrow dir="left" /> All notes
+                            </Key>
                         </header>
                         <div className="mf-note__body">
                             {post.coverImage && (
@@ -87,7 +108,9 @@ const BlogPost = () => {
                                     <img src={post.coverImage} alt="" />
                                 </figure>
                             )}
-                            <div className="mf-prose">{renderMarkdown(post.content)}</div>
+                            <div className="mf-prose" ref={reachCode}>
+                                {renderMarkdown(post.content)}
+                            </div>
                         </div>
                     </div>
                 )}

@@ -21,8 +21,6 @@
 
     /* Faber Birren's safety colours, as lamp and paint */
     --red: #cf3a20;
-    --red-hi: #ea5c42;
-    --red-lo: #9d2511;
     --orange: #e87a26;
     --yellow: #efb526;
     --green: #3f9d68;
@@ -30,12 +28,8 @@
 
     /* Things that keep their colour whatever the light */
     --ivory: #f4eedd;
-    --bakelite: #1c1f1d;
-    --bakelite-hi: #363b38;
-    --bakelite-lo: #0e100f;
 
     --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
-    --ease-slam: cubic-bezier(0.6, 0, 0.9, 0.4);
 
     color: var(--ink);
     font-family: var(--letter);
