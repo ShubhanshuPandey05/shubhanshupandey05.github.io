@@ -88,6 +88,8 @@ export const createPress = (canvas) => {
             [set.a, 'texA'],
             [set.b, 'texB'],
         ];
+        // A unit nothing else is bound to, so uploading never disturbs a texture in use.
+        gl.activeTexture(gl.TEXTURE0 + 6);
         pairs.forEach(([source, key]) => {
             if (!source) return;
             if (!set[key]) set[key] = texture({ mip: true, repeat: set.repeat });
@@ -183,6 +185,10 @@ export const createPress = (canvas) => {
         const lamp = lampView(lampDir, center, radius);
         const view = deskCamera(size.cssW, size.cssH, distance);
         const list = sheets.filter((s) => s && s.fade !== 0);
+        list.forEach((s) => {
+            if (s.plates?.dirty) upload(s.plates);
+            if (s.back?.dirty) upload(s.back);
+        });
 
         gl.enable(gl.DEPTH_TEST);
         gl.disable(gl.CULL_FACE);
@@ -237,8 +243,6 @@ export const createPress = (canvas) => {
         bindTex(paper.at.uGrain, 4, grain);
         list.forEach((s) => {
             const p = s.plates;
-            if (p?.dirty) upload(p);
-            if (s.back?.dirty) upload(s.back);
             gl.uniformMatrix4fv(paper.at.uModel, false, s.model || still);
             bindTex(paper.at.uA, 0, p?.texA || blank);
             bindTex(paper.at.uB, 1, p?.texB || blank);

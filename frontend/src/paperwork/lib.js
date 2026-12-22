@@ -54,6 +54,8 @@ export const slug = (s = '') =>
 export const PROJECT_HASH = '#project/';
 export const projectKey = (p) => slug(p.key || p.title);
 
+const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+export const inWords = (n) => NUMBERS[n] || String(n);
 export const pad = (n, len = 2) => String(n).padStart(len, '0');
 export const host = (url) => {
     try {

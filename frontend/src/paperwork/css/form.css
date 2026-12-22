@@ -3,6 +3,18 @@
     position: relative;
     border: 1.5px solid var(--form);
 }
+/* On a sheet of the pad the form fills the sheet. */
+.pw-sheet > .pw-wrap {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100svh;
+}
+.pw-sheet > .pw-wrap > .form {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
 .fh {
     display: flex;
     align-items: stretch;

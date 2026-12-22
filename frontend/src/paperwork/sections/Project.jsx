@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { FiArrowUpRight, FiGithub } from 'react-icons/fi';
 import '../css/project.css';
 import Kit from '../kit/Kit';
+import { setLine } from '../kit/alphabet';
 import Sheet from '../Sheet';
 import Paper from '../press/Paper';
 import { SAMPLE } from '../press/scenes/copies';
@@ -40,6 +41,7 @@ const Project = ({ project, n, order, sheet }) => {
     const control = useRef(null);
     const [status, setStatus] = useState('idle');
     const scene = useMemo(() => paper.scene({ slot: () => slot.current, project }), [paper, project]);
+    const widest = Math.max(1, ...paper.lines.map((line) => setLine(line).width));
     const titleId = `project-title-${project.id}`;
     const live = project.liveUrl && host(project.liveUrl);
     const source = project.githubUrl && host(project.githubUrl);
@@ -55,11 +57,11 @@ const Project = ({ project, n, order, sheet }) => {
             labelledby={titleId}
         >
             <Paper className="project__paper" scene={scene} onStatus={setStatus} control={control} options={{ maxDpr: 2 }} />
-            <div className="pw-wrap project__in">
-                <div className="form project__form">
+            <div className="pw-wrap">
+                <div className="form">
                     <FormHead as="p" code={`SP‑4/${n}`} title={`Used in place of ${paper.paper}`} hindi={paper.hindi} copy={project.kicker} sheet={sheet} />
                     <div className="project__text">
-                        <h3 id={titleId} className={`project__name project__name--${paper.lines.length}`} data-in="print">
+                        <h3 id={titleId} className={`project__name project__name--${paper.lines.length}`} style={{ '--widest': widest }} data-in="print">
                             <span className="pw-sr">{title}</span>
                             {(status === 'failed' || paper.kind !== 'leaflet') && paper.lines.map((line) => (
                                 <Kit key={line} sr={false} tight>

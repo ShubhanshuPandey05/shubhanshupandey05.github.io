@@ -1,0 +1,156 @@
+@import './stamps.css';
+
+.stack__how {
+    border-bottom-width: 1px;
+    padding: clamp(12px, 2vh, 22px) 18px clamp(11px, 1.8vh, 20px);
+}
+.stack__how p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5em;
+    font-size: clamp(21px, 2vw, 32px);
+    font-weight: 540;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+.stack__how span {
+    color: var(--form);
+}
+/* Blocks of stamps, two high, side by side for as long as there is room. */
+.stack__sheet {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+}
+.stack__set {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    max-width: 100%;
+    margin: -1px 0 0 -1px;
+    padding: 18px 17px 20px 18px;
+    border: 1px solid var(--form);
+    border-width: 1px 0 0 1px;
+}
+.stack__word {
+    font-size: inherit;
+    line-height: 1;
+}
+.stack__word .kit__plates {
+    width: calc(var(--kit-w) * 7.4px);
+    max-width: 100%;
+}
+.stack__stamps {
+    display: flex;
+    flex-wrap: wrap;
+    width: calc(var(--cols) * 100px);
+    max-width: 100%;
+}
+.stack__stamps li {
+    position: relative;
+    width: 100px;
+    height: 120px;
+}
+/* The empty place a torn stamp leaves behind */
+.stack__gap {
+    position: absolute;
+    inset: 5px;
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    border: 1.5px dashed color-mix(in srgb, var(--form), transparent 35%);
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.1;
+    text-align: center;
+    color: var(--form);
+}
+.pw button.stack__stamp {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transform-origin: 50% 0;
+    transition:
+        transform 0.32s var(--ease),
+        filter 0.32s linear,
+        opacity 0.2s linear;
+}
+@media (hover: hover) {
+    /* Held by its top edge, the stamp lifts off the sheet. */
+    .stack__stamp:not(.is-torn):hover {
+        z-index: 2;
+        transform: perspective(420px) rotateX(24deg) rotateZ(calc(var(--r) * 0.5deg)) translateY(-3px) scale(1.05);
+        filter: drop-shadow(0 12px 9px rgba(var(--shade), 0.36));
+    }
+}
+.pw button.stack__stamp.is-torn {
+    animation: pw-tear 0.62s cubic-bezier(0.5, 0, 0.75, 0.4) both;
+}
+@keyframes pw-tear {
+    0% {
+        transform: perspective(420px) rotateX(24deg) translateY(-3px);
+        opacity: 1;
+    }
+    22% {
+        transform: perspective(420px) rotateX(48deg) rotateZ(calc(var(--r) * 2deg)) translateY(-14px) scale(1.12);
+        opacity: 1;
+    }
+    99% {
+        opacity: 1;
+    }
+    100% {
+        transform: translate(calc(var(--r) * 22px), 70vh) rotate(calc(var(--r) * 24deg)) rotateY(300deg);
+        opacity: 0;
+    }
+}
+.stack__stamp:focus-visible {
+    z-index: 3;
+}
+/* The stamps are laid down one after another. */
+.pw-motion .stack__stamps[data-in] li {
+    opacity: 0;
+    transform: translateY(26px) rotate(calc(((var(--i) * 7) % 5 - 2) * 3deg));
+    transition:
+        transform 0.5s var(--ease),
+        opacity 0.12s linear;
+    transition-delay: calc(var(--i) * 32ms);
+}
+.pw-motion .stack__stamps.is-in li {
+    opacity: 1;
+    transform: none;
+}
+
+@media (max-width: 860px) {
+    .stack__set {
+        flex-basis: 100%;
+        padding: 14px 10px 16px;
+    }
+}
+@media (max-width: 720px) {
+    .stack__stamps {
+        width: auto;
+    }
+    .stack__stamps li,
+    .stack__stamps .pstamp {
+        width: 80px;
+        height: 100px;
+    }
+    .stack__stamps .pstamp {
+        padding: 7px;
+    }
+    .stack__stamps .pstamp__icon {
+        width: 30px;
+        height: 30px;
+        top: 40%;
+    }
+    .stack__stamps .pstamp__name {
+        font-size: 11.5px;
+    }
+    .stack__word .kit__plates {
+        width: calc(var(--kit-w) * 6.4px);
+    }
+}

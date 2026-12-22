@@ -1,0 +1,104 @@
+.notes__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 18px 18px;
+    border-bottom-width: 1px;
+}
+.notes__word .kit__plates {
+    width: calc(var(--kit-w) * clamp(12px, 1.75vw, 30px));
+}
+.notes__cards {
+    flex: 1;
+    align-content: center;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: 34px 30px;
+    padding: 34px 26px 44px;
+}
+/* An index card: a red line for the heading, then feint blue ones. */
+.note {
+    --line: 30px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: clamp(290px, 46vh, 420px);
+    padding: 14px 20px 16px;
+    text-decoration: none;
+    background-color: #fcfcf8;
+    background-image:
+        linear-gradient(rgba(226, 74, 74, 0.62), rgba(226, 74, 74, 0.62)),
+        repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgba(70, 118, 230, 0.26) calc(var(--line) - 1px) var(--line)),
+        var(--grain, none);
+    background-size:
+        100% 1.5px,
+        auto,
+        auto;
+    background-position:
+        0 48px,
+        0 49px,
+        0 0;
+    background-repeat: no-repeat, repeat, repeat;
+    color: #13201b;
+    transform: rotate(calc(var(--r) * 1deg));
+    box-shadow:
+        0 1px 2px rgba(var(--shade), 0.25),
+        0 18px 30px -18px rgba(var(--shade), 0.6);
+    transition:
+        transform 0.4s var(--settle),
+        box-shadow 0.4s linear;
+}
+html:not(.light) .note {
+    background-color: #22252e;
+    color: #f3f1e8;
+}
+@media (hover: hover) {
+    .note:hover {
+        transform: rotate(0deg) translateY(-8px);
+        box-shadow:
+            0 2px 3px rgba(var(--shade), 0.2),
+            0 30px 40px -20px rgba(var(--shade), 0.6);
+    }
+}
+/* The cards themselves are tilted, so their entrance only fades. */
+.pw-motion [data-in='kids'] > .note {
+    transform: translateY(40px) rotate(calc(var(--r) * 4deg));
+}
+.pw-motion [data-in='kids'].is-in > .note {
+    transform: rotate(calc(var(--r) * 1deg));
+}
+@media (hover: hover) {
+    .pw-motion [data-in='kids'].is-in > .note:hover {
+        transform: rotate(0deg) translateY(-8px);
+        transition-delay: 0s;
+    }
+}
+.note__meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15.5px;
+    line-height: 24px;
+}
+.note__title {
+    margin-top: 14px;
+    font-size: 24px;
+    font-weight: 620;
+    line-height: var(--line);
+    letter-spacing: -0.01em;
+}
+.note__text {
+    margin-top: 1px;
+    font-size: 16.5px;
+    line-height: var(--line);
+    padding-top: 1px;
+}
+@media (max-width: 720px) {
+    .notes__cards {
+        padding: 24px 14px 34px;
+        gap: 24px;
+    }
+    .note {
+        min-height: 230px;
+    }
+}

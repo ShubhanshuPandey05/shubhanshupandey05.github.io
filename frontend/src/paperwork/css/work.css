@@ -1,0 +1,175 @@
+.work__lead {
+    padding: clamp(14px, 2.6vh, 28px) 18px clamp(12px, 2.2vh, 24px);
+}
+.work__lead p {
+    max-width: 30em;
+    font-size: clamp(21px, 2vw, 32px);
+    font-weight: 540;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+.work__rows {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.work__rows li {
+    flex: 1;
+    display: flex;
+    min-height: 78px;
+    border-top: 1px solid var(--form);
+}
+/* The rules keep the sheet's own colour; only the hover takes the project's. */
+.pw .work__rows li[data-stock] {
+    --form: #07745a;
+}
+html:not(.light) .pw .work__rows li[data-stock] {
+    --form: #56d0a6;
+}
+.work__row {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 0.95fr) minmax(0, 2.05fr) minmax(0, 0.95fr) 74px 34px;
+    align-items: center;
+    column-gap: 18px;
+    padding: 8px 16px 6px 18px;
+    text-decoration: none;
+}
+.work__row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--stock);
+    background-image: var(--grain, none);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.45s var(--ease);
+}
+.work__row > * {
+    position: relative;
+}
+.work__no {
+    font-size: 15px;
+    font-weight: 600;
+}
+.work__paper {
+    font-size: clamp(17px, 1.45vw, 22px);
+}
+.work__was {
+    background: linear-gradient(var(--pencil), var(--pencil)) 0 48% / 100% 2px no-repeat;
+}
+.work__name .kit {
+    width: max-content;
+    max-width: 100%;
+    --a: var(--ink-green);
+    --b: var(--ink-pink);
+}
+.work__name .kit__plates {
+    width: calc(var(--kit-w) * clamp(8.5px, 1.55vh, 17px));
+    max-width: 100%;
+}
+.work__name .kit__plate {
+    transition: transform 0.45s var(--settle);
+}
+.work__what {
+    color: var(--type-2);
+    font-size: 16.5px;
+    line-height: 1.25;
+}
+.work__year {
+    font-size: 19px;
+}
+.work__go {
+    width: 22px;
+    height: 22px;
+    transition: transform 0.45s var(--settle);
+}
+@media (hover: hover) {
+    .work__row:hover::before {
+        transform: none;
+    }
+    .work__row:hover .kit__plate--1 {
+        transform: translate(7px, -4px);
+    }
+    .work__row:hover .kit__plate--0 {
+        transform: translate(-3px, 2px);
+    }
+    .work__row:hover .work__go {
+        transform: translateY(5px);
+    }
+}
+.work__row:focus-visible::before {
+    transform: none;
+}
+.work__row:focus-visible {
+    outline-offset: -4px;
+}
+
+/* First the paper is struck off, then the name is printed. */
+.pw-motion .work__row .work__was {
+    background-size: 0 2px;
+    transition: background-size 0.5s cubic-bezier(0.45, 0, 0.3, 1);
+    transition-delay: calc(var(--i) * 0.07s + 0.15s);
+}
+.pw-motion .work__row.is-in .work__was {
+    background-size: 100% 2px;
+}
+.pw-motion .work__row .kit path {
+    opacity: 0;
+    transform: translateY(-46%) scaleY(0.7);
+    transition:
+        transform 0.7s var(--settle),
+        opacity 0.14s linear;
+    transition-delay: calc(var(--i) * 0.07s + 0.45s + var(--n) * 28ms);
+}
+.pw-motion .work__row .kit__plate--1 path {
+    transform: translateY(46%) scale(0.76);
+}
+.pw-motion .work__row.is-in .kit path {
+    opacity: 1;
+    transform: none;
+}
+
+@media (max-width: 1020px) {
+    .work__row {
+        grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1.5fr) 60px 26px;
+        column-gap: 12px;
+    }
+    .work__what {
+        display: none;
+    }
+}
+@media (max-width: 720px) {
+    .work__row {
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        row-gap: 7px;
+        padding: 11px 12px 9px 10px;
+    }
+    .work__no {
+        grid-row: 1;
+        font-size: 13.5px;
+    }
+    .work__paper {
+        grid-column: 2;
+        font-size: 15.5px;
+        line-height: 1.15;
+    }
+    .work__year {
+        font-size: 15.5px;
+    }
+    .work__name {
+        grid-column: 1 / 3;
+        grid-row: 2;
+    }
+    .work__name .kit__plates {
+        width: calc(var(--kit-w) * 1.95vw);
+    }
+    .work__go {
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+    }
+}

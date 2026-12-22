@@ -60,12 +60,10 @@ const print = (plates, fold) => {
     const probe = document.createElement('canvas').getContext('2d');
     river(probe);
     probe.lineWidth = 118;
-    const path = new Path2D();
     const wet = (x, y) => {
         const [c, s] = [Math.cos(turn), Math.sin(turn)];
         return probe.isPointInStroke(x * c - y * s, x * s + y * c + 60);
     };
-    void path;
     const inCity = (plate, pick) =>
         plates.ink(plate, (ctx) => {
             ctx.translate(0, 60);
@@ -243,8 +241,8 @@ export const mapScene = ({ slot }) =>
 
             return {
                 layout() {
-                    place.k = view.narrow ? Math.min(0.62, (view.w * 1.18) / W) : Math.min(1.06, (view.w * 0.66) / W, (view.h * 0.98) / H);
-                    place.x = view.narrow ? view.w * 0.06 : view.w * 0.2;
+                    place.k = view.narrow ? Math.min(0.62, (view.w * 1.18) / W) : Math.min(1.06, (view.w * 0.6) / W, (view.h * 0.94) / H);
+                    place.x = view.narrow ? view.w * 0.04 : view.w * 0.182;
                     place.y = view.narrow ? -view.h * 0.02 : -view.h * 0.03;
                     const fine = Math.min(2, view.dpr * place.k * 1.15);
                     if (map.plates && Math.abs(map.plates.asked - fine) < 0.2) return;

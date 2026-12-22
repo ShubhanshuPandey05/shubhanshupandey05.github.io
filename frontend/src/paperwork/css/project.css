@@ -11,16 +11,6 @@
 .project__paper.is-live {
     opacity: 1;
 }
-.project__in {
-    min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-}
-.project__form {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
 .project__text {
     --col: 42%;
     display: flex;
@@ -29,22 +19,23 @@
     width: var(--col);
     padding: clamp(20px, 3.4vh, 38px) 16px 18px 18px;
 }
+/* The name is as wide as its column, up to a size; its lines share one letter size. */
 .project__name {
+    --most: 1.72vw;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5vw;
+    width: min(100%, calc(var(--widest) * var(--most)));
     font-size: inherit;
 }
+.project__name--2 {
+    --most: 1.22vw;
+}
+.project__name--3 {
+    --most: 1vw;
+}
 .project__name .kit {
-    width: max-content;
-    max-width: 100%;
-}
-.project__name .kit__plates {
-    height: auto;
-    width: calc(var(--kit-ratio) * var(--line, 7.2vw));
-    max-width: 100%;
-}
-.project__name--1 .kit__plates {
-    --line: 9.4vw;
+    width: calc(var(--kit-w) / var(--widest) * 100%);
 }
 .project__deck {
     margin-top: clamp(16px, 2.6vh, 28px) !important;
@@ -119,7 +110,10 @@
     grid-template-rows: auto auto 1fr auto;
     column-gap: 4%;
     align-content: end;
-    padding-top: 45vh;
+    padding-top: 40vh;
+}
+.project--strip .project__name {
+    --most: 1.42vw;
 }
 .project--strip .project__name,
 .project--strip .project__deck,
@@ -129,8 +123,10 @@
 .project--strip .project__body {
     grid-column: 2;
     grid-row: 1 / span 2;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 28px;
     margin-top: 0;
-    columns: 2;
     max-width: none;
 }
 .project--strip .project__facts {
@@ -147,7 +143,7 @@
 
 /* The map is wide: the words keep to a narrow column, like its legend. */
 .project--map .project__text {
-    --col: 33%;
+    --col: 32%;
 }
 
 .topcopy {
@@ -196,7 +192,8 @@
         align-self: start;
     }
     .project--strip .project__body {
-        columns: 1;
+        grid-template-columns: 1fr;
+        gap: 0.7em;
         margin-top: 14px;
     }
     .project--strip .project__facts {
@@ -207,15 +204,12 @@
         height: 62vh;
         height: 62svh;
     }
-    .project__in {
-        min-height: 0;
-    }
     .project__text {
         --col: 100%;
         padding: calc(62svh - 52px) 10px 14px;
     }
-    .project__name .kit__plates {
-        --line: 17vw;
+    .project__name {
+        --most: 3.4vw;
     }
     .project__deck {
         font-size: 21px;

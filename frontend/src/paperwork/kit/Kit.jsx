@@ -16,7 +16,7 @@ const Kit = ({ children, as: Tag = 'span', className = '', gap, sr = true, tight
     const box = `0 ${-top} ${line.width.toFixed(3)} ${(top - bottom).toFixed(3)}`;
     const fit = { left: 'xMinYMid', center: 'xMidYMid', right: 'xMaxYMid', bottom: 'xMinYMax' }[align];
     return (
-        <Tag className={`kit ${className}`} style={{ '--kit-ratio': (line.width / (top - bottom)).toFixed(4), ...rest.style }} data-in={rest['data-in']} id={rest.id}>
+        <Tag className={`kit ${className}`} style={{ '--kit-ratio': (line.width / (top - bottom)).toFixed(4), '--kit-w': line.width.toFixed(3), ...rest.style }} data-in={rest['data-in']} id={rest.id}>
             {sr && <span className="pw-sr">{text}</span>}
             <span className="kit__plates" aria-hidden="true">
                 {[1, 0].map((plate) => (
