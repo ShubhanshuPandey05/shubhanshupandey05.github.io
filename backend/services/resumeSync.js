@@ -3,6 +3,7 @@ import Experience from '../models/Experience.js';
 import Project from '../models/Project.js';
 import Skill from '../models/Skill.js';
 import { parseResume, ResumeParseError } from './resumeParser.js';
+import { asSoftwareEngineer } from './wording.js';
 
 // Keeps the site's summary, experience, projects and skills in step with the résumé.
 //
@@ -132,7 +133,7 @@ const syncExperience = async (items) => {
 
 // Writes parsed résumé sections to the database. Exported on its own for tests.
 export const applyResume = async (parsed) => {
-    const summary = clean(parsed.summary);
+    const summary = asSoftwareEngineer(clean(parsed.summary));
     const projects = parsed.projects?.length ? await syncProjects(parsed.projects) : { count: 0, skipped: true };
     const skills = parsed.skills?.length ? await syncSkills(parsed.skills) : { count: 0, skipped: true };
     const experience = await syncExperience(parsed.experience || []);

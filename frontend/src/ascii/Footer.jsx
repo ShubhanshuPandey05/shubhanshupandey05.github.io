@@ -7,7 +7,7 @@ const Footer = () => (
             <p>
                 © {new Date().getFullYear()} Shubhanshu Pandey
                 <br />
-                <span>Backend engineer in Surat, India.</span>
+                <span>{content.role} in Surat, India.</span>
             </p>
             <ul>
                 <li>

@@ -2,7 +2,7 @@ import { Isobath, SectionHead } from './Head';
 import { ZONES, useSeen } from '../lib';
 
 const STATS = [
-    { key: 'yearsOfExperience', label: 'Years building backends', suffix: '+' },
+    { key: 'yearsOfExperience', label: 'Years building software', suffix: '+' },
     { key: 'projectsCompleted', label: 'Projects shipped' },
     { key: 'technologiesUsed', label: 'Technologies in use' },
     { key: 'codeCommits', label: 'Commits this year' },

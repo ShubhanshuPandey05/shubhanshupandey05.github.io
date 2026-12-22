@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { siteTitle } from '../data/content';
 
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -33,7 +34,7 @@ export const useInView = (rootMargin = '0px 0px -10% 0px') => {
 
 export const useTitle = (title) => {
     useEffect(() => {
-        document.title = title ? `${title} · Shubhanshu Pandey` : 'Shubhanshu Pandey · Backend Engineer';
+        document.title = title ? `${title} · Shubhanshu Pandey` : siteTitle;
     }, [title]);
 };
 

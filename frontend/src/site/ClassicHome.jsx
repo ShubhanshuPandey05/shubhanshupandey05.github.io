@@ -23,7 +23,7 @@ const ClassicHome = () => {
     const location = useLocation();
 
     useEffect(() => {
-        document.title = 'Shubhanshu Pandey · Backend Engineer';
+        document.title = content.siteTitle;
     }, []);
     const [remote, setRemote] = useState({ about: null, socials: [], blogs: [], projects: [], skills: [], experience: [] });
 
@@ -110,7 +110,7 @@ const ClassicHome = () => {
         return () => clearInterval(timer);
     }, [location.hash, location.key]);
 
-    const tech = ['Python', 'FastAPI', 'Node.js', 'PostgreSQL', 'MongoDB', 'Redis', 'WebSockets', 'LiveKit', 'Flutter', 'Docker', 'AWS', 'GCP'];
+    const tech = ['Python', 'FastAPI', 'Node.js', 'React', 'Flutter', 'PostgreSQL', 'MongoDB', 'Redis', 'WebSockets', 'LiveKit', 'Docker', 'AWS', 'GCP'];
 
     return (
         <div className="sp">

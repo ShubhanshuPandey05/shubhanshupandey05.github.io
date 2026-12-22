@@ -24,7 +24,7 @@ const AsciiHome = () => {
     const { portrait } = useSettings();
 
     useEffect(() => {
-        document.title = 'Shubhanshu Pandey · Backend Engineer';
+        document.title = content.siteTitle;
     }, []);
 
     // Render the curated copy immediately, then layer in live data from the CMS when it arrives.

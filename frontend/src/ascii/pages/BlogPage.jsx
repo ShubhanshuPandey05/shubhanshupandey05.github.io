@@ -33,11 +33,11 @@ const BlogPage = () => {
                 </Link>
                 <AsciiTitle
                     text="NOTES"
-                    fill="Write-ups on queues, scrapers, real-time systems and the occasional production fire"
+                    fill="Write-ups on apps, APIs, voice AI and the occasional production fire"
                     label="Notes"
                 />
                 <h1 className="ax-sr">Notes</h1>
-                <p className="ax-page__lead">Write-ups on queues, scrapers, real-time systems and the occasional production fire.</p>
+                <p className="ax-page__lead">Write-ups on apps, APIs, voice AI and the occasional production fire.</p>
 
                 {loading ? (
                     <p className="ax-status">

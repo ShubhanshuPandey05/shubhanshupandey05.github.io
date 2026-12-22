@@ -242,8 +242,8 @@ const Hero = ({ profile }) => {
             </h1>
             <div className="sp-hero__top">
                 <p className="sp-hero__lede">
-                    I build the quiet parts of software: <em>APIs, queues, scrapers and real-time pipes</em>, and the servers
-                    they run on.
+                    I take software from idea to production: <em>web and mobile apps, the APIs behind them</em>, and AI that
+                    answers the phone.
                 </p>
             </div>
             <div className="sp-hero__bottom">

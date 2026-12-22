@@ -67,9 +67,9 @@ const Dashboard = () => {
     const blogs = data?.blogs || [];
     const published = blogs.filter((b) => b.published).length;
     const title = data?.about?.title || '';
-    const suggested = title.replace(/developer/gi, (m) => (m[0] === 'D' ? 'Engineer' : 'engineer'));
+    const suggested = 'Software Engineer';
 
-    // One click to switch the profile title from "Developer" to "Engineer".
+    // One click to bring an older profile title in line with the rest of the site.
     const fixTitle = async () => {
         setFixing(true);
         try {
@@ -100,7 +100,7 @@ const Dashboard = () => {
                 }
             />
 
-            {/developer/i.test(title) && (
+            {/developer|back[\s-]?end/i.test(title) && (
                 <div className="cms-alert" role="status">
                     <FiUser />
                     <div style={{ flex: 1 }}>

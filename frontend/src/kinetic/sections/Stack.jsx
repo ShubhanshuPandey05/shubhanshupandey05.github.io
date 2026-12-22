@@ -28,7 +28,7 @@ const Stack = ({ skills, groups, n }) => {
     }, [skills, groups]);
 
     // Phones start on one group: a whole stack in a small box is a crowd, not a toy.
-    const [tab, setTab] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 700 ? 'Backend' : 'all'));
+    const [tab, setTab] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 700 ? 'Other' : 'all'));
     const current = tabs.some((t) => t.key === tab) ? tab : 'all';
     const inTab = (s) => current === 'all' || s.category === current;
     const shown = skills.filter(inTab);

@@ -25,7 +25,7 @@ const About = ({ copy, stats, education, n }) => (
             </div>
             <dl className="ax-stats">
                 <div>
-                    <dt>Years building backends</dt>
+                    <dt>Years building software</dt>
                     <Scramble as="dd" text={`${fmt(stats.yearsOfExperience, 1)}+`} />
                 </div>
                 <div>

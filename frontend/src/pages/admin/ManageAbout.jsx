@@ -104,13 +104,13 @@ const ManageAbout = () => {
                     <Field label="Name" htmlFor="p-name">
                         <input id="p-name" className="cms-input" value={form.name} onChange={set('name')} />
                     </Field>
-                    <Field label="Title" htmlFor="p-title" hint="For example: Backend Engineer">
+                    <Field label="Title" htmlFor="p-title" hint="For example: Software Engineer">
                         <input id="p-title" className="cms-input" value={form.title} onChange={set('title')} />
                     </Field>
                     <Field label="Subtitle" htmlFor="p-subtitle" className="cms-span-2">
                         <input id="p-subtitle" className="cms-input" value={form.subtitle} onChange={set('subtitle')} />
                     </Field>
-                    <Field label="Bio" htmlFor="p-bio" className="cms-span-2" hint="Filled in from your résumé’s summary each time it syncs.">
+                    <Field label="Bio" htmlFor="p-bio" className="cms-span-2" hint="Filled in from your résumé’s summary each time it syncs. “Backend engineer” there becomes “software engineer” here.">
                         <textarea id="p-bio" className="cms-textarea" rows={4} value={form.bio} onChange={set('bio')} />
                     </Field>
                 </div>

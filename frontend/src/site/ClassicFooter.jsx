@@ -13,7 +13,7 @@ const Footer = () => (
         </div>
         <div className="sp-footer__row">
             <p>
-                Backend engineer in Surat, India.
+                {content.role} in Surat, India.
                 <br />
                 <span className="sp-dim">Built with React and a lot of canvas. No templates were harmed.</span>
             </p>
