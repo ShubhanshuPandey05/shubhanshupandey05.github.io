@@ -148,6 +148,7 @@ const Work = ({ projects }) => {
     const root = useRef(null);
     const well = useRef(null);
     const counter = useRef(null);
+    const shelf = useRef(null);
     const slots = useRef([]);
     const at = Math.min(index, projects.length - 1);
     const project = projects[at];
@@ -239,6 +240,17 @@ const Work = ({ projects }) => {
         };
     }, [flight]);
 
+    // On a phone the shelf is wider than the screen: keep the slot of the loaded tape in the middle.
+    const settled = useRef(false);
+    useEffect(() => {
+        const row = shelf.current;
+        const slot = slots.current[at];
+        if (!slot || row.scrollWidth <= row.clientWidth) return;
+        const behavior = settled.current && !reducedMotion() ? 'smooth' : 'instant';
+        row.scrollTo({ left: slot.offsetLeft - (row.clientWidth - slot.offsetWidth) / 2, behavior });
+        settled.current = true;
+    }, [at]);
+
     const step = (by) => load((at + by + projects.length) % projects.length);
     const flip = () => {
         play('eject');
@@ -274,7 +286,7 @@ const Work = ({ projects }) => {
                         </h2>
                         <p>One cartridge per project. Side A shows what it does, side B shows how it is built.</p>
                     </div>
-                    <div className="mf-shelf" role="tablist" aria-label="Projects" style={{ '--count': projects.length }}>
+                    <div className="mf-shelf" ref={shelf} role="tablist" aria-label="Projects" style={{ '--count': projects.length }}>
                         {projects.map((p, i) => {
                             const out = i === at || (flight && i === flight.to);
                             return (
