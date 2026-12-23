@@ -12,6 +12,7 @@ import kineticThumb from './assets/design-kinetic.webp';
 import prismThumb from './assets/design-prism.webp';
 import mainframeThumb from './assets/design-mainframe.webp';
 import paperworkThumb from './assets/design-paperwork.webp';
+import rickshawThumb from './assets/design-rickshaw.webp';
 
 const DESIGN_OPTIONS = [
     {
@@ -62,10 +63,16 @@ const DESIGN_OPTIONS = [
         thumb: paperworkThumb,
         about: 'A pad of forms printed in see-through inks. Visitors tear off the top sheet, every project is the piece of paper it replaced (a printout, a tag, a folding map, a message tape, a form in triplicate), and dark mode is carbon paper.',
     },
+    {
+        id: 'rickshaw',
+        name: 'Rickshaw',
+        thumb: rickshawThumb,
+        about: 'A small lacquered toy planet that visitors ride around in your auto-rickshaw. Scrolling drives, every project is a building you can go into, every skill is a kite, and anyone can take the wheel.',
+    },
 ];
 
 // The designs that show the portrait photo.
-const PORTRAIT_DESIGNS = ['ascii', 'mosaic', 'kinetic', 'prism', 'mainframe', 'paperwork'];
+const PORTRAIT_DESIGNS = ['ascii', 'mosaic', 'kinetic', 'prism', 'mainframe', 'paperwork', 'rickshaw'];
 
 const Choice = ({ name, value, selected, onSelect, live, title, children, art, previewHref }) => (
     <label className={`cms-choice ${selected ? 'is-selected' : ''}`}>
@@ -193,7 +200,9 @@ const Appearance = () => {
                                 ? 'The photo on channel 1 of the Mainframe monitor. The other one is on channel 2.'
                                 : draft.design === 'paperwork'
                                   ? 'The photo clipped to the Paperwork About sheet, printed in dots with the three inks of the page.'
-                                  : 'The ASCII, Mosaic, Kinetic, Prism, Mainframe and Paperwork designs show the portrait; it is kept for when you switch back.'
+                                  : draft.design === 'rickshaw'
+                                    ? 'The photo on the painted billboard by the road, at the Rickshaw About stop.'
+                                    : 'Every design except Classic and Fathom shows the portrait; it is kept for when you switch back.'
                 }
             >
                 <div className="cms-choices" role="radiogroup" aria-label="Portrait">
