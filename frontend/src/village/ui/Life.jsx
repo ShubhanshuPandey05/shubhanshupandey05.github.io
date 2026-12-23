@@ -1,10 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TbBackpack, TbHammer, TbMusic, TbX, TbRotateClockwise, TbHandGrab, TbCheck, TbLock, TbFish, TbFishHook, TbBucketDroplet, TbCoin } from 'react-icons/tb';
+import { TbSparkles, TbCarrot, TbAxe, TbPick, TbMushroom, TbBuildingCottage, TbToolsKitchen2, TbCoins, TbClipboardCheck, TbArmchair } from 'react-icons/tb';
+import { addTaskIcons } from './icons';
 import { lifeStore, useLife } from '../game/life/store';
 import { BUILDS, CROPS, DISHES, FISH, REQUESTS, cropById, item, itemName, nameFor, sellPrice, sortIds, yen } from '../game/life/items';
 import { costText } from '../game/life/building';
 import { thumb } from '../game/life/thumbs';
 import './life.css';
+
+// The village life tasks, in the task list and the journal.
+addTaskIcons({
+    lifefish: TbFishHook,
+    lifefishkinds: TbFish,
+    lifekoi: TbSparkles,
+    lifegrow: TbCarrot,
+    lifewood: TbAxe,
+    lifestone: TbPick,
+    lifeforage: TbMushroom,
+    lifebuild: TbHammer,
+    lifecabin: TbBuildingCottage,
+    lifecook: TbToolsKitchen2,
+    lifesell: TbCoins,
+    liferequest: TbClipboardCheck,
+    lifesit: TbArmchair,
+    lifedance: TbMusic,
+});
 
 /*
  * What village life puts on the screen: your purse and bag, the pick-up feed, the fishing
