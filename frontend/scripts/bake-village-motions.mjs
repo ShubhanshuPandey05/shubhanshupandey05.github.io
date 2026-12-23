@@ -13,6 +13,9 @@
  *   node scripts/bake-village-motions.mjs <library .glb> [<library .glb> ...] [--out <file>]
  *   node scripts/bake-village-motions.mjs <library .glb> --list   (the clips and bones in a file)
  *   node scripts/bake-village-motions.mjs <library .glb> --all    (every clip, under its own name, for checking)
+ *   BAKE_DEBUG=<clip> node scripts/bake-village-motions.mjs ...     (prints that clip's hips and feet, frame by frame)
+ *
+ * The files used, and their licence (CC0), are listed in public/village/anim/README.md.
  *
  * Nothing in the source files is run: they are read as data.
  */
@@ -25,33 +28,28 @@ const FPS = 30;
 
 // The clips the game uses, and the names they may have in the library (first match wins).
 const WANT = [
+    // Standing about, and the gait: walk, jog and sprint are blended by speed.
     { name: 'idle', from: [/^idle_loop$/i, /^idle$/i], loop: true },
-    { name: 'idleB', from: [/^idle_no_loop$/i, /^idle_?2/i, /^idle_look/i], loop: true },
-    { name: 'talk', from: [/^idle_talking_loop$/i, /talking_loop/i], loop: true },
     { name: 'walk', from: [/^walk_loop$/i, /^walk_fwd_loop$/i], loop: true, gait: true },
-    { name: 'walkFormal', from: [/^walk_formal_loop$/i], loop: true, gait: true },
     { name: 'jog', from: [/^jog_fwd_loop$/i, /^jog_loop$/i], loop: true, gait: true },
     { name: 'sprint', from: [/^sprint_loop$/i, /^run_loop$/i], loop: true, gait: true },
+    // Off the ground, in the water, at the wheel.
     { name: 'jumpStart', from: [/^jump_start$/i], loop: false },
     { name: 'jumpLoop', from: [/^jump_loop$/i], loop: true },
     { name: 'jumpLand', from: [/^jump_land$/i], loop: false },
     { name: 'swim', from: [/^swim_fwd_loop$/i], loop: true },
     { name: 'swimIdle', from: [/^swim_idle_loop$/i], loop: true },
-    { name: 'sit', from: [/^sitting_idle_loop$/i], loop: true },
-    { name: 'sitTalk', from: [/^sitting_talking_loop$/i], loop: true },
     { name: 'drive', from: [/^driving_loop$/i], loop: true },
-    { name: 'crouchIdle', from: [/^crouch_idle_loop$/i], loop: true },
+    // The villagers: talking, nodding, idling with folded arms or on the phone, farm work.
+    { name: 'talk', from: [/^idle_talking_loop$/i], loop: true },
+    { name: 'yes', from: [/^yes$/i], loop: false },
+    { name: 'foldArms', from: [/^idle_foldarms_loop$/i], loop: true },
+    { name: 'phone', from: [/^idle_talkingphone_loop$/i, /^idle_talking_phone/i], loop: true },
+    { name: 'plant', from: [/^farm_plantseed$/i, /^plant_seed$/i], loop: true },
+    { name: 'harvest', from: [/^farm_harvest$/i, /^harvest$/i], loop: true },
+    { name: 'water', from: [/^farm_watering$/i], loop: true },
     { name: 'kneel', from: [/^fixing_kneeling$/i], loop: true },
-    { name: 'interact', from: [/^interact$/i], loop: false },
-    { name: 'pickUp', from: [/^pickup_table$/i], loop: false },
-    { name: 'wave', from: [/^wave$/i], loop: false },
-    { name: 'plant', from: [/^plant_seed$/i], loop: true },
-    { name: 'harvest', from: [/^harvest$/i], loop: true },
-    { name: 'carryWalk', from: [/^walk_carry$/i], loop: true, gait: true },
-    { name: 'carryIdle', from: [/^idle_carry$/i], loop: true },
-    { name: 'armsIdle', from: [/^idle_pose_arms$/i], loop: true },
-    { name: 'phone', from: [/^idle_talking_phone$/i], loop: true },
-    { name: 'cough', from: [/^coughing$/i], loop: false },
+    { name: 'carryWalk', from: [/^walk_carry_loop$/i, /^walk_carry$/i], loop: true, gait: true },
 ];
 
 // ------------------------------------------------------------------ reading glTF
@@ -407,6 +405,12 @@ const bakeClip = (src, clipIndex, want) => {
     }
 
     if (want.gait) Object.assign(info, gaitOf(src, feet, n, duration));
+    if (process.env.BAKE_DEBUG === want.name) {
+        for (let k = 0; k <= n; k++) {
+            const f = (s) => `${feet[s][k].ankle.y.toFixed(3)} ${feet[s][k].toe.y.toFixed(3)} z${feet[s][k].ankle.z.toFixed(3)}/${feet[s][k].toe.z.toFixed(3)}`;
+            console.log(`${k} hips y${(hips[k * 3 + 1] * H + rh.y).toFixed(3)} z${(hips[k * 3 + 2] * H + rh.z).toFixed(3)} | L ${f('left')} | R ${f('right')}`);
+        }
+    }
     let start = 0;
     if (want.gait && info.contacts) start = Math.round(info.contacts.left[0][0] * n) % n;
     if (start) {

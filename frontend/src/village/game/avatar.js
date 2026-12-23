@@ -10,11 +10,13 @@ import { Animator, BONE, MASKS, MotionRig, blendPose, getBone, newPoseBuffer, pr
  * They come as VRM files: a skinned glTF with a humanoid skeleton, toon materials,
  * blinking and smiling shapes, and spring bones that let hair and clothes swing.
  *
- * They move with clips from a motion library (see motion.js), fitted to each body as it
- * loads: standing, walking, jogging and sprinting blend by speed, and jumps, swimming and
- * sitting have clips of their own. On top of the clips the body leans into turns and
- * into speeding up, the head looks where it should, and the feet find the ground on a
- * slope. Flying, which no clip covers, and any clip that fails to load are posed in code.
+ * They move with clips from Quaternius's Universal Animation Library (CC0; see
+ * public/village/anim/README.md), fitted to each body as it loads (motion.js): standing,
+ * walking, jogging and sprinting blend by speed, and jumps, swimming and driving have
+ * clips of their own. On top of the clips the body leans into turns and into speeding
+ * up, the head looks where it should, planted feet stay where they landed and find the
+ * ground on a slope, and left standing a while they fold their arms. Flying, which no
+ * clip covers, and everything if the clips fail to load are posed in code.
  */
 let loader = null;
 const getLoader = () => {
@@ -193,7 +195,7 @@ export class Avatar {
             gait.cadence = this.style.cadence;
             if (this.style.mirrorIdle && gait.idle) gait.idle = gait.idle.mirrored();
             this.glanceState = { yaw: 0, pitch: 0, toYaw: 0, toPitch: 0, wait: 1 + Math.random() * 3 };
-            this.state = { air: false, fall: 0, procW: 0, lean: 0, pitch: 0, ik: 0, lastSpeed: 0, accel: 0, look: 0, lookYaw: 0 };
+            this.state = { air: false, fall: 0, procW: 0, lean: 0, pitch: 0, ik: 0, lastSpeed: 0, accel: 0, look: 0, lookYaw: 0, still: 0 };
         }
     }
 
@@ -266,7 +268,8 @@ export class Avatar {
 
         // Jumping and falling.
         const air = onFoot && !s.grounded;
-        if (air && !st.air && (s.vy || 0) > 1.5) A.want('jumpStart', 'jumpStart', 1, { layer: 'over', restart: true, once: true, fade: 0.08 });
+        // The take-off clip starts crouched; the jump has already left the ground, so skip that.
+        if (air && !st.air && (s.vy || 0) > 1.5) A.want('jumpStart', 'jumpStart', 1, { layer: 'over', restart: true, once: true, fade: 0.08, at: 0.12 });
         if (air) st.fall = Math.max(st.fall, -(s.vy || 0));
         A.want('air', 'jumpLoop', air ? 1 : 0, { fade: air ? 0.3 : 0.12 });
         if (!air && st.air && onFoot && st.fall > 3.5) A.want('land', 'jumpLand', Math.min(1, st.fall / 7), { layer: 'over', restart: true, once: true, fade: 0.1, rate: 1.15, mask: st.fall > 6 ? null : MASKS.upper });
@@ -285,11 +288,23 @@ export class Avatar {
         const hasSit = A.has(sitClip);
         A.want('sit', sitClip, sit && hasSit ? 1 : 0, { fade: 0.3 });
 
+        // Left standing for a while, they fold their arms.
+        st.still = grounded && !air && A.gait.moving < 0.05 ? st.still + dt : 0;
+        const bored = st.still > 9 ? 1 : 0;
+        A.want('fidget', 'foldArms', bored, { layer: 'over', mask: MASKS.arms, fade: bored ? 0.9 : 0.3 });
+
         // What the clips can't do is posed in code: flying, and anything without a clip.
         const procWant = mode === 'fly' || (swim && !hasSwim) || (sit && !hasSit) || (air && !A.has('jumpLoop')) ? 1 : 0;
         st.procW += clamp(procWant - st.procW, -dt / 0.3, dt / 0.3);
         const P = A.update(dt);
         const T = this.rig.fit(P);
+        // Seated where the seats were made for: hips straight down, not back.
+        const seated = A.weight('sit');
+        if (seated > 0.001) {
+            T.hips[0] *= 1 - seated;
+            T.hips[1] += (-0.42 / this.hipsRest - T.hips[1]) * seated;
+            T.hips[2] *= 1 - seated;
+        }
         if (st.procW > 0.001) {
             const legacy = locomotion(this.motion, dt, { ...s, seed: this.seed });
             blendPose(T, procedural(legacy, this.procT, this.hipsRest), st.procW);
@@ -315,7 +330,7 @@ export class Avatar {
 
         // Feet on the ground.
         st.ik += ((grounded && s.ground ? 1 : 0) - st.ik) * Math.min(1, dt * 8);
-        if (st.ik > 0.01 && s.ground && !this.firstPerson) this.rig.plantFeet(T, s.ground, st.ik, dt, A.gait.planted);
+        if (st.ik > 0.01 && s.ground && !this.firstPerson) this.rig.plantFeet(T, s.ground, st.ik, dt, A.gait.planted, A.gait.moving);
         this.finish(dt, T, s);
         return A.gait.footfalls;
     }

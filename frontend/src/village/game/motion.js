@@ -283,10 +283,21 @@ export class MotionRig {
                 l2: this.offset[ft].length(),
                 ankle: ankleY - (rest.hips.p.y - hipsHeight), // ankle height above the soles
                 sole: soleY,
+                toes,
                 pos: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()],
                 rot: [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()],
                 lift: 0,
                 tilt: new THREE.Quaternion(),
+                // Foot locking: where a planted foot is held in the world, and how far the
+                // shown foot is from the clip's (world units, across the ground).
+                locked: false,
+                lockX: 0,
+                lockZ: 0,
+                offX: 0,
+                offZ: 0,
+                wait: 0,
+                toe: new THREE.Vector3(),
+                shift: new THREE.Vector3(),
             };
         });
         this.T = newPoseBuffer();
@@ -345,14 +356,19 @@ export class MotionRig {
     }
 
     /*
-     * Feet on uneven ground. ground(x, z) gives the ground height and normal in the world.
+     * Feet on the ground. ground(x, z, out) gives the ground's height and normal in the world.
      * The pose was made for flat ground at the character's feet; each foot is moved up or
-     * down by how far the ground under it is above or below that, the hips come down if a
-     * foot can't otherwise reach, and the leg is bent to fit (two-bone IK, keeping the knee
-     * pointing where the clip had it). Planted feet also tilt to lie on the slope.
-     * w: how much of this to do (0 in the air, in water...). dt smooths it.
+     * down by how far the ground under it is above or below that, and the leg is bent to fit
+     * (two-bone IK, keeping the knee pointing where the clip had it). Planted feet also tilt
+     * to lie on the slope, and are held where they landed (foot locking): a clip played a
+     * little faster or slower than its own pace, or two clips blended, or a turn, would
+     * otherwise make the planted foot skate. A foot that falls too far behind lets go and
+     * catches up while it is in the air; standing, it takes a small step back under the body.
+     * The hips come down for the lower foot, or when a held foot would be out of reach.
+     * contact: how planted each foot is (0..1), from the clips. moving: 0 standing .. 1 on
+     * the move. w: how much of all this to do (0 in the air, in water...). dt smooths it.
      */
-    plantFeet(T, ground, w, dt, contact = null) {
+    plantFeet(T, ground, w, dt, contact = null, moving = 1) {
         const frame = this.frame;
         frame.updateWorldMatrix(true, false);
         const M = frame.matrixWorld;
@@ -362,36 +378,103 @@ export class MotionRig {
         const g = this._ground || (this._ground = { h: 0, nx: 0, ny: 1, nz: 0 });
         // The character's own ground: straight below the frame's origin.
         const rootGround = ground(base.x, base.z, g).h;
-        const lifts = [0, 0];
         const k = Math.min(1, dt * 14);
+        const H = this.hipsHeight;
+        // How far a held foot may trail the clip's (world units) before it lets go.
+        const slack = (moving > 0.5 ? 0.45 : 0.12) * H * scale;
+        const lifts = [0, 0];
+        let reach = 0;
         this.legs.forEach((leg, i) => {
+            const other = this.legs[1 - i];
             this.legFK(T, leg);
-            const at = _v3.copy(leg.pos[2]).applyMatrix4(M);
-            ground(at.x, at.z, g);
-            // Up or down by how far this foot's ground is from the character's, in model units.
-            const want = ((g.h - rootGround) / scale) * w;
+            const planted = contact ? contact[i] : 1;
+            // The ball of the foot, where the weight is held.
+            const toe = leg.toe;
+            if (leg.toes >= 0) toe.copy(this.offset[leg.toes]).applyQuaternion(leg.rot[2]).add(leg.pos[2]);
+            else toe.copy(leg.pos[2]);
+            const at = _v3.copy(toe).applyMatrix4(M);
+            leg.wait = Math.max(0, leg.wait - dt);
+            // Moved somewhere else at once (a teleport): start afresh.
+            if (Math.hypot(leg.offX, leg.offZ) > 2 * H * scale || (leg.locked && Math.hypot(leg.lockX - at.x, leg.lockZ - at.z) > 2 * H * scale)) {
+                leg.locked = false;
+                leg.offX = 0;
+                leg.offZ = 0;
+            }
+            const hold = w > 0.5 && planted > 0.5 && leg.wait <= 0;
+            if (hold && !leg.locked) {
+                // Plant where the foot is shown now.
+                leg.locked = true;
+                leg.lockX = at.x + leg.offX;
+                leg.lockZ = at.z + leg.offZ;
+            } else if (!hold) leg.locked = false;
+            if (leg.locked) {
+                leg.offX = leg.lockX - at.x;
+                leg.offZ = leg.lockZ - at.z;
+                // Too far behind (a sharp turn, a stop): let go, and step back under the body,
+                // one foot at a time when standing.
+                if (Math.hypot(leg.offX, leg.offZ) > slack && (moving > 0.5 || !other.stepping)) {
+                    leg.locked = false;
+                    leg.wait = moving > 0.5 ? 0.12 : 0.3;
+                }
+            }
+            if (!leg.locked) {
+                const f = Math.max(0, 1 - dt * (moving > 0.5 ? 12 : 9));
+                leg.offX *= f;
+                leg.offZ *= f;
+            }
+            const off = Math.hypot(leg.offX, leg.offZ);
+            leg.stepping = !leg.locked && off > 0.01 * H * scale;
+            // Into the character frame.
+            const t = _v4.set(at.x + leg.offX * w, at.y, at.z + leg.offZ * w).applyMatrix4(inv);
+            leg.shift.set(t.x - toe.x, 0, t.z - toe.z);
+            // The ground under where the foot goes.
+            const foot = _v3.copy(leg.pos[2]).add(leg.shift).applyMatrix4(M);
+            ground(foot.x, foot.z, g);
+            // Up or down by how far this foot's ground is from the character's, in model units;
+            // a foot stepping back into place while standing comes up off the ground a little.
+            const step = moving > 0.5 ? 0 : Math.min(0.08 * H, (off / scale) * 0.5);
+            const want = ((g.h - rootGround) / scale) * w + step;
             leg.lift += (want - leg.lift) * k;
             lifts[i] = leg.lift;
             // The slope under a planted foot, as a turn in the character frame.
-            const planted = contact ? contact[i] : 1;
             _v3.set(g.nx, g.ny, g.nz).transformDirection(inv);
             _q1.setFromUnitVectors(_UP, _v3);
             _q2.identity().slerp(_q1, w * planted * 0.85);
             leg.tilt.slerp(_q2, k);
+            // For later: how far across the foot is from the hip.
+            const hip = leg.pos[0];
+            const ax = leg.pos[2].x + leg.shift.x - hip.x;
+            const az = leg.pos[2].z + leg.shift.z - hip.z;
+            leg.reach2 = ax * ax + az * az;
         });
-        // The hips come down for the lower foot.
-        const drop = Math.max(-0.4 * this.hipsHeight, Math.min(0, lifts[0], lifts[1]));
+        // The hips come down for the lower foot, and further if a held foot is still out of reach.
+        const slope = Math.min(0, lifts[0], lifts[1]);
+        for (const leg of this.legs) {
+            const L = (leg.l1 + leg.l2) * 0.985;
+            if (leg.reach2 < L * L) reach = Math.max(reach, leg.pos[0].y + slope - (leg.pos[2].y + leg.lift + Math.sqrt(L * L - leg.reach2)));
+        }
+        const drop = Math.max(-0.4 * H, slope - Math.min(0.12 * H, Math.max(0, reach)) * w);
         this.ikHips += (drop - this.ikHips) * k;
-        T.hips[1] += this.ikHips / this.hipsHeight;
+        T.hips[1] += this.ikHips / H;
         for (const leg of this.legs) this.solveLeg(T, leg, leg.lift - this.ikHips);
     }
 
-    // Moves the ankle of one leg up by dy (model units) from where pose T has it, bending the knee to suit.
+    // Lets go of the planted feet (after a teleport, or when the clips stop driving the legs).
+    releaseFeet() {
+        for (const leg of this.legs) {
+            leg.locked = false;
+            leg.offX = 0;
+            leg.offZ = 0;
+        }
+    }
+
+    // Moves the ankle of one leg up by dy (model units) and across by leg.shift from where pose T
+    // has it, bending the knee to suit.
     solveLeg(T, leg, dy) {
         this.legFK(T, leg);
         const [hip, knee, ankle] = leg.pos;
         const [ru, rl, rf] = leg.rot;
-        const target = _v1.copy(ankle);
+        const target = _v1.copy(ankle).add(leg.shift);
         target.y += dy;
         // Keep the foot's own turn in the world, tilted to the ground.
         const footWorld = _q3.copy(rf).premultiply(leg.tilt);
@@ -504,17 +587,25 @@ export class Gait {
         const before = this.phase;
         this.phase = (this.phase + f * dt) % 1;
         this.idleT += dt * this.idleRate;
-        // Footfalls, and which feet are down, from the clip with the most say.
+        // Footfalls from the clip with the most say; which feet are down, from all of them by weight.
         const c = heavy.clip.contacts;
         if (c && this.moving > 0.3) {
+            const ph = this.phase;
+            const inSpan = ([a, b]) => (a <= b ? ph >= a && ph < b : ph >= a || ph < b);
             ['left', 'right'].forEach((side, n) => {
-                let down = false;
-                for (const [a, b] of c[side]) {
-                    const crossed = before <= this.phase ? before < a && a <= this.phase : before < a || a <= this.phase;
+                for (const [a] of c[side]) {
+                    const crossed = before <= ph ? before < a && a <= ph : before < a || a <= ph;
                     if (crossed) this.footfalls.push(n);
-                    if (a <= b ? this.phase >= a && this.phase < b : this.phase >= a || this.phase < b) down = true;
                 }
-                this.planted[n] += ((down ? 1 : 0) - this.planted[n]) * Math.min(1, dt * 20);
+                let down = 0;
+                let all = 0;
+                for (const st of S) {
+                    if (st.w < 0.01 || !st.clip.contacts) continue;
+                    all += st.w;
+                    if (st.clip.contacts[side].some(inSpan)) down += st.w;
+                }
+                const want = all > 0 ? (down / all > 0.5 ? 1 : 0) : 1;
+                this.planted[n] += (want - this.planted[n]) * Math.min(1, dt * 20);
             });
         } else {
             this.planted[0] += (1 - this.planted[0]) * k;
@@ -571,6 +662,8 @@ export class Animator {
             ch = null;
         }
         if (!ch) {
+            // Nothing to fade out: don't start a clip at nothing.
+            if (to <= 0) return false;
             ch = { clip, t: opts.at ?? 0, w: 0, to, fade: 0.25, rate: 1, layer: 'base', mask: null, once: false };
             this.channels.set(key, ch);
         }

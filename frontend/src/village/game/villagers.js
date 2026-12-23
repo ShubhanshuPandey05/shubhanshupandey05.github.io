@@ -258,11 +258,12 @@ const PEOPLE = (game) => {
  * a handle.
  */
 const JOBS = {
-    plant: { clip: 'plant', proc: 'all', procWithClip: 'leftArm', grip: { left: 0.6 } },
+    // With the clips, Mei kneels to plant a seedling, then walks on a little way along the row.
+    plant: { clip: 'plant', clipWeight: (v) => (v.planting ? 1 : 0), proc: 'all', procWithClip: 'leftArm', hold: 'leftArm', grip: { left: 0.6 } },
     hoe: { proc: 'upper', grip: { left: 1.1, right: 1.1 } },
     sweep: { proc: 'upper', grip: { left: 1.0, right: 1.1 } },
     fish: { proc: 'arms', grip: { left: 0.9, right: 1.2 } },
-    walk: { proc: 'leftArm', grip: { left: 0.9 } },
+    walk: { proc: 'leftArm', hold: 'leftArm', grip: { left: 0.9 } },
 };
 
 class Villager {
@@ -342,7 +343,42 @@ class Villager {
         const d = this.def;
         const P = this.jobPose;
         const g = this.game;
-        if (d.job === 'plant') {
+        const clips = this.avatar?.anim;
+        if (d.job === 'plant' && clips?.has('plant')) {
+            // Kneel and plant a seedling (the clip), then walk on along the row and plant again.
+            const len = clips.lib.clips.plant.duration;
+            idlePose(t, P);
+            // The bundle of seedlings stays in her left hand.
+            P.arms[1].sh = 0.75;
+            P.arms[1].el = -1.1;
+            P.arms[1].out = 0.25;
+            P.arms[1].grip = 0.6;
+            if (this.talk > 0) {
+                this.planting = false;
+            } else if (this.planting) {
+                const before = this.plantT;
+                this.plantT += dt;
+                // The hand is in the water about halfway through.
+                if (before < len * 0.5 && this.plantT >= len * 0.5 && this.near < 18) {
+                    g.audio.plop?.(0.4);
+                    g.ripples?.add(this.pos.x + Math.sin(this.yaw) * 0.45, this.pos.z + Math.cos(this.yaw) * 0.45, 0.4, this.pos.y + 0.12);
+                }
+                if (this.plantT >= len - 0.15) {
+                    this.planting = false;
+                    this.stepLeft = 0.55 + Math.random() * 0.3;
+                }
+            } else if (this.stepLeft > 0) {
+                const v = 0.85;
+                this.along += dt * v * this.dir;
+                this.stepLeft -= dt * v;
+            } else {
+                this.planting = true;
+                this.plantT = 0;
+                this.plantNew = true;
+            }
+            // Facing along the row, the way she is going.
+            this.rowMove(this.dir > 0 ? -Math.PI / 2 : Math.PI / 2);
+        } else if (d.job === 'plant') {
             // Bent double in the paddy: reach down, plant, step along the row.
             const cyc = (t % 2.4) / 2.4;
             const reach = cyc < 0.55 ? Math.sin((cyc / 0.55) * Math.PI) : 0;
@@ -613,18 +649,23 @@ class Villager {
         const J = JOBS[d.job] || {};
         const clip = J.clip && A.has(J.clip) ? J.clip : null;
         const busy = 1 - talk;
-        if (clip) A.want('job', clip, busy * (J.clipWeight ? J.clipWeight(this) : 1), { fade: 0.4, rate: J.rate || 1 });
+        if (clip) A.want('job', clip, busy * (J.clipWeight ? J.clipWeight(this) : 1), { fade: 0.4, rate: J.rate || 1, restart: !!this.plantNew });
+        this.plantNew = false;
         A.setGait(clip ? Math.max(0.001, 1 - busy * (J.clipWeight ? J.clipWeight(this) : 1)) : 1, 0.4);
         // Talking: a talking clip if there is one.
         A.want('talk', A.has('talk') ? 'talk' : 'idle', talk, { fade: 0.6 });
         if (this.waveNow) {
+            // A thumbs up on first meeting (the clip's is the left hand), with a hand that is free.
             this.waveNow = false;
-            A.want('wave', 'wave', 1, { layer: 'over', mask: MASKS.upper, restart: true, once: true, fade: 0.25 });
+            const mirror = !!J.hold;
+            A.want('greet', A.has('yes') ? 'yes' : 'wave', 1, { layer: 'over', mask: MASKS.upper, restart: true, once: true, fade: 0.3, mirror });
         }
         const P = A.update(dt);
         const T = a.rig.fit(P);
         const proc = clip ? J.procWithClip : J.proc;
         if (proc) blendPose(T, a.procedural(job), busy * (J.procWeight ? J.procWeight(this) : 1), MASKS[proc]);
+        // A hand that holds something (the basket, the seedlings) keeps hold of it while they talk.
+        if (J.hold && talk > 0.001) blendPose(T, a.procedural(job), talk, MASKS[J.hold]);
         a.carry(T, 1);
         // Waiting about, they look around.
         const gl = a.glance(dt, d.job === 'walk' && this.wait > 0 ? busy : 0);
@@ -640,7 +681,7 @@ class Villager {
         // Lean a little into turns when walking.
         const lean = Math.max(-0.2, Math.min(0.2, Math.atan2(this.speed * this.turnRate, 9.81) * 0.7));
         a.leanBody(T, -lean, 0);
-        if (camD < 30 && d.from?.y == null) a.rig.plantFeet(T, this.groundFn, 1, dt, A.gait.planted);
+        if (camD < 30 && d.from?.y == null) a.rig.plantFeet(T, this.groundFn, 1, dt, A.gait.planted, A.gait.moving);
         a.finish(dt, T, { smile: talk * 0.7, grip: J.grip });
     }
 
