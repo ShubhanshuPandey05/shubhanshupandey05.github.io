@@ -346,6 +346,9 @@ const Settings = ({ settings, onSetting }) => (
         <p className="vl-muted vl-small">
             How real it is: you fall at the real 9.81 m/s², can’t climb slopes steeper than about 45°, float when the water is deep, and the truck has engine, drag, tyre grip that runs out and suspension on each wheel. Flying, of course, is the one thing that isn’t real. Grass, trees and water move with one shared wind, worked out from a noise field rather than simulated air; grass you walk through stays pressed down and springs back over a few seconds. People move with clips from Quaternius’s free Universal Animation Library (CC0), fitted to each character: walking, jogging and sprinting blend by speed, feet stay planted where they land and follow the slope, and the body leans into turns. Animals, flying, hoeing, sweeping and fishing are posed by code. Hair and clothes swing with spring physics. The characters are VRoid models by Nathan Turner, TronSpectra, Hime11, owo, Tim and the VRoid Project, used with their permission. All music and sound, footsteps included, is made in your browser as it plays.
         </p>
+        <p className="vl-muted vl-small">
+            The other rides: a bicycle goes as fast as your legs’ power allows against the tyres, the air and the slope, and leans into a turn by as much as the turn needs; the moped has a small engine and three gears; the tractor’s governed diesel pulls through mud that bogs a truck down; the swan boats are pedalled; and the hot-air balloon flies on real buoyancy, since hot air is lighter, with no way to steer, so you climb or sink to find a wind that blows your way.
+        </p>
     </section>
 );
 

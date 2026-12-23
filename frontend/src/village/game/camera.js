@@ -51,7 +51,8 @@ export class CameraRig {
         this.dist = clamp(this.dist + input.zoom * (this.dist * 0.15), 2.2, 22);
         const looking = performance.now() - input.lastLook < 1200;
 
-        if (vehicle && !looking) {
+        const vc = vehicle?.def.cam;
+        if (vehicle && !looking && !vc.free) {
             // Swing round behind the vehicle when you are not looking around yourself.
             if (vehicle.speed > 1.5) this.yaw = angleDamp(this.yaw, vehicle.yaw, 2.2, dt);
             this.pitch = damp(this.pitch, 0.2, 1.5, dt);
@@ -69,20 +70,20 @@ export class CameraRig {
             return;
         }
 
-        const lift = vehicle ? (vehicle.kind === 'boat' ? 1.6 : 2.0) : p.mode === 'swim' ? 0.4 : 1.55;
+        const lift = vehicle ? vc.lift : p.mode === 'swim' ? 0.4 : 1.55;
         const base = vehicle ? vehicle.pos : p.pos;
         this.target.set(base.x, base.y + lift, base.z);
         this.smoothTarget.x = damp(this.smoothTarget.x, this.target.x, 14, dt);
         this.smoothTarget.z = damp(this.smoothTarget.z, this.target.z, 14, dt);
         this.smoothTarget.y = damp(this.smoothTarget.y, this.target.y, 9, dt);
         if (this.smoothTarget.distanceTo(this.target) > 30) this.smoothTarget.copy(this.target);
-        const dist = vehicle ? Math.max(this.dist, vehicle.kind === 'boat' ? 8 : 7.5) : this.dist + (p.mode === 'fly' ? 2.5 : 0);
+        const dist = vehicle ? Math.max(this.dist, vc.dist) : this.dist + (p.mode === 'fly' ? 2.5 : 0);
         const cp = Math.cos(this.pitch);
         let x = this.smoothTarget.x - Math.sin(this.yaw) * cp * dist;
         let z = this.smoothTarget.z - Math.cos(this.yaw) * cp * dist;
         let y = this.smoothTarget.y + Math.sin(this.pitch) * dist;
         // Don't go through walls: pull in to the first solid thing between you and the camera.
-        if (!vehicle || vehicle.kind === 'truck') {
+        if (!vehicle || vc.probe) {
             const probe = { x: 0, z: 0 };
             for (let i = 1; i <= 8; i++) {
                 const t = i / 8;
@@ -100,7 +101,7 @@ export class CameraRig {
         }
         // Stay above the ground and out of the water.
         const ground = g.world.heightAt(x, z);
-        const floor = Math.max(ground + 0.45, p.mode === 'swim' || vehicle?.kind === 'boat' ? WATER + 0.35 : -100);
+        const floor = Math.max(ground + 0.45, p.mode === 'swim' || vehicle?.def.water ? WATER + 0.35 : -100);
         if (y < floor) y = floor;
         cam.position.set(x, y, z);
         cam.lookAt(this.smoothTarget.x, this.smoothTarget.y + 0.2, this.smoothTarget.z);

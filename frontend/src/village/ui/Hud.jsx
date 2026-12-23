@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { TbBook2, TbMap2, TbListCheck, TbVolume, TbVolumeOff, TbView360, TbUser, TbSettings, TbWind, TbCloudRain, TbSun, TbRainbow } from 'react-icons/tb';
+import { TbBook2, TbMap2, TbListCheck, TbVolume, TbVolumeOff, TbView360, TbUser, TbSettings, TbWind, TbCloudRain, TbSun, TbRainbow, TbFlame } from 'react-icons/tb';
 import { useHud, useNotes } from './store';
 import { TaskIcon } from './icons';
 
@@ -39,6 +39,9 @@ const Status = () => {
     const alt = useHud((s) => s.alt);
     const speed = useHud((s) => s.speed);
     const vehicle = useHud((s) => s.vehicle);
+    const rideAlt = useHud((s) => s.ride?.alt ?? 0);
+    const climb = useHud((s) => s.ride?.climb ?? 0);
+    const heat = useHud((s) => s.ride?.heat ?? 0);
     const Icon = /shower/i.test(weather) ? TbCloudRain : /rainbow/i.test(weather) ? TbRainbow : /breezy/i.test(weather) ? TbWind : TbSun;
     return (
         <div className="vl-status">
@@ -49,7 +52,18 @@ const Status = () => {
                 <TbWind aria-hidden="true" /> {wind} m/s
             </span>
             {mode === 'fly' && <span>{alt} m up</span>}
-            {vehicle && <span>{speed} km/h</span>}
+            {vehicle && vehicle !== 'balloon' && <span>{speed} km/h</span>}
+            {vehicle === 'balloon' && (
+                <>
+                    <span>
+                        {rideAlt} m up, {climb > 0.2 ? `rising ${climb.toFixed(1)}` : climb < -0.2 ? `sinking ${(-climb).toFixed(1)}` : 'level'}
+                        {Math.abs(climb) > 0.2 ? ' m/s' : ''}
+                    </span>
+                    <span>
+                        <TbFlame aria-hidden="true" /> {heat}°C inside
+                    </span>
+                </>
+            )}
         </div>
     );
 };

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { TbArrowBigUpLine, TbArrowDown, TbParachute, TbPlaneDeparture, TbUser, TbView360 } from 'react-icons/tb';
+import { TbArrowBigUpLine, TbArrowDown, TbBell, TbFlame, TbParachute, TbPlaneDeparture, TbSpeakerphone, TbUser, TbView360 } from 'react-icons/tb';
 import { useHud } from './store';
 
 /*
@@ -105,6 +105,9 @@ const Hold = ({ input, name, press, children, label, className = '' }) => (
     </button>
 );
 
+// What the horn button is called on each vehicle that has one.
+const HORNS = { truck: 'Horn', tractor: 'Horn', moped: 'Horn', bicycle: 'Bell' };
+
 const Touch = ({ input }) => {
     const mode = useHud((s) => s.mode);
     const vehicle = useHud((s) => s.vehicle);
@@ -115,6 +118,7 @@ const Touch = ({ input }) => {
         return () => document.removeEventListener('gesturestart', prevent);
     }, []);
     if (!input) return null;
+    const jumpLabel = vehicle === 'balloon' ? 'Burn' : vehicle ? 'Brake' : mode === 'fly' ? 'Up' : 'Jump';
     return (
         <div className="vl-touch">
             <LookPad input={input} />
@@ -129,14 +133,20 @@ const Touch = ({ input }) => {
                         <span>{mode === 'fly' ? 'Land' : 'Fly'}</span>
                     </Hold>
                 )}
-                {(mode === 'fly' || mode === 'swim') && (
-                    <Hold input={input} name="down" label="Down">
+                {(mode === 'fly' || mode === 'swim' || vehicle === 'balloon') && (
+                    <Hold input={input} name="down" label={vehicle === 'balloon' ? 'Vent' : 'Down'} className={vehicle === 'balloon' ? 'vl-tbtn--fly' : ''}>
                         <TbArrowDown />
+                        {vehicle === 'balloon' && <span>Vent</span>}
                     </Hold>
                 )}
-                <Hold input={input} name="jump" press="jump" label={vehicle ? 'Brake' : mode === 'fly' ? 'Up' : 'Jump'} className="vl-tbtn--big">
-                    <TbArrowBigUpLine />
-                    <span>{vehicle ? 'Brake' : mode === 'fly' ? 'Up' : 'Jump'}</span>
+                {vehicle && HORNS[vehicle] && (
+                    <Hold input={input} press="horn" label={HORNS[vehicle]} className="vl-tbtn--small">
+                        {vehicle === 'bicycle' ? <TbBell /> : <TbSpeakerphone />}
+                    </Hold>
+                )}
+                <Hold input={input} name="jump" press="jump" label={jumpLabel} className="vl-tbtn--big">
+                    {vehicle === 'balloon' ? <TbFlame /> : <TbArrowBigUpLine />}
+                    <span>{jumpLabel}</span>
                 </Hold>
             </div>
         </div>

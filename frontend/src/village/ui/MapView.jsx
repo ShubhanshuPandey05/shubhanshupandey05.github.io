@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
 import { useHud } from './store';
+import { RideIcon } from './icons';
+import './rides.css';
 
 /*
  * The map: the valley painted from above (the same picture the ground is painted with,
  * with the hills shaded). Press anywhere on it, or a place in the list, to be there at once.
+ * Every vehicle is marked where it is now; press one to arrive beside it.
  */
 const HALF = 700;
 const pct = (v) => `${((v + HALF) / (HALF * 2)) * 100}%`;
@@ -22,7 +25,65 @@ const Player = () => {
     );
 };
 
-const MapView = ({ open, image, places, onTeleport, onClose }) => {
+// The vehicles, each where it is now. The balloon, when it's up, can only be looked at.
+const Rides = ({ rides, onTeleport }) =>
+    rides
+        .filter((r) => !r.ridden)
+        .map((r) => (
+            <button
+                key={r.id}
+                type="button"
+                className={`vl-map__ride ${r.up ? 'is-up' : ''}`}
+                style={{ left: pct(r.x), top: pct(r.z) }}
+                disabled={r.up}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    onTeleport(r.ax, r.az, { x: r.x, z: r.z });
+                }}
+                title={r.up ? `${r.label}, up in the air` : `Travel to the ${r.label.toLowerCase()}`}
+                aria-label={r.up ? `${r.label}, up in the air` : `Travel to the ${r.label.toLowerCase()}`}
+            >
+                <RideIcon kind={r.kind} />
+            </button>
+        ));
+
+// One line per kind of vehicle, which takes you to the nearest one of that kind.
+const RideList = ({ rides, onTeleport }) => {
+    const x = useHud((s) => s.x);
+    const z = useHud((s) => s.z);
+    const kinds = new Map();
+    for (const r of rides) {
+        if (r.ridden || r.up) continue;
+        const d = Math.hypot(r.x - x, r.z - z);
+        const k = kinds.get(r.kind);
+        if (!k) kinds.set(r.kind, { ...r, d, n: 1 });
+        else {
+            k.n += 1;
+            if (d < k.d) Object.assign(k, { ...r, d, n: k.n });
+        }
+    }
+    if (!kinds.size) return null;
+    return (
+        <>
+            <p className="vl-map__group">Rides</p>
+            <ul>
+                {[...kinds.values()].map((r) => (
+                    <li key={r.kind}>
+                        <button type="button" onClick={() => onTeleport(r.ax, r.az, { x: r.x, z: r.z })} title={`Travel to the nearest ${r.label.toLowerCase()}`}>
+                            <span className="vl-map__rideicon">
+                                <RideIcon kind={r.kind} />
+                            </span>
+                            {r.label}
+                            {r.n > 1 ? <em className="vl-map__count">{r.n}</em> : null}
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        </>
+    );
+};
+
+const MapView = ({ open, image, places, rides = [], onTeleport, onClose }) => {
     const box = useRef(null);
     const [hover, setHover] = useState(null);
     useEffect(() => {
@@ -86,6 +147,7 @@ const MapView = ({ open, image, places, onTeleport, onClose }) => {
                                 <span>{p.short || p.label}</span>
                             </button>
                         ))}
+                        <Rides rides={rides} onTeleport={onTeleport} />
                         <Player />
                         {hover && <span className="vl-map__cursor" style={{ left: pct(hover.x), top: pct(hover.z) }} aria-hidden="true" />}
                     </div>
@@ -100,6 +162,7 @@ const MapView = ({ open, image, places, onTeleport, onClose }) => {
                                 </li>
                             ))}
                         </ul>
+                        <RideList rides={rides} onTeleport={onTeleport} />
                     </nav>
                 </div>
             </div>

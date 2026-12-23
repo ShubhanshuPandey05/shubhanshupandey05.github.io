@@ -17,7 +17,8 @@ import { slug, useTitle } from './lib';
  * Village: the portfolio as a valley you can walk around. A painted countryside of meadows,
  * rice paddies, a river, ponds, a lake and mountains, with Shubhanshu's house, a workshop
  * for each project, a notice board of jobs, a skills farm and a post box. You can walk,
- * run, swim, fly, drive a kei truck or take a boat, in first or third person, finish
+ * run, swim and fly, ride a bicycle or the red moped, drive a kei truck or a tractor, take
+ * a boat or a swan boat out, or go up in the hot-air balloon, in first or third person, finish
  * tasks for achievements, and travel anywhere from the map. The whole portfolio is also
  * one press away as a plain journal (J), and is the page itself where WebGL is missing.
  */
@@ -63,6 +64,7 @@ const VillageHome = () => {
     const [tasks, setTasks] = useState([]);
     const [mapImage, setMapImage] = useState(null);
     const [mapPlaces, setMapPlaces] = useState([]);
+    const [mapRides, setMapRides] = useState([]);
     const [muted, setMuted] = useState(false);
     const [settings, setSettings] = useState(readSettings);
     const [touch] = useState(() => typeof window !== 'undefined' && (matchMedia('(pointer: coarse)').matches || /[?&]touch/.test(window.location.search)));
@@ -208,6 +210,12 @@ const VillageHome = () => {
         if (!g || !g.input) return;
         g.setPaused(!!overlay);
     }, [overlay]);
+
+    // Where the vehicles are now, each time the map opens.
+    const mapOpen = overlay?.kind === 'map';
+    useEffect(() => {
+        if (mapOpen) setMapRides(gameRef.current?.ridesForMap?.() || []);
+    }, [mapOpen]);
 
     // Keep tasks fresh while playing.
     useEffect(() => {
@@ -378,7 +386,7 @@ const VillageHome = () => {
                 say={say}
             />
             {flat && typeof window !== 'undefined' && /[?&]debug/.test(window.location.search) && <pre className="vl-debug">{window.__villageError}</pre>}
-            <MapView open={overlay?.kind === 'map'} image={mapImage} places={mapPlaces} onTeleport={teleport} onClose={() => setOverlay(null)} />
+            <MapView open={overlay?.kind === 'map'} image={mapImage} places={mapPlaces} rides={mapRides} onTeleport={teleport} onClose={() => setOverlay(null)} />
         </div>
     );
 };

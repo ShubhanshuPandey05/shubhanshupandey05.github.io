@@ -459,6 +459,25 @@ export class MotionRig {
         for (const leg of this.legs) this.solveLeg(T, leg, leg.lift - this.ikHips);
     }
 
+    // Puts each ankle on a point in the world (left, then right), such as a pedal or a
+    // footrest, bending the knee the way the clip has it bend. w: how much (0..1).
+    reachFeet(T, targets, w = 1) {
+        const frame = this.frame;
+        frame.updateWorldMatrix(true, false);
+        const inv = _m4.copy(frame.matrixWorld).invert();
+        for (let i = 0; i < 2; i++) {
+            const leg = this.legs[i];
+            const t = targets[i];
+            if (!t) continue;
+            this.legFK(T, leg);
+            const local = _v4.copy(t).applyMatrix4(inv);
+            const ankle = leg.pos[2];
+            leg.shift.set((local.x - ankle.x) * w, 0, (local.z - ankle.z) * w);
+            leg.tilt.identity();
+            this.solveLeg(T, leg, (local.y - ankle.y) * w);
+        }
+    }
+
     // Lets go of the planted feet (after a teleport, or when the clips stop driving the legs).
     releaseFeet() {
         for (const leg of this.legs) {
