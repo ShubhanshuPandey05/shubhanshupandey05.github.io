@@ -18,7 +18,7 @@ import { useHashScroll } from './hash';
 import { wipeTo } from './Wipe';
 import { PROJECT_HASH, ROLE, useTitle, withKeys } from './lib';
 import { stage } from './stage';
-import { useStore } from './store';
+import { store, useStore } from './store';
 import { useHomeData } from '../data/useHomeData';
 import { useSettings } from '../context/SettingsContext';
 import { portraitUrl } from '../ascii/portraits';
@@ -123,6 +123,7 @@ const RickshawHome = () => {
         if (settled) stage.load(planet);
     }, [settled, planet]);
     useEffect(() => stage.remeasure(), [data]);
+    useEffect(() => store.set({ contact: { email: profile.email, socials } }), [profile.email, socials]);
 
     const places = useMemo(
         () => [

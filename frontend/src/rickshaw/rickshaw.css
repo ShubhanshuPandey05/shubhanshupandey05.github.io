@@ -1873,6 +1873,8 @@ html:not(.rk-motion) .rk-menu {
     display: flex;
     align-items: center;
     gap: 16px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
     padding: 10px 11px 13px 22px;
     border-radius: 20px;
     background: var(--rk-red);
@@ -1903,6 +1905,11 @@ html:not(.rk-motion) .rk-menu {
     font-size: 25px;
     line-height: 1.05;
     max-width: 13em;
+}
+
+.rk .rk-cab__sign .rk-block {
+    flex: none;
+    white-space: nowrap;
 }
 
 .rk-cab__sign kbd {
@@ -3481,8 +3488,6 @@ html:not(.light) .rk-rim__toy svg {
     }
     .rk-cab__sign {
         top: 142px;
-        width: max-content;
-        max-width: calc(100vw - 32px);
         gap: 12px;
         padding: 9px 9px 11px 18px;
     }

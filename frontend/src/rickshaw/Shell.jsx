@@ -136,6 +136,7 @@ const Menu = ({ home }) => {
     const open = useStore((s) => s.menu);
     const world = useStore((s) => s.world);
     const calm = useStore((s) => s.calm);
+    const { email, socials } = useStore((s) => s.contact) || { email: content.profile.email, socials: content.socials };
     const root = useRef(null);
     const last = useRef(null);
     const navigate = useNavigate();
@@ -175,7 +176,7 @@ const Menu = ({ home }) => {
         if (path === pathname) setTimeout(() => navigate(to), wait);
         else setTimeout(() => wipeTo(to, label, navigate, event), wait);
     };
-    const copy = async () => say((await copyText(content.profile.email)) ? 'Email copied' : content.profile.email);
+    const copy = async () => say((await copyText(email)) ? 'Email copied' : email);
 
     return (
         <div className={`rk-menu ${open ? 'is-open' : ''}`} id="rk-menu" ref={root} role="dialog" aria-modal="true" aria-label="Menu" inert={!open}>
@@ -191,10 +192,10 @@ const Menu = ({ home }) => {
                 </ul>
                 <div className="rk-menu__foot">
                     <button type="button" className="rk-menu__mail" onClick={copy}>
-                        {content.profile.email} <FiCopy aria-hidden="true" />
+                        {email} <FiCopy aria-hidden="true" />
                     </button>
                     <ul>
-                        {content.socials.map((s) => (
+                        {socials.map((s) => (
                             <li key={s.platform}>
                                 <a href={s.url} target="_blank" rel="noreferrer">
                                     {s.platform} <FiArrowUpRight aria-hidden="true" />

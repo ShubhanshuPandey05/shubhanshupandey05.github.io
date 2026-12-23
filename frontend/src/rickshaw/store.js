@@ -16,6 +16,7 @@ import { reducedMotion } from './lib';
  * - wipe:     a page change in flight ({ to, label, x, y, phase, id })
  * - stage:    the page-change overlay is mounted
  * - menu, route: which panel is open
+ * - contact:  the live email and links, once the home page has them, for the menu
  * - toast:    a short message at the bottom of the screen
  */
 const INTRO_KEY = 'rk_intro_v1';
@@ -59,6 +60,7 @@ let state = {
     stage: false,
     menu: false,
     route: false,
+    contact: null,
     toast: null,
 };
 const listeners = new Set();
