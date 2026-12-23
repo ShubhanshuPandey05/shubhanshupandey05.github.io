@@ -8,7 +8,7 @@ import { ashoka, bench, bush, lamp, LAMP_AT, marigolds, palm } from '../toys';
  */
 export const SPAN = 11;
 export const view = {
-    wide: { x: 0.6, y: 2.0, z: -2, w: 8.0, h: 5.0, pitch: 9, yaw: 3, car: -2.95 },
+    wide: { x: 0.6, y: 2.0, z: -2, w: 8.0, h: 5.0, pitch: 9, yaw: 3, car: -2.4 },
     tall: { x: 0.5, y: 1.8, z: -2, w: 7.0, h: 4.4, pitch: 10, yaw: 0, car: -2.7 },
 };
 
@@ -70,7 +70,7 @@ export const build = (p, { auto }) => {
     for (let i = 0; i < 14; i++) bulbs.push([-2.12 + (i / 13) * 4.24, 4.22], [-2.12 + (i / 13) * 4.24, 3.26]);
     p.toy(X, Z, (c) => bulbs.forEach(([x, y]) => c.add(ball(0.05, 8), { color: 'yellow', at: [x, y, 0.83], glow: 3.4 })), { seed });
 
-    p.toy(-2.5, -1.5, (c) => doll(c, { body: 'white', band: 'green', topi: true, scale: 1.6, arms: [[0.14, 0.66, -0.2], [0.2, 0.26, 0.14]] }), { yaw: -0.6 });
+    p.toy(-0.35, -1.5, (c) => doll(c, { body: 'white', band: 'green', topi: true, scale: 1.6, arms: [[0.14, 0.66, -0.2], [0.2, 0.26, 0.14]] }), { yaw: -0.6 });
     p.toy(4.5, -1.55, (c) => bench(c, { colour: 'rani', w: 1.3 }), { yaw: -0.3 });
     p.toy(4.4, -1.65, (c) => doll(c, { body: 'indigo', band: 'yellow', turban: 'rani', scale: 1.4 }), { yaw: -2.0, up: 0.36 });
     p.toy(-3.6, -3.7, (c) => palm(c, { h: 3.1, lean: 0.14 }));

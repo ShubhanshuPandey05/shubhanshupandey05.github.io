@@ -10,7 +10,7 @@ const Contact = ({ profile, socials }) => {
     const copy = async () => say((await copyText(profile.email)) ? 'Email copied' : profile.email);
     return (
         <Stop id="contact" anchor="contact" aria-labelledby="contact-title">
-            <Tag>For hire</Tag>
+            <Tag data-skip="2">For hire</Tag>
             <h2 id="contact-title" className="rk-title rk-title--big">
                 <Pop>Where to?</Pop>
             </h2>
@@ -20,7 +20,7 @@ const Contact = ({ profile, socials }) => {
                     Write to me
                 </Block>
                 <Block tone="paper" onClick={copy} aria-label={`Copy ${profile.email}`} className="rk-mail">
-                    <span>{profile.email}</span> <FiCopy aria-hidden="true" />
+                    <span data-skip="3">{profile.email}</span> <FiCopy aria-hidden="true" />
                 </Block>
             </div>
             <ul className="rk-links">
@@ -35,7 +35,7 @@ const Contact = ({ profile, socials }) => {
                     <TLink to="/resume">Résumé</TLink>
                 </li>
             </ul>
-            <p className="rk-clock">
+            <p className="rk-clock" data-skip="1">
                 {profile.location}, where it is <time>{time}</time>
             </p>
         </Stop>

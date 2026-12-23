@@ -46,12 +46,12 @@ export const build = (p, { content }) => {
     });
 
     // Surname, in front of the road, on a wooden rail: tails (the y) hang over the front.
-    const S = -0.45;
+    const S = -0.68;
     p.toy(
         S,
         4.15,
         (c) => {
-            const { parts, width } = word(content.last, 1.36, 0.34, { round: 0.035, steps: 2 });
+            const { parts, width } = word(content.last, 1.3, 0.34, { round: 0.035, steps: 2 });
             c.add(block(width + 0.3, 0.62, 0.3, 0.07), { at: [0, -0.32, -0.32], color: 'teak', wood: 1, gloss: 0.7 });
             parts.forEach((part) => c.add(part, { at: [0, 0.3, 0], color: 'white', glow: 0.22 }));
         },

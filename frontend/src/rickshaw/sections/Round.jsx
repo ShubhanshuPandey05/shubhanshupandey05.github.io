@@ -25,8 +25,8 @@ const Round = ({ profile }) => {
                     </Block>
                 )}
             </div>
-            <p className="rk-colophon">
-                © {new Date().getFullYear()} {profile.name}. Every toy here is made in code; no 3D models were downloaded.
+            <p className="rk-colophon" data-skip="6">
+                © {new Date().getFullYear()} {profile.name}. <span data-skip="1">Every toy here is made in code; no 3D models were downloaded.</span>
             </p>
         </Stop>
     );

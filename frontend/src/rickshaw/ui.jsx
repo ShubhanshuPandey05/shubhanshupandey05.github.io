@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { sentences } from './lib';
 
 /*
  * The small parts. Everything you can press is a block of lacquered wood: it has a side,
@@ -39,9 +40,18 @@ export const Pop = ({ children: text, from = 0 }) => {
     );
 };
 
+// Text that can give way one sentence at a time where there is little room (see fitText).
+export const Bits = ({ children: text }) =>
+    sentences(text).map((s, i) => (
+        <span key={i} data-bit>
+            {i > 0 && ' '}
+            {s}
+        </span>
+    ));
+
 // A little enamel sign on two hooks that swings into place.
-export const Tag = ({ children, tone = 'maroon' }) => (
-    <p className={`rk-tag rk-tag--${tone}`}>
+export const Tag = ({ children, tone = 'maroon', ...rest }) => (
+    <p className={`rk-tag rk-tag--${tone}`} {...rest}>
         <span>{children}</span>
     </p>
 );
@@ -49,11 +59,11 @@ export const Tag = ({ children, tone = 'maroon' }) => (
 const BEADS = ['red', 'marigold', 'green', 'blue', 'rani', 'teal', 'orange'];
 
 // A row of beads on a wire: they slide in from the right and click against each other.
-export const Beads = ({ items, max = 0, label }) => {
+export const Beads = ({ items, max = 0, label, ...rest }) => {
     const list = max ? items.slice(0, max) : items;
     const more = items.length - list.length;
     return (
-        <ul className="rk-beads" aria-label={label}>
+        <ul className="rk-beads" aria-label={label} {...rest}>
             {list.map((t, i) => (
                 <li key={t} style={{ '--i': i }}>
                     <i className={`rk-bead rk-bead--${BEADS[i % BEADS.length]}`} aria-hidden="true" />

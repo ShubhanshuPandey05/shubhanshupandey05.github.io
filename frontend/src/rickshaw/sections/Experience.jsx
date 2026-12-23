@@ -23,7 +23,7 @@ const Experience = ({ jobs, education, onMore }) => (
                         ))}
                     </ul>
                 )}
-                {job.tags?.length > 0 && <Beads items={job.tags} label="Worked with" />}
+                {job.tags?.length > 0 && <Beads items={job.tags} label="Worked with" data-skip="6" />}
                 {job.points?.length > 0 && (
                     <div className="rk-row" data-more hidden>
                         <Block tone="red" onClick={() => onMore(i)} aria-haspopup="dialog">
@@ -35,7 +35,9 @@ const Experience = ({ jobs, education, onMore }) => (
         ))}
         {education?.length > 0 && (
             <Stop as="article" id="school" kind="read" aria-labelledby="school-title">
-                <Tag tone="green">Where the road starts</Tag>
+                <Tag tone="green" data-skip="1">
+                    Where the road starts
+                </Tag>
                 <h3 id="school-title" className="rk-title">
                     <Pop>School days</Pop>
                 </h3>

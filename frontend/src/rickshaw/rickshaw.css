@@ -151,7 +151,7 @@ html.rk-on:has(.rk-page--home)::-webkit-scrollbar {
     font-family: var(--rk-body);
     font-weight: 500;
     font-stretch: 100%;
-    font-size: clamp(16px, 0.55vw + 0.55vh + 5.6px, 19px);
+    font-size: clamp(16px, 0.55vw + 0.55vh + 5.6px, 22px);
     line-height: 1.48;
     color: var(--rk-ink);
     -webkit-font-smoothing: antialiased;
@@ -341,7 +341,7 @@ section + .rk-stop {
 }
 
 .rk-stop.is-tight .rk-title--big {
-    font-size: clamp(48px, 3.4vw + 4svh, 100px);
+    font-size: clamp(48px, min(3.4vw + 4svh, 5.8vw), 100px);
 }
 
 .rk-stop.is-tight .rk-block__face {
@@ -363,7 +363,7 @@ section + .rk-stop {
 }
 
 .rk-title--big {
-    font-size: clamp(56px, 4.6vw + 6svh, 150px);
+    font-size: clamp(56px, min(4.6vw + 6svh, 11vw - 45px), 150px);
 }
 
 .rk-title--job {
@@ -3168,6 +3168,12 @@ html:not(.light) .rk-rim__toy svg {
 /* ---------- Smaller screens ---------- */
 
 @media (max-width: 1240px) {
+    .rk-stats > div:nth-child(4) {
+        display: none;
+    }
+    .rk-links {
+        max-width: 13em;
+    }
     .rk-nav a {
         padding-inline: 11px;
         font-size: 15.5px;
@@ -3200,6 +3206,9 @@ html:not(.light) .rk-rim__toy svg {
     .rk-stop.rk-stop[data-stop] {
         --room: 0.545;
     }
+    .rk-stop.rk-stop[data-stop='end'] {
+        --room: 0.5;
+    }
     .rk-stop__in {
         gap: 11px;
     }
@@ -3207,6 +3216,9 @@ html:not(.light) .rk-rim__toy svg {
     .rk-stop--read .rk-stop__in {
         width: 100%;
         max-width: 620px;
+    }
+    .rk-links {
+        max-width: none;
     }
     .rk-stop--hero {
         --hold: 16svh;
@@ -3497,6 +3509,37 @@ html:not(.light) .rk-rim__toy svg {
     .rk-brand strong {
         font-size: 16.5px;
         max-width: 6em;
+    }
+}
+
+/* A phone with its browser's bars showing: the planet sinks a little, the words get more. */
+@media (max-width: 899px) and (max-aspect-ratio: 13/10) and (max-height: 759px) {
+    .rk-stop.rk-stop[data-stop] {
+        --room: 0.585;
+        --pad: 74px;
+    }
+    .rk-stop.rk-stop[data-stop='end'] {
+        --room: 0.5;
+    }
+    .rk-stop .rk-stop__in {
+        gap: 9px;
+    }
+    .rk-hero__line {
+        font-size: clamp(42px, 13vw, 80px);
+    }
+    .rk-title--big {
+        font-size: clamp(48px, 14.5vw, 96px);
+    }
+    .rk-title--kites {
+        font-size: clamp(28px, 8vw, 46px);
+    }
+    .rk-links {
+        gap: 2px 14px;
+    }
+    /* Two rows of beads; the whole string hangs inside. */
+    .rk-stop .rk-beads {
+        max-height: 3.1em;
+        overflow: hidden;
     }
 }
 

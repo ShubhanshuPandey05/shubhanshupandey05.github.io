@@ -70,6 +70,9 @@ export const withKeys = (projects) => {
     });
 };
 
+// "One. Two." as ["One.", "Two."]. A dot inside a name (Node.js) is not the end of anything.
+export const sentences = (text = '') => text.replace(/([.!?])\s+(?=[A-Z])/g, '$1\n').split('\n').filter(Boolean);
+
 export const plain = (text = '') => text.replace(/\*/g, '');
 
 export const copyText = async (text) => {

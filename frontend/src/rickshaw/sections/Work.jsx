@@ -18,7 +18,7 @@ const Work = ({ projects, onOpen }) => (
                     <Pop>{p.title}</Pop>
                 </h3>
                 {p.deck && <p className="rk-lede">{p.deck}</p>}
-                {p.techStack?.length > 0 && <Beads items={p.techStack} max={7} label="Built with" />}
+                {p.techStack?.length > 0 && <Beads items={p.techStack} max={7} label="Built with" data-skip="6" />}
                 <div className="rk-row">
                     <Block tone="red" onClick={() => onOpen(p.k)} aria-haspopup="dialog">
                         Look inside

@@ -1,4 +1,4 @@
-import { Block, Pop, Stop, Tag } from '../ui';
+import { Bits, Block, Pop, Stop, Tag } from '../ui';
 import { TLink } from '../Wipe';
 
 const STATS = [
@@ -36,16 +36,18 @@ const About = ({ profile, preface, onMore }) => {
     const stats = STATS.filter(([k]) => profile.stats?.[k] != null);
     return (
         <Stop id="about" anchor="about" kind="read" aria-labelledby="about-title">
-            <Tag>About me</Tag>
+            <Tag data-skip="1">About me</Tag>
             <h2 id="about-title" className="rk-title">
                 <Pop>Meet your driver</Pop>
             </h2>
             <div className="rk-text" data-few="1">
                 {preface.paragraphs.map((p, i) => (
-                    <p key={i}>{p}</p>
+                    <p key={i}>
+                        <Bits>{p}</Bits>
+                    </p>
                 ))}
             </div>
-            <dl className="rk-stats">
+            <dl className="rk-stats" data-skip="6">
                 {stats.map(([k, label]) => (
                     <div key={k}>
                         <dt>{label}</dt>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pop, Stop, Tag } from '../ui';
+import { Bits, Pop, Stop, Tag } from '../ui';
 import { stage } from '../stage';
 import { useStore } from '../store';
 
@@ -33,11 +33,17 @@ const Stack = ({ skills, groups }) => {
 
     return (
         <Stop id="stack" anchor="stack" aria-labelledby="stack-title">
-            <Tag tone="rani">What I work with</Tag>
-            <h2 id="stack-title" className="rk-title">
+            <Tag tone="rani" data-skip="1">
+                What I work with
+            </Tag>
+            <h2 id="stack-title" className="rk-title rk-title--kites">
                 <Pop>Every kite is a skill</Pop>
             </h2>
-            <p className="rk-lede">In January the whole of Surat climbs onto its roofs to fly kites. These are mine. Pull in one group at a time.</p>
+            <div data-few="2">
+                <p className="rk-lede">
+                    <Bits>In January the whole of Surat climbs onto its roofs to fly kites. These are mine. Pull in one group at a time.</Bits>
+                </p>
+            </div>
             <div className="rk-kites" role="group" aria-label="Groups of skills">
                 <button type="button" aria-pressed={!group} onClick={() => setGroup(null)}>
                     All <span>{skills.length}</span>

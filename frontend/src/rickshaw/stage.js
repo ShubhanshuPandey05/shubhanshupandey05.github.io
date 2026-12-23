@@ -51,31 +51,51 @@ const listen = (target, name, fn, options) => {
 /* ---------- Measuring the page ---------- */
 
 /*
- * Every place has a piece of sky for its words. When they need more, whatever the planet
- * already shows ([data-spare]) is left to screen readers; then the type gets smaller; then
- * the items of a [data-few] list wait inside, behind the [data-more] button; and if even
- * that is not enough, the text first scrolls through and then waits.
+ * Every place has a piece of sky for its words. When they need more, things give way in
+ * this order, and only as many as it takes:
+ *
+ *   [data-spare]     what the planet already shows is left to screen readers
+ *   .is-tight        the type gets smaller
+ *   [data-skip="1"]  small extras go, lowest number first
+ *   [data-few="n"]   its items (or the [data-bit]s in it) go, last one first, down to n;
+ *                    the [data-more] button that opens the rest of the story appears
+ *   [data-skip="6"]  then the bigger extras, from number 5 up
+ *
+ * If even that is not enough, the text first scrolls through and then waits.
  */
 const fitText = (node, space) => {
     const inner = node.firstElementChild;
+    const all = (query) => [...inner.querySelectorAll(query)];
     const few = inner.querySelector('[data-few]');
-    const more = [...inner.querySelectorAll('[data-more]')];
-    const items = few ? [...few.children] : [];
     const least = Number(few?.dataset.few) || 0;
+    const bits = all('[data-few] [data-bit]');
+    const items = bits.length ? bits : few ? [...few.children] : [];
+    const skips = all('[data-skip]').sort((a, b) => a.dataset.skip - b.dataset.skip);
+    const more = all('[data-more]');
     const spare = inner.querySelector('[data-spare]');
     const over = () => Math.max(0, inner.offsetHeight - space);
+    const skip = (from, to) => skips.forEach((x) => x.dataset.skip >= from && x.dataset.skip < to && over() && (x.hidden = true));
+    // A paragraph goes with its last sentence, a list with its last item.
+    const tidy = () => {
+        if (bits.length) [...few.children].forEach((x) => (x.hidden = [...x.querySelectorAll('[data-bit]')].every((bit) => bit.hidden)));
+        if (few) few.hidden = items.every((x) => x.hidden);
+    };
+
     node.classList.remove('is-tight');
     spare?.classList.remove('rk-sr');
-    items.forEach((x) => (x.hidden = false));
+    [...items, ...skips].forEach((x) => (x.hidden = false));
     more.forEach((x) => (x.hidden = true));
-    if (few) few.hidden = false;
+    tidy();
     if (over()) spare?.classList.add('rk-sr');
     if (!over()) return 0;
     node.classList.add('is-tight');
-    if (!over() || !few) return over();
-    more.forEach((x) => (x.hidden = false));
-    for (let i = items.length - 1; i >= least && over(); i--) items[i].hidden = true;
-    few.hidden = items.every((x) => x.hidden);
+    skip(0, 5);
+    if (over() && items.length > least) {
+        more.forEach((x) => (x.hidden = false));
+        for (let i = items.length - 1; i >= least && over(); i--) items[i].hidden = true;
+        tidy();
+    }
+    skip(5, 10);
     return over();
 };
 
