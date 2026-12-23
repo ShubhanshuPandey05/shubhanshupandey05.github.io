@@ -393,5 +393,118 @@ export const locomotion = (M, dt, s, P = newPose()) => {
     P.neckX = -0.9 * B.swim - 0.8 * B.fly * Math.min(1, speed / 14) + (s.look || 0) * (1 - B.swim - B.fly) * 0.4;
     P.neckY = (s.lookYaw || 0) * 0.6 * (1 - B.swim - B.fly);
     P.stride = { phase: p, walk: B.walk, run: B.run };
+    idleLife(M, dt, t, Math.max(0, Math.min(1, 1 - B.walk - B.run - B.swim - B.fly - B.sit - B.air)), P);
     return P;
+};
+
+const smooth = (a, b, x) => {
+    const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return u * u * (3 - 2 * u);
+};
+
+/*
+ * Standing still is never quite still: the weight moves from one leg to the other, the
+ * head turns to look at things, and now and then comes a stretch, hands on the hips, a
+ * scratch of the head or a long look around. Layered on top of the pose when idle.
+ */
+const FIDGETS = {
+    stretch: 3.2,
+    hips: 4,
+    scratch: 2.6,
+    look: 3.6,
+};
+
+const idleLife = (M, dt, t, idle, P) => {
+    const I = (M.idle ||= { shift: 0, shiftTo: 1, shiftIn: 2, yaw: 0, pitch: 0, yawTo: 0, pitchTo: 0, lookIn: 1.5, still: 0, fidget: null, fidgetIn: 6 + Math.random() * 5 });
+    // Weight from one leg to the other every few seconds.
+    I.shiftIn -= dt;
+    if (I.shiftIn < 0) {
+        I.shiftTo = Math.random() < 0.25 ? 0 : I.shiftTo >= 0 ? -1 : 1;
+        I.shiftIn = 3 + Math.random() * 5;
+    }
+    I.shift += (I.shiftTo - I.shift) * Math.min(1, dt * 1.3);
+    // Glances.
+    I.lookIn -= dt;
+    if (I.lookIn < 0) {
+        const away = Math.random() < 0.6;
+        I.yawTo = away ? (Math.random() * 2 - 1) * 0.6 : 0;
+        I.pitchTo = away ? (Math.random() * 2 - 1) * 0.15 : 0;
+        I.lookIn = 1.5 + Math.random() * 3.5;
+    }
+    const ease = Math.min(1, dt * 3.5);
+    I.yaw += (I.yawTo - I.yaw) * ease;
+    I.pitch += (I.pitchTo - I.pitch) * ease;
+    // A fidget after standing a little while.
+    I.still = idle > 0.95 ? I.still + dt : 0;
+    if (!I.fidget && I.still > 2.5) {
+        I.fidgetIn -= dt;
+        if (I.fidgetIn < 0) {
+            const names = Object.keys(FIDGETS);
+            I.fidget = { name: names[Math.floor(Math.random() * names.length)], t: 0 };
+            I.fidgetIn = 8 + Math.random() * 9;
+        }
+    }
+    let f = 0;
+    let name = null;
+    if (I.fidget) {
+        I.fidget.t += dt;
+        const d = FIDGETS[I.fidget.name];
+        if (I.fidget.t > d || idle < 0.6) I.fidget = null;
+        else {
+            name = I.fidget.name;
+            f = smooth(0, 0.6, I.fidget.t) * (1 - smooth(d - 0.7, d, I.fidget.t));
+        }
+    }
+    if (idle <= 0.001) return;
+    const w = I.shift * idle;
+    const sway = Math.sin(t * 0.9) * idle;
+    // The leg that takes the weight straightens; the other relaxes at the knee.
+    P.legs[0].knee += Math.max(0, -w) * 0.22 + idle * 0.03;
+    P.legs[1].knee += Math.max(0, w) * 0.22 + idle * 0.03;
+    P.legs[0].hip += Math.max(0, -w) * 0.06;
+    P.legs[1].hip += Math.max(0, w) * 0.06;
+    P.spineZ += w * 0.05;
+    P.bodyZ += w * 0.025;
+    P.hipsY -= Math.abs(w) * 0.012;
+    P.neckY += I.yaw * idle;
+    P.neckX += I.pitch * idle;
+    P.spineY += I.yaw * 0.25 * idle;
+    for (let i = 0; i < 2; i++) {
+        P.arms[i].sh += sway * 0.035 * (i ? 1 : -1);
+        P.arms[i].out += 0.03 * idle;
+        P.arms[i].el -= 0.12 * idle;
+    }
+    if (!f) return;
+    const blend = (a, b) => a * (1 - f) + b * f;
+    if (name === 'stretch') {
+        for (const a of P.arms) {
+            a.sh = blend(a.sh, -2.85);
+            a.out = blend(a.out, 0.35);
+            a.el = blend(a.el, -0.15);
+            a.grip = blend(a.grip, 0.1);
+        }
+        P.spineX = blend(P.spineX, -0.12);
+        P.neckX = blend(P.neckX, -0.3);
+        P.hipsY += 0.015 * f;
+    } else if (name === 'hips') {
+        for (const a of P.arms) {
+            a.sh = blend(a.sh, -0.25);
+            a.out = blend(a.out, 0.62);
+            a.el = blend(a.el, -1.7);
+            a.grip = blend(a.grip, 0.6);
+        }
+    } else if (name === 'scratch') {
+        const a = P.arms[0];
+        const rub = Math.sin(t * 14) * 0.08 * f;
+        a.sh = blend(a.sh, 2.7) + rub;
+        a.out = blend(a.out, 0.55);
+        a.el = blend(a.el, -2.2);
+        P.neckX = blend(P.neckX, 0.2);
+        P.neckY = blend(P.neckY, -0.25);
+    } else if (name === 'look') {
+        const u = I.fidget ? I.fidget.t / FIDGETS.look : 0;
+        P.neckY = blend(P.neckY, Math.sin(u * Math.PI * 2) * 0.9);
+        P.spineY = blend(P.spineY, Math.sin(u * Math.PI * 2) * 0.3);
+        P.neckX = blend(P.neckX, -0.08);
+    }
 };

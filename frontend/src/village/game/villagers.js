@@ -9,7 +9,8 @@ import { layout, WATER } from './world';
  * vegetables along the village road. Walk up to one and press E to talk; they stop,
  * turn to you, smile and say something, and go back to work when you leave.
  *
- * Their bodies are VRoid sample characters (CC0); their work is posed in code.
+ * Their bodies are VRoid Hub characters whose creators allow this use (see
+ * public/village/models/README.md); their work is posed in code.
  */
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (x) => x * x * (3 - 2 * x);
@@ -174,7 +175,7 @@ const PEOPLE = (game) => {
             id: 'mei',
             name: 'Mei',
             role: 'rice farmer',
-            model: 'vita',
+            model: 'neo',
             job: 'plant',
             hat: true,
             from: { x: paddy.x0 + 14, z: paddy.z0 + 10 },
@@ -189,7 +190,7 @@ const PEOPLE = (game) => {
             id: 'rin',
             name: 'Rin',
             role: 'works the skills farm',
-            model: 'victoria',
+            model: 'infosec',
             job: 'hoe',
             from: { x: skills.x0 + 12, z: skills.z0 + 9 },
             to: { x: skills.x0 + 30, z: skills.z0 + 9 },
@@ -216,7 +217,7 @@ const PEOPLE = (game) => {
             id: 'haru',
             name: 'Haru',
             role: 'fishing off the dock',
-            model: 'haru',
+            model: 'gakuran',
             job: 'fish',
             from: fishAt,
             lines: [
@@ -228,8 +229,8 @@ const PEOPLE = (game) => {
         {
             id: 'aiko',
             name: 'Aiko',
-            role: 'on her way to market',
-            model: 'vivi',
+            role: 'on the way to market',
+            model: 'maid',
             job: 'walk',
             path: [
                 [-30, -12],

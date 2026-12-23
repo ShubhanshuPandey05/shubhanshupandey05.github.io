@@ -245,7 +245,7 @@ def bake(name, out_name, player=False):
     write_glb(f'{OUT}/{out_name}.vrm', j, views)
 
 
-bake('fumiriya', 'player', player=True)
-bake('fumiriya', 'haru')
-for n in ['shino', 'vita', 'vivi', 'victoria']:
+# The player and the other villagers now come from VRoid Hub (bake-village-vroidhub.py).
+
+for n in ['shino']:
     bake(n, n)

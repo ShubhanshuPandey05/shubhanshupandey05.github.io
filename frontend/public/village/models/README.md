@@ -1,26 +1,26 @@
 # Village characters: where they come from
 
-All six files are made from **VRoid Studio sample models by the VRoid Project (pixiv Inc.)**, which VRoid released under **CC0** (no rights reserved). Each file's own VRM licence metadata, written by the VRoid Project, also says: anyone may use it, commercial use allowed, modification allowed, redistribution allowed, no credit needed.
+Six of the characters are VRoid Hub models. Each file's own VRM 1.0 licence metadata, set by its creator, allows use by anyone, corporate and individual commercial use, redistribution, modification, and redistribution of the modified file, with no credit required. For the five with a page listed below, the model's VRoid Hub page says the same. They are credited here anyway, with thanks.
 
-| File | Used as | Original model | Licence statement |
+| File | Used as | Model and creator | Page |
 | --- | --- | --- | --- |
-| `player.vrm` | The player (Shubhanshu) | 桜田 史利矢 (Sakurada Fumiriya) | VRoid help: "The CC license for this model is CC0. This model can be edited and used freely." <https://vroid.pixiv.help/hc/en-us/articles/360014788554-Sakurada-Fumiriya> |
-| `haru.vrm` | Haru, fishing off the dock | 桜田 史利矢 (Sakurada Fumiriya), original colours | same as above |
-| `shino.vrm` | Shino, at the shrine | 千駄ヶ谷 篠 (Sendagaya Shino) | CC0, per the VRM metadata (`redistribution=allow`, `modification=allow`, `credit=unnecessary`) |
-| `vita.vrm` | Mei, in the rice paddies | ヴィータ (Vita, AvatarSample_F) | CC0, per the VRM metadata |
-| `vivi.vrm` | Aiko, on the road | ビビ (Vivi, AvatarSample_E) | CC0, per the VRM metadata |
-| `victoria.vrm` | Rin, on the skills farm | ヴィクトリア・ルービン (Victoria Rubin, AvatarSample_G) | CC0, per the VRM metadata |
+| `player-male.vrm` | The player, when "Man" is chosen | choclate boy, by Nathan Turner (VRM author field: Nitexnity) | <https://hub.vroid.com/en/characters/6724340438424288061/models/2922546526672081286> |
+| `player-female.vrm` | The player, when "Woman" is chosen | Denise (casual), by TronSpectra | <https://hub.vroid.com/en/characters/9142851523094637432/models/663195643159239324> |
+| `neo.vrm` | Mei, in the rice paddies | NEO, by Hime11 | <https://hub.vroid.com/en/characters/2886291446993985460/models/2261937725561346216> |
+| `gakuran.vrm` | Haru, fishing off the dock | human (gakuran_boy), by owo (VRM author field: mementomoriowo) | <https://hub.vroid.com/en/characters/7019841427885930836/models/931941913414656105> |
+| `maid.vrm` | Aiko, on the way to market | human (maid), by owo (VRM author field: moriowo) | <https://hub.vroid.com/en/characters/7019841427885930836/models/6687386923899295836> |
+| `infosec.vrm` | Rin, on the skills farm | Infosec2, by Tim | from VRoid Hub; licence from the file's VRM metadata |
 
-VRoid's FAQ on the sample models' conditions of use: <https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use>
+One more, `shino.vrm` (Shino, at the shrine), is the VRoid Project's sample model 千駄ヶ谷 篠 (Sendagaya Shino) by pixiv Inc., released under CC0.
 
 ## What was changed
 
-`frontend/scripts/bake-village-models.py` made these files from the originals. It:
+`frontend/scripts/bake-village-vroidhub.py` made the VRoid Hub files from the downloads. It:
 
-- removed each file's thumbnail picture, the unused vertex colours and the face shapes the game doesn't use (it keeps blinking, smiling and one mouth shape);
-- re-encoded the textures at 512 px (the face at 1024 px) to make the files smaller;
-- for `player.vrm` only: dark hair, a warmer skin tone, a short beard and moustache painted on the face texture, and a charcoal jumper instead of navy. The sunglasses are added in code at runtime.
+- dropped each file's thumbnail picture and the face shapes the game doesn't use (it keeps blinking, smiling and one mouth shape);
+- re-encoded the textures at 512 px (the face at 1024 px), so each file is about 3 MB instead of about 15;
+- for `player-male.vrm` only: removed the cat ears.
 
-The copies the script started from had already had their textures re-encoded (geometry, bones and shapes untouched) by the open-source project `progh2/yutnori`, which documents the same VRoid sources and licence.
+`frontend/scripts/bake-village-models.py` made `shino.vrm` from the CC0 sample in the same way.
 
-Nothing else in the Village design is downloaded: the animals, props, buildings, music and footsteps are all made in code.
+Nothing else in the Village design is downloaded: the animals, props, buildings, music and sounds are all made in code.

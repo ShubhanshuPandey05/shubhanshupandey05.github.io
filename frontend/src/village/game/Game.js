@@ -14,9 +14,6 @@ import { Avatar, loadVrm } from './avatar';
 import { Villagers } from './villagers';
 import { Animals } from './animals';
 import { Ripples } from './ripples';
-import { Person } from './people/person';
-import { loadPersonMesh } from './people/load';
-import { PLAYER_DRAFTS, VILLAGER_LOOKS } from './people/designs';
 import { Player } from './player';
 import { CameraRig } from './camera';
 import { Input } from './input';
@@ -121,8 +118,8 @@ const craneGeometry = () => {
 
 // The playable characters. Each lists the model files to try, in order.
 export const PLAYABLE = {
-    male: { label: 'Man', models: ['player-male', 'player'], height: LOOK.height, glasses: false },
-    female: { label: 'Woman', models: ['player-female', 'player'], height: LOOK.height * 0.94, glasses: false },
+    male: { label: 'Man', models: ['player-male'], height: LOOK.height, glasses: false },
+    female: { label: 'Woman', models: ['player-female'], height: LOOK.height * 0.94, glasses: false },
 };
 
 export class Game {
@@ -343,17 +340,6 @@ export class Game {
     }
 
     // For reviewing designs: stands people made from the recipes in people/designs.js in the world.
-    async debugPerson(key, x, z, yaw = 0) {
-        const desc = PLAYER_DRAFTS[key] || VILLAGER_LOOKS[key];
-        const geometry = await loadPersonMesh(key).catch(() => null);
-        const p = new Person(desc, { geometry });
-        p.root.position.set(x, this.world.heightAt(x, z), z);
-        p.root.rotation.y = yaw;
-        this.scene.add(p.root);
-        (this.debugPeople ||= []).push(p);
-        return p;
-    }
-
     makeMapImage() {
         const { world, paint } = this;
         const res = 1024;
@@ -535,7 +521,6 @@ export class Game {
         this.villagers.update(dt, this.camera.position);
         this.animals.update(dt, this.camera.position);
         this.ripples.update(dt);
-        if (this.debugPeople) for (const p of this.debugPeople) p.animate(dt, p.debugState || { mode: 'walk', speed: 0, grounded: true });
         this.village.update(U.uTime.value, this.weather.windVec);
         for (const c of this.cranes) {
             if (!c.visible) continue;

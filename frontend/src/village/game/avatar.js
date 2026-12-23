@@ -4,8 +4,8 @@ import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { locomotion, newMotion } from './character';
 
 /*
- * Anime-style people. The models are VRoid Studio's own sample characters, which the
- * VRoid Project (pixiv) released under CC0 (see public/village/models/README.md).
+ * Anime-style people. The models are VRoid characters whose creators allow this use:
+ * see public/village/models/README.md for each one and its creator.
  * They come as VRM files: a skinned glTF with a humanoid skeleton, toon materials,
  * blinking and smiling shapes, and spring bones that let hair and clothes swing.
  *
