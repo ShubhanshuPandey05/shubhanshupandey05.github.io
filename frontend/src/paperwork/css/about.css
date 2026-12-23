@@ -1,0 +1,324 @@
+.about__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+}
+.about__say {
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+    padding-bottom: 26px;
+}
+.about__photo {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    display: grid;
+    place-items: center;
+    padding: 34px 28px 30px;
+}
+.about__more {
+    border-right-width: 1px;
+}
+.about__facts {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: 3.1fr 3.3fr 3.3fr 4.2fr;
+    border-top: 1px solid var(--form);
+    border-right: 1px solid var(--form);
+}
+.about__facts .cell + .cell {
+    border-left-width: 1px;
+}
+.about__now {
+    grid-column: 2;
+    grid-row: 3;
+    border-top-width: 1px;
+}
+.about__school {
+    grid-column: 1 / 3;
+    border-top-width: 1px;
+}
+
+/* ---------- The statement, typed and then corrected ---------- */
+
+.proof {
+    position: relative;
+    margin-top: clamp(20px, 3.4vh, 40px);
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-size: clamp(33px, 5.5vw, 92px);
+    letter-spacing: -0.045em;
+    line-height: 1;
+}
+.proof__line {
+    display: block;
+    white-space: nowrap;
+    padding-top: 0.98em;
+}
+.fix {
+    position: relative;
+    display: inline-block;
+}
+.fix svg {
+    position: absolute;
+    overflow: visible;
+    fill: none;
+    stroke: var(--pencil);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.fix__strike {
+    left: 0;
+    top: 14%;
+    width: 100%;
+    height: 0.62em;
+    stroke-width: 3.4;
+}
+.fix__strike path {
+    vector-effect: non-scaling-stroke;
+}
+.fix__loop {
+    left: 99%;
+    top: -0.02em;
+    width: 0.62em;
+    height: 0.62em;
+}
+.fix__new {
+    position: absolute;
+    left: 0.06em;
+    bottom: calc(100% - 0.12em);
+    font-family: 'Nanum Pen Script', 'Segoe Print', cursive;
+    font-size: 1.22em;
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+    color: var(--pencil);
+    white-space: nowrap;
+}
+.proof__ok {
+    position: absolute;
+    right: 3%;
+    bottom: -0.05em;
+    padding: 14px 34px 10px;
+    font-family: 'Nanum Pen Script', 'Segoe Print', cursive;
+    font-size: clamp(28px, 3vw, 50px);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: var(--pencil);
+    transform: rotate(-5deg);
+}
+.proof__ok svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--pencil);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+.proof__ok path {
+    vector-effect: non-scaling-stroke;
+}
+
+/* Everything the pencil does is wiped on from left to right, in writing order. */
+.pw-motion .proof .fix__strike,
+.pw-motion .proof .fix__loop,
+.pw-motion .proof .fix__new,
+.pw-motion .proof .proof__ok {
+    clip-path: inset(-40% 102% -40% -4%);
+    transition: clip-path 0.42s cubic-bezier(0.45, 0, 0.3, 1);
+    transition-delay: calc(0.5s + var(--n) * 1.5s);
+}
+.pw-motion .proof .fix__loop {
+    transition-duration: 0.18s;
+    transition-delay: calc(0.88s + var(--n) * 1.5s);
+}
+.pw-motion .proof .fix__new {
+    transition-duration: 0.8s;
+    transition-timing-function: linear;
+    transition-delay: calc(1.12s + var(--n) * 1.5s);
+}
+.pw-motion .proof .proof__ok {
+    transition-duration: 0.7s;
+    transition-delay: 3.7s;
+}
+.pw-motion .proof.is-in .fix__strike,
+.pw-motion .proof.is-in .fix__loop,
+.pw-motion .proof.is-in .fix__new,
+.pw-motion .proof.is-in .proof__ok {
+    clip-path: inset(-40% -20% -40% -4%);
+}
+
+.about__text {
+    columns: 2;
+    column-gap: 34px;
+    margin-top: 10px;
+    padding-bottom: 6px;
+    font-size: 17.5px;
+    line-height: 1.48;
+    max-width: 1000px;
+}
+.about__text p {
+    break-inside: avoid;
+}
+.about__figure {
+    margin-top: 12px;
+    max-width: 100%;
+}
+.about__figure .kit__plates {
+    height: clamp(52px, 6.6vw, 104px);
+    width: auto;
+    max-width: 100%;
+}
+.about__now ul {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+}
+.about__school {
+    display: none;
+}
+
+/* ---------- The photograph ---------- */
+
+.about__affix {
+    position: absolute;
+    inset: 22px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 7px;
+    border: 1.5px dashed var(--form);
+    color: var(--form);
+    font-size: 13.5px;
+    line-height: 1.25;
+    text-align: center;
+}
+.about__print {
+    position: relative;
+    width: min(100%, 400px, 54vh);
+    margin-bottom: 26px;
+}
+.photo {
+    position: relative;
+    padding: 13px;
+    background: #fbfbf8 var(--grain, none);
+    transform: rotate(2.6deg);
+    box-shadow:
+        0 1px 2px rgba(var(--shade), 0.3),
+        0 24px 40px -18px rgba(var(--shade), 0.55);
+    transition: transform 0.6s var(--ease);
+}
+html:not(.light) .photo {
+    background-color: #1b1d25;
+}
+.photo:hover {
+    transform: rotate(1deg) translateY(-4px);
+}
+.photo__print {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    isolation: isolate;
+}
+.photo__print canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: var(--blend);
+    transition: transform 0.25s linear;
+}
+.photo__clip {
+    position: absolute;
+    left: 17%;
+    top: -30px;
+    width: 33px;
+    overflow: visible;
+    fill: none;
+    stroke: #2f6f5f;
+    stroke-width: 4.6;
+    stroke-linecap: round;
+    transform: rotate(-5deg);
+    filter: drop-shadow(1px 2px 1px rgba(var(--shade), 0.4));
+}
+html:not(.light) .photo__clip {
+    stroke: #56d0a6;
+}
+.pw-motion .about__print {
+    opacity: 0;
+    transform: translate(12%, -16%) rotate(13deg) scale(1.08);
+    transition:
+        transform 0.75s var(--ease),
+        opacity 0.2s linear;
+}
+.pw-motion .about__print.is-in {
+    opacity: 1;
+    transform: none;
+}
+.pw-motion .photo__clip {
+    clip-path: inset(0 -20% 100% -20%);
+    transition: clip-path 0.3s 0.75s var(--ease);
+}
+.pw-motion .is-in .photo__clip {
+    clip-path: inset(-4% -20% -8% -20%);
+}
+
+@media (max-width: 1020px) {
+    .about__grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+    .about__text {
+        columns: 1;
+    }
+    .about__text p + p {
+        margin-top: 0.8em;
+    }
+    .about__facts {
+        grid-template-columns: 1fr 1fr;
+    }
+    .about__facts .cell:nth-child(3) {
+        border-left-width: 0;
+    }
+    .about__facts .cell:nth-child(n + 3) {
+        border-top-width: 1px;
+    }
+}
+@media (max-width: 720px) {
+    .about__grid {
+        display: block;
+    }
+    .about__say,
+    .about__more,
+    .about__facts {
+        border-right-width: 0;
+    }
+    /* The longest typed line is 7.35 em: as large as fits between the frame's sides. */
+    .proof {
+        font-size: calc((100vw - 54px) / 7.35);
+        margin-top: 6px;
+    }
+    .fix__new {
+        font-size: 1.06em;
+        bottom: calc(100% - 0.06em);
+    }
+    .proof__ok {
+        position: relative;
+        right: auto;
+        display: inline-block;
+        margin: 22px 0 0 34%;
+        font-size: 32px;
+    }
+    .about__photo {
+        border-bottom-width: 1px;
+        padding: 46px 18px 26px;
+    }
+    .about__print {
+        width: 74%;
+        margin-bottom: 44px;
+    }
+    .about__text {
+        font-size: 17px;
+    }
+}

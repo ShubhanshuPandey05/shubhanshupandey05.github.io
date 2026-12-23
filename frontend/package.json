@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/anek-latin": "^5.3.1",
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/doto": "^5.3.1",
@@ -24,9 +25,11 @@
     "@fontsource-variable/national-park": "^5.3.1",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource/anton": "^5.3.0",
+    "@fontsource/courier-prime": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.0",
     "@fontsource/inter-tight": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/nanum-pen-script": "^5.3.1",
     "@gsap/react": "^2.1.2",
     "@tailwindcss/vite": "^4.2.1",
     "axios": "^1.13.6",

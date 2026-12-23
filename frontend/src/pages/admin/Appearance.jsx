@@ -11,6 +11,7 @@ import mosaicThumb from './assets/design-mosaic.webp';
 import kineticThumb from './assets/design-kinetic.webp';
 import prismThumb from './assets/design-prism.webp';
 import mainframeThumb from './assets/design-mainframe.webp';
+import paperworkThumb from './assets/design-paperwork.webp';
 
 const DESIGN_OPTIONS = [
     {
@@ -55,10 +56,16 @@ const DESIGN_OPTIONS = [
         thumb: mainframeThumb,
         about: 'A rack of real equipment that visitors operate: your name on a split-flap board with a lever, your portrait on a working picture tube, projects on tape cartridges, your career on a step sequencer, and a panel that swings open to show how the work behind a button gets done.',
     },
+    {
+        id: 'paperwork',
+        name: 'Paperwork',
+        thumb: paperworkThumb,
+        about: 'A pad of forms printed in see-through inks. Visitors tear off the top sheet, every project is the piece of paper it replaced (a printout, a tag, a folding map, a message tape, a form in triplicate), and dark mode is carbon paper.',
+    },
 ];
 
 // The designs that show the portrait photo.
-const PORTRAIT_DESIGNS = ['ascii', 'mosaic', 'kinetic', 'prism', 'mainframe'];
+const PORTRAIT_DESIGNS = ['ascii', 'mosaic', 'kinetic', 'prism', 'mainframe', 'paperwork'];
 
 const Choice = ({ name, value, selected, onSelect, live, title, children, art, previewHref }) => (
     <label className={`cms-choice ${selected ? 'is-selected' : ''}`}>
@@ -184,7 +191,9 @@ const Appearance = () => {
                               ? 'The photo behind the reeded glass in the Prism About section. Visitors clear the glass with the pointer to see it.'
                               : draft.design === 'mainframe'
                                 ? 'The photo on channel 1 of the Mainframe monitor. The other one is on channel 2.'
-                                : 'The ASCII, Mosaic, Kinetic, Prism and Mainframe designs show the portrait; it is kept for when you switch back.'
+                                : draft.design === 'paperwork'
+                                  ? 'The photo clipped to the Paperwork About sheet, printed in dots with the three inks of the page.'
+                                  : 'The ASCII, Mosaic, Kinetic, Prism, Mainframe and Paperwork designs show the portrait; it is kept for when you switch back.'
                 }
             >
                 <div className="cms-choices" role="radiogroup" aria-label="Portrait">

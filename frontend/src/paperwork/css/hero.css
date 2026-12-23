@@ -1,0 +1,451 @@
+/*
+ * The pad. A flat HTML version of the sheet is always there: it carries the text and the
+ * links, it is what the press prints from, and it is what shows when there is no WebGL.
+ */
+.pw-sheet.pad {
+    background: none;
+    height: 100vh;
+    height: 100svh;
+    min-height: 620px;
+}
+.pad__in {
+    position: absolute;
+    inset: 0;
+}
+.pad-stage,
+.pad-canvas {
+    position: absolute;
+    inset: 0;
+}
+.pw-canvas.pad-canvas {
+    z-index: 2;
+    opacity: 0;
+}
+.pad.is-live .pad-canvas {
+    opacity: 1;
+}
+.pad.is-live > .pw-sheet__lip,
+.pad.is-live > .pw-sheet__perf {
+    display: none;
+}
+
+/* What stays on the pad when a sheet comes off */
+.pad-stub {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 1;
+    height: calc(var(--tabs) + 10px);
+    background-color: color-mix(in srgb, var(--stock), rgb(var(--shade)) 5%);
+    background-image: var(--grain, none);
+}
+.pad-stub__glue {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 9px;
+    background: var(--ink-pink);
+    opacity: 0.9;
+}
+.pad-stub::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--form) 0 7px, transparent 7px 13px) 0 0 / 13px 1.5px repeat-x;
+    opacity: 0.75;
+}
+.pad-stub i {
+    position: absolute;
+    left: 31%;
+    top: 26px;
+    width: 34px;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(#fdfdfd, #8d9693 60%, #69716e);
+    box-shadow: 0 2px 2px rgba(var(--shade), 0.4);
+    transform: rotate(-2deg);
+}
+.pad-stub i + i {
+    left: 44%;
+    transform: rotate(1.5deg);
+}
+
+.pad-flat {
+    position: absolute;
+    inset: calc(var(--tabs) + 10px) 0 0 0;
+    padding: clamp(14px, 2.2vh, 26px) var(--gutter) clamp(16px, 2.8vh, 34px);
+    overflow: hidden;
+    isolation: isolate;
+    background-color: var(--stock);
+    background-image: var(--grain, none);
+}
+.pad-flat.is-ghost {
+    visibility: hidden;
+    z-index: -1;
+}
+/* Once the press is running, the print itself is on the canvas and this layer only carries
+   the words, the links and whatever the pointer adds in pencil. */
+.pad.is-live .pad-flat {
+    background: none;
+    z-index: 3;
+    opacity: 1;
+}
+.pad.is-live .pad-stage {
+    z-index: 3;
+    transition: opacity 0.12s linear;
+}
+.pad.is-moving .pad-stage {
+    opacity: 0;
+}
+.pad.is-live .pad-flat [data-ink],
+.pad.is-live .pad-flat [data-ink] * {
+    color: transparent;
+}
+.pad.is-live .pad-flat [data-rule] {
+    border-color: transparent;
+}
+.pad.is-live .pad-flat path[data-plate] {
+    visibility: hidden;
+}
+.pad.is-live .pad-received.is-falling path {
+    visibility: visible;
+}
+
+.pad-flat__shapes {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    mix-blend-mode: var(--blend);
+}
+.pad-flat__shapes svg {
+    position: absolute;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+    fill: var(--ink);
+    mix-blend-mode: var(--blend);
+}
+
+/* ---------- The form ---------- */
+
+.pad-form {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    height: 100%;
+    grid-template-columns: minmax(0, 14fr) minmax(0, 10fr);
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.3fr) auto;
+    border: 1.5px solid var(--form);
+}
+.pad-cell {
+    position: relative;
+    min-width: 0;
+    padding: 9px 13px 8px;
+    border: 0 solid var(--form);
+}
+.pad-head {
+    grid-area: 1 / 1;
+    display: flex;
+    min-width: 0;
+}
+.pad-cell--code {
+    flex: none;
+    padding-right: 22px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+}
+.pad-cell--note {
+    flex: 1;
+    border-bottom-width: 1px;
+}
+.pad-cell--serial {
+    grid-area: 1 / 2;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-left-width: 1px;
+    border-bottom-width: 1px;
+}
+.pad-serial {
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 25px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: #ff6c2c;
+}
+.pad-cell--line {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.pad-cell--line1 {
+    grid-area: 2 / 1 / 3 / 3;
+    border-bottom-width: 1px;
+}
+.pad-cell--line2 {
+    grid-area: 3 / 1;
+    border-right-width: 1px;
+}
+.pad-line {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 0.6vh 0.6vw 0;
+}
+.pad-line .kit {
+    flex: 1;
+    min-height: 0;
+}
+.pad-line .kit__plates {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+}
+.pad-line .kit__plate {
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+.pad-side {
+    grid-area: 3 / 2;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    min-height: 0;
+}
+.pad-side .pad-cell {
+    border-bottom-width: 1px;
+}
+.pad-side .pad-cell:last-child {
+    border-bottom-width: 0;
+}
+.pad-typed {
+    display: block;
+    margin-top: 5px;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-size: clamp(18px, 1.55vw, 25px);
+    line-height: 1.2;
+}
+.pad-statement {
+    margin-top: 0.5em;
+    max-width: 24em;
+    font-size: clamp(18px, 1.75vw, 29px);
+    font-weight: 540;
+    line-height: 1.17;
+    letter-spacing: -0.012em;
+}
+/* The rubber stamp comes down once the sheet is printed */
+.pad-received {
+    position: absolute;
+    right: 4%;
+    bottom: 7%;
+    width: clamp(170px, 19vw, 300px);
+    transform: rotate(-6deg);
+    pointer-events: none;
+    fill: #ff6c2c;
+}
+html:not(.light) .pad-received {
+    fill: #ffd9bd;
+}
+.pad-received.is-up,
+.pad-received.is-inked {
+    visibility: hidden;
+}
+.pad-received.is-falling {
+    animation: pad-thump 0.24s cubic-bezier(0.6, 0, 0.9, 0.5) both;
+}
+@keyframes pad-thump {
+    0% {
+        transform: rotate(-1deg) translateY(-26px) scale(1.7);
+        opacity: 0;
+    }
+    40% {
+        opacity: 0.5;
+    }
+    100% {
+        transform: rotate(-6deg);
+        opacity: 1;
+    }
+}
+.pad-cell--ticks {
+    grid-area: 4 / 1;
+    border-top-width: 1px;
+    border-right-width: 1px;
+    padding-bottom: 14px;
+}
+.pad-ticks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 30px;
+    margin-top: 8px;
+}
+.pad-tick {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    font-size: 19px;
+    font-weight: 560;
+    line-height: 1.1;
+    text-decoration: none;
+}
+.pad-tick > span:last-child {
+    padding-top: 4px;
+}
+.pad-tick__box {
+    position: relative;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--form);
+}
+.pad-tick__box svg {
+    position: absolute;
+    left: -3px;
+    top: -13px;
+    width: 36px;
+    height: 36px;
+    fill: none;
+    stroke: var(--pencil);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1.02;
+    stroke-dashoffset: 1.02;
+    transition: stroke-dashoffset 0.3s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.pad-tick:hover .pad-tick__box svg,
+.pad-tick:focus-visible .pad-tick__box svg {
+    stroke-dashoffset: 0;
+}
+.pad-cell--office {
+    grid-area: 4 / 2;
+    border-top-width: 1px;
+}
+.pad-pull {
+    position: absolute;
+    right: clamp(92px, 9vw, 150px);
+    bottom: 15px;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-size: 17px;
+}
+
+.pad.is-flat .pad-pull {
+    display: none;
+}
+
+/* The corner you pull */
+.pw button.pad-corner {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    width: clamp(96px, 11vw, 170px);
+    height: clamp(96px, 11vw, 170px);
+    cursor: grab;
+    touch-action: none;
+}
+.pw button.pad-corner:active {
+    cursor: grabbing;
+}
+.pad-corner svg {
+    display: none;
+}
+.pw button.pad-corner:focus-visible {
+    outline-offset: -8px;
+}
+
+@media (max-width: 720px) {
+    .pw-sheet.pad {
+        min-height: 560px;
+    }
+    .pad-form {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 2fr) minmax(0, 1.12fr) auto auto;
+    }
+    .pad-cell {
+        padding: 6px 9px 5px;
+    }
+    .pad-cell--note {
+        display: none;
+    }
+    .pad-cell--code {
+        flex: 1;
+        padding-right: 9px;
+    }
+    .pad-received {
+        display: none;
+    }
+    .pad-cell--serial {
+        grid-area: 1 / 2;
+        border-left-width: 0;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .pad-serial {
+        font-size: 19px;
+    }
+    .pad-cell--line1 {
+        grid-area: 2 / 1 / 3 / 3;
+    }
+    .pad-cell--line2 {
+        grid-area: 3 / 1 / 4 / 3;
+        border-right-width: 0;
+    }
+    .pad-side {
+        grid-area: 4 / 1 / 5 / 3;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        border-top: 0;
+    }
+    .pad-side .pad-cell {
+        border-top-width: 1px;
+        border-bottom-width: 0;
+    }
+    .pad-side .pad-cell:first-child {
+        border-right-width: 1px;
+    }
+    .pad-side .pad-cell--nature {
+        grid-column: 1 / 3;
+    }
+    .pad-typed {
+        font-size: 16px;
+        margin-top: 3px;
+    }
+    .pad-statement {
+        font-size: 17px;
+        margin-top: 4px;
+    }
+    .pad-cell--ticks {
+        grid-area: 5 / 1 / 6 / 3;
+        border-right-width: 0;
+        padding-bottom: 8px;
+    }
+    .pad-ticks {
+        flex-direction: column;
+        gap: 0;
+        margin-top: 3px;
+    }
+    .pad-tick {
+        min-height: 32px;
+        font-size: 17px;
+    }
+    .pad-tick__box {
+        width: 19px;
+        height: 19px;
+    }
+    .pad-cell--office {
+        display: none;
+    }
+    .pad-line {
+        margin: 0;
+        gap: 2px;
+    }
+}
+@media (max-height: 700px) and (min-width: 721px) {
+    .pad-statement {
+        font-size: 19px;
+    }
+}
