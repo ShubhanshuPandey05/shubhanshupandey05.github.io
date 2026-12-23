@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { role } from '../data/content';
 
 const ARROWS = {
     ne: 'M48 72 L72 48 M54 48 H72 V66',
@@ -6,7 +7,7 @@ const ARROWS = {
 };
 
 // A round sticker whose text turns slowly around an arrow.
-const Sticker = ({ text = 'BACKEND ENGINEER ✦ OPEN TO WORK ✦', arrow = 'ne', className = '' }) => {
+const Sticker = ({ text = `${role.toUpperCase()} ✦ OPEN TO WORK ✦`, arrow = 'ne', className = '' }) => {
     const id = useId();
     return (
         <svg className={`mo-sticker ${className}`} viewBox="0 0 120 120" aria-hidden="true" focusable="false">

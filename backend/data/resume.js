@@ -10,8 +10,8 @@ export const resumeUrl = '/Shubhanshu_Pandey_Resume.pdf';
 
 export const resume = {
     summary: [
-        'I’m a backend engineer who ships production systems end to end, from multi-tenant SaaS to real-time voice AI agents. Right now I’m building an AI voice receptionist for UK dental practices at Digital Back Office, and running the production, QC and purchasing platform for a PET recycling plant as a freelancer.',
-        'I work in Python (FastAPI) and Node.js, PostgreSQL and MongoDB, WebSockets and LLM tool-calling, on AWS and GCP. I own the architecture, the deployment and the iteration after launch, and I like working directly with the people who use what I build. I’m looking for backend and forward-deployed engineering roles.',
+        'I’m a software engineer who ships production systems end to end, from multi-tenant SaaS to real-time voice AI agents. Right now I’m building an AI voice receptionist for UK dental practices at Digital Back Office, and running the production, QC and purchasing platform for a PET recycling plant as a freelancer.',
+        'I work across the stack: Python (FastAPI) and Node.js, React and Flutter, PostgreSQL and MongoDB, WebSockets and LLM tool-calling, on AWS and GCP. I own the architecture, the deployment and the iteration after launch, and I like working directly with the people who use what I build. I’m looking for software and forward-deployed engineering roles.',
     ].join('\n\n'),
     experience: [
         {

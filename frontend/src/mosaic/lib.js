@@ -1,5 +1,6 @@
 import { createElement, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
+import { siteTitle } from '../data/content';
 
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -11,7 +12,7 @@ export const finePointer = () => typeof window !== 'undefined' && !!window.match
 
 export const useTitle = (title) => {
     useEffect(() => {
-        document.title = title ? `${title} · Shubhanshu Pandey` : 'Shubhanshu Pandey · Backend Engineer';
+        document.title = title ? `${title} · Shubhanshu Pandey` : siteTitle;
     }, [title]);
 };
 

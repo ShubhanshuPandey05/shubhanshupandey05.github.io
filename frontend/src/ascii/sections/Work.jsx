@@ -44,7 +44,7 @@ const Work = ({ projects, githubUrl, n }) => (
             <header className="ax-sec__body ax-sec__head">
                 <Label n={n}>Selected work</Label>
                 <p className="ax-statement">
-                    Things I built and shipped. <em>Each one is a backend doing heavy lifting</em> behind a simple surface.
+                    Things I built and shipped. <em>Each one does a lot of heavy lifting</em> behind a simple surface.
                 </p>
                 <ol className="ax-toc">
                     {projects.map((p, i) => (

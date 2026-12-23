@@ -29,7 +29,7 @@ const Hero = ({ profile, preface, portrait, ticker }) => {
 
     const firstName = (profile.firstName || profile.name.split(' ')[0] || '').toUpperCase();
     const lastName = profile.lastName || profile.name.split(' ').slice(1).join(' ');
-    const intro = preface.paragraphs?.[0]?.match(FIRST_SENTENCE)?.[0] || 'I’m a backend engineer who ships production systems end to end.';
+    const intro = preface.paragraphs?.[0]?.match(FIRST_SENTENCE)?.[0] || 'I’m a software engineer who ships production systems end to end.';
 
     // The first name always fills the width, whatever the screen and the font's state.
     useLayoutEffect(() => {
@@ -137,7 +137,7 @@ const Hero = ({ profile, preface, portrait, ticker }) => {
                     {profile.title} <span aria-hidden="true">/</span> {profile.location}
                 </p>
                 <p className="kn-hero__status" data-hero-fade="">
-                    <i className="kn-pulse" aria-hidden="true" /> Open to backend roles
+                    <i className="kn-pulse" aria-hidden="true" /> Open to engineering roles
                 </p>
             </div>
 

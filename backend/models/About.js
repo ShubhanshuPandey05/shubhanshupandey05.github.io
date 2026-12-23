@@ -3,8 +3,8 @@ import mongoose from 'mongoose';
 const aboutSchema = new mongoose.Schema(
     {
         name: { type: String, required: true, default: 'Your Name' },
-        title: { type: String, required: true, default: 'Backend Engineer' },
-        subtitle: { type: String, default: 'Building scalable server-side solutions' },
+        title: { type: String, required: true, default: 'Software Engineer' },
+        subtitle: { type: String, default: 'Building web, mobile and voice AI products end to end' },
         bio: { type: String, default: '' },
         profileImage: { type: String, default: '' },
         resumeUrl: { type: String, default: '' },

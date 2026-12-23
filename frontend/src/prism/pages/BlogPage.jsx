@@ -26,7 +26,7 @@ const BlogPage = () => {
     return (
         <Page watch={`${loading}-${blogs.length}`}>
             <PageHead band="notes" label="Notes" title="Under the microscope">
-                <p>Queues, scrapers, real-time systems and the occasional production fire, written down so the next one goes faster.</p>
+                <p>Apps, APIs, voice AI and the occasional production fire, written down so the next one goes faster.</p>
             </PageHead>
             {loading ? (
                 <p className="pr-status">

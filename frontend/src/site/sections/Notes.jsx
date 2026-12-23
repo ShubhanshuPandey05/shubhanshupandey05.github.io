@@ -26,7 +26,7 @@ const Notes = ({ blogs, index }) => (
                 ))}
             </ul>
         ) : (
-            <p className="sp-lead">Notes on queues, scrapers and the odd production fire are on the way.</p>
+            <p className="sp-lead">Notes on apps, APIs, voice AI and the odd production fire are on the way.</p>
         )}
         <Link to="/blog" className="sp-btn" data-cursor="read">
             All notes →

@@ -33,7 +33,7 @@ const Intro = ({ profile, statement }) => {
         <div className="mo-tile mo-tile--intro mo-in" style={{ '--i': 0 }}>
             <div className="mo-tile__head">
                 <span className="mo-status">
-                    <i aria-hidden="true" /> Open to backend roles
+                    <i aria-hidden="true" /> Open to engineering roles
                 </span>
                 <span className="mo-label mo-label--meta">Portfolio · ’{String(new Date().getFullYear()).slice(2)}</span>
             </div>
@@ -107,7 +107,7 @@ const doing = (h) =>
         : h < 9
           ? 'Morning chai, then the inbox.'
           : h < 13
-            ? 'Deep in a backend.'
+            ? 'Deep in a codebase.'
             : h < 14
               ? 'Lunch break.'
               : h < 19
@@ -211,7 +211,7 @@ const Stats = ({ stats }) => (
 );
 
 // The tools behind most days. Falls back to the first few the CMS lists.
-const DAILY = ['Python', 'FastAPI', 'Node.js', 'PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'AWS'];
+const DAILY = ['Python', 'FastAPI', 'Node.js', 'React', 'Flutter', 'PostgreSQL', 'MongoDB', 'AWS'];
 const SHORT = { PostgreSQL: 'Postgres', 'Amazon Web Services': 'AWS', 'Google Cloud': 'GCP' };
 
 const Stack = ({ skills }) => {

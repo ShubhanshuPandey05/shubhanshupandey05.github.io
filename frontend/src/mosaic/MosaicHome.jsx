@@ -31,7 +31,7 @@ const MosaicHome = () => {
     const sections = useMemo(() => ['work', 'experience', 'toolbox', hasNotes && 'notes', 'contact'].filter(Boolean), [hasNotes]);
     const n = (id) => String(sections.indexOf(id) + 2).padStart(2, '0');
     const openProject = (key) => navigate({ pathname, hash: `${PROJECT_HASH}${key}` }, { state: { mo: 'case' } });
-    const lede = data.preface.paragraphs.at(-1)?.match(/I’m looking for[^.]*\./)?.[0] || 'I’m looking for backend and forward-deployed engineering roles.';
+    const lede = data.preface.paragraphs.at(-1)?.match(/I’m looking for[^.]*\./)?.[0] || 'I’m looking for software and forward-deployed engineering roles.';
 
     return (
         <div className="mo mo-home">

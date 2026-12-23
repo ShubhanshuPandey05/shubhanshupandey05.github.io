@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { Link, useLocation } from 'react-router-dom';
 import { FiMoon, FiSun, FiVolume2, FiVolumeX } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
+import { role } from '../data/content';
 import { depthStore, useDepth } from './depth';
 import { fmtDepth, fmtLight, fmtPressure, fmtTemp, zoneAt } from './lib';
 import { sound } from './sound';
@@ -112,7 +113,7 @@ const TopBar = ({ home, depth: fixedDepth }) => {
                     <Mark />
                     <span className="fx-bar__name">
                         Shubhanshu Pandey
-                        <small>Backend engineer</small>
+                        <small>{role}</small>
                     </span>
                 </Link>
 

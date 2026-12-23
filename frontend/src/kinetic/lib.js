@@ -1,4 +1,5 @@
 import { createElement, useEffect, useState, useSyncExternalStore } from 'react';
+import { siteTitle } from '../data/content';
 
 /* Small, dependency-free helpers shared by every Kinetic page. */
 
@@ -33,7 +34,7 @@ export const useStage = () => {
 
 export const useTitle = (title) => {
     useEffect(() => {
-        document.title = title ? `${title} · Shubhanshu Pandey` : 'Shubhanshu Pandey · Backend Engineer';
+        document.title = title ? `${title} · Shubhanshu Pandey` : siteTitle;
     }, [title]);
 };
 
@@ -100,7 +101,7 @@ export const statementParts = (statement = '') => {
     const lead = (firstMark > 0 ? statement.slice(0, firstMark) : statement).trim();
     const tail = lastEnd > 0 ? statement.slice(lastEnd).replace(/^[\s,]+/, '').trim() : '';
     return {
-        lead: lead || 'I build the backends nobody sees:',
+        lead: lead || 'I build software end to end:',
         words: words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)),
         tail,
     };

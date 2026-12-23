@@ -1,8 +1,22 @@
 import express from 'express';
 import Skill from '../models/Skill.js';
 import authMiddleware from '../middleware/authMiddleware.js';
+import { skillKey } from '../services/resumeSync.js';
 
 const router = express.Router();
+
+// Refuses a second entry for a skill that is already listed, such as "NodeJS" next to
+// "Node.js", which would show twice on the site.
+const refuseRepeat = async (req, res, next) => {
+    try {
+        const key = skillKey(req.body?.name);
+        const listed = key && (await Skill.find()).find((s) => skillKey(s.name) === key && String(s._id) !== req.params.id);
+        if (listed) return res.status(409).json({ message: `${listed.name} is already listed under ${listed.category}.` });
+        next();
+    } catch (error) {
+        res.status(500).json({ message: 'Server error.', error: error.message });
+    }
+};
 
 // GET /api/skills — public
 router.get('/', async (req, res) => {
@@ -15,7 +29,7 @@ router.get('/', async (req, res) => {
 });
 
 // POST /api/skills — admin only
-router.post('/', authMiddleware, async (req, res) => {
+router.post('/', authMiddleware, refuseRepeat, async (req, res) => {
     try {
         const skill = await Skill.create(req.body);
         res.status(201).json(skill);
@@ -25,7 +39,7 @@ router.post('/', authMiddleware, async (req, res) => {
 });
 
 // PUT /api/skills/:id — admin only
-router.put('/:id', authMiddleware, async (req, res) => {
+router.put('/:id', authMiddleware, refuseRepeat, async (req, res) => {
     try {
         const skill = await Skill.findByIdAndUpdate(req.params.id, req.body, {
             new: true,

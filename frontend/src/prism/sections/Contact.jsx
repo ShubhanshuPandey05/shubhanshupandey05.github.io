@@ -88,7 +88,7 @@ const Contact = ({ profile, socials, n }) => {
             </div>
             <div className="pr-wrap pr-contact__body">
                 <p className="pr-contact__lede" data-rv="rise">
-                    Open to backend and forward-deployed engineering roles. Email is the quickest way to reach me.
+                    Open to software and forward-deployed engineering roles. Email is the quickest way to reach me.
                 </p>
                 <div className="pr-contact__ctas" data-rv="rise" style={{ '--d': 1 }}>
                     <Glass as="a" tone="ink" href={`mailto:${profile.email}`}>

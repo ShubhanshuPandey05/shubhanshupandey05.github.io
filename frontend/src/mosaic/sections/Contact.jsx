@@ -33,7 +33,7 @@ const Contact = ({ email, socials, n, lede }) => {
                     </div>
                     <Sticker text="SAY HELLO ✦ OPEN TO WORK ✦" arrow="sw" className="mo-sticker--contact" />
                     <h2 id="contact-title" className="mo-contact__title">
-                        Got a backend that needs <em>building?</em>
+                        Got something that needs <em>building?</em>
                     </h2>
                     <div className="mo-contact__grid">
                         <p className="mo-contact__lede">{lede}</p>

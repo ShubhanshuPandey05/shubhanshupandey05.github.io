@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { role } from '../data/content';
 import { gsap, lockScroll } from './motion';
 import { finishIntro, store } from './store';
 
@@ -9,7 +10,7 @@ import { finishIntro, store } from './store';
  * the window opens on the portrait, the count runs underneath, and the hero sets its
  * type as the window takes over the screen. A click, a key or the wheel hurries it along.
  */
-const WORDS = ['APIs', 'Queues', 'Scrapers', 'Real-time pipes', 'Backends'];
+const WORDS = ['Web apps', 'Mobile apps', 'APIs', 'Voice AI', 'Software'];
 
 const hole = (x, y, w, h) =>
     `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${x}px ${y}px, ${x + w}px ${y}px, ${x + w}px ${y + h}px, ${x}px ${y + h}px, ${x}px ${y}px)`;
@@ -126,7 +127,7 @@ const Preloader = ({ words = WORDS }) => {
                     <span>Shubhanshu Pandey</span>
                 </p>
                 <p className="kn-pre__line">
-                    <span>Backend engineer, Surat</span>
+                    <span>{role}, Surat</span>
                 </p>
                 <p className="kn-pre__line kn-pre__line--end">
                     <span>Portfolio ’26</span>
