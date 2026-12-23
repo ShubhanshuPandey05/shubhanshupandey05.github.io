@@ -35,7 +35,7 @@ const Work = ({ projects, githubUrl }) => (
             <h2 className="sp-h2">
                 Things I built. <em>Go ahead, touch them.</em>
             </h2>
-            <p className="sp-lead">Each one is a backend doing heavy lifting behind a simple surface. The demos are playable.</p>
+            <p className="sp-lead">Each one does a lot of heavy lifting behind a simple surface. The demos are playable.</p>
         </div>
         <div className="sp-work__list">
             {projects.map((p, i) => {

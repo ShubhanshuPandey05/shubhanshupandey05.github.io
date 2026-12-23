@@ -84,7 +84,7 @@ const Terminal = ({ data }) => {
                             ['contact', 'how to reach me'],
                             ['resume', 'open my résumé'],
                             ['ping', 'check I’m alive'],
-                            ['joke', 'backend humour'],
+                            ['joke', 'engineering humour'],
                             ['clear', 'clean the screen'],
                             ['history', 'what you typed'],
                         ].map(([c, d]) => (
@@ -100,7 +100,7 @@ const Terminal = ({ data }) => {
         about: () =>
             print(
                 `${profile.name}: ${profile.title.toLowerCase()} in ${profile.location}.`,
-                'Node.js and Python, Postgres and Mongo, Redis and BullMQ, and the unglamorous parts in between: retries, idempotency, caching and Nginx configs.'
+                'Python and Node.js, React and Flutter, Postgres and Mongo, and the unglamorous parts in between: retries, caching, deploys and Nginx configs.'
             ),
         experience: () =>
             print(

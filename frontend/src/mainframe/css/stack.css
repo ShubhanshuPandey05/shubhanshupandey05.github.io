@@ -1,0 +1,322 @@
+/* SP-505: the annunciator. */
+
+.mf-stack__main {
+    display: grid;
+    grid-template-columns: minmax(390px, 0.44fr) minmax(0, 1fr);
+    gap: clamp(24px, 3.2vw, 60px);
+}
+.mf-stack__side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+}
+.mf-stack__side .mf-title {
+    font-size: clamp(2.4rem, 4vw, 4.2rem);
+}
+.mf-stack__copy {
+    max-width: 25em;
+    margin-top: 14px;
+    font-size: 17px;
+    line-height: 1.46;
+}
+
+/* ---------- The selector ---------- */
+
+.mf-rotary {
+    --r: 96px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 262px;
+}
+.mf-rotary__at {
+    position: absolute;
+    left: calc(50% + var(--x) * var(--r));
+    top: calc(50% + var(--y) * var(--r));
+    padding: 6px 7px;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.12;
+    text-align: left;
+    text-shadow: 0 1px 0 var(--cut);
+    cursor: pointer;
+    transform: translate(var(--anchor), -50%);
+}
+/* A long name takes a second line, clear of the lamp in front of it. */
+.mf-rotary__at:not([style*='--anchor: -50%']) {
+    width: max-content;
+    max-width: 9.2em;
+    padding-left: 22px;
+    text-indent: -15px;
+}
+.mf-rotary__at.is-on {
+    color: var(--ink);
+    font-weight: 750;
+}
+.mf-rotary__at::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: color-mix(in srgb, rgb(var(--lit)) 36%, #4a463a);
+    box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.5);
+    vertical-align: 1px;
+}
+.mf-rotary__at.is-on::before {
+    background: rgb(var(--lit));
+    box-shadow:
+        0 0 0 1px rgb(0 0 0 / 0.45),
+        0 0 8px 1px rgb(var(--lit) / 0.9);
+}
+@media (hover: hover) {
+    .mf-rotary__at:hover {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+}
+
+/* ---------- The windows ---------- */
+
+.mf-wall {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.mf-windows {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(106px, 8vw, 150px), 1fr));
+    grid-auto-rows: minmax(52px, 1fr);
+    gap: 4px;
+    padding: 12px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #20252300, #0000), linear-gradient(180deg, #262b28, #151917);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.2),
+        inset 0 0 0 1px #000,
+        0 1px 0 var(--edge-hi),
+        0 10px 18px rgb(0 0 0 / 0.32);
+}
+.mf-window {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 5px 7px 6px;
+    border-radius: 3px;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 34%),
+        color-mix(in srgb, rgb(var(--lit)) 10%, #5a5c53);
+    color: #171b18;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.12;
+    text-align: center;
+    box-shadow:
+        inset 0 0 0 1px rgb(0 0 0 / 0.55),
+        inset 0 2px 0 rgb(255 255 255 / 0.1),
+        0 0 0 1px #090b0a;
+    transition:
+        background 0.13s linear,
+        box-shadow 0.13s linear;
+    transition-delay: calc(var(--i) * 9ms);
+}
+.mf-window span {
+    position: relative;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    text-wrap: balance;
+}
+.mf-window.is-lit {
+    background:
+        radial-gradient(80% 110% at 50% 46%, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.12) 62%, transparent 90%),
+        rgb(var(--lit));
+    box-shadow:
+        inset 0 0 0 1px rgb(0 0 0 / 0.4),
+        inset 0 2px 0 rgb(255 255 255 / 0.45),
+        0 0 0 1px #090b0a,
+        0 0 calc(10px + var(--spill) * 8px) rgb(var(--lit) / 0.5);
+}
+.mf-window:not(.is-lit) span {
+    opacity: 0.86;
+}
+/* A new lamp flashes until somebody has had time to see it. */
+.mf-window.is-new {
+    animation: mf-alarm 0.24s steps(2, jump-none) 4 alternate;
+}
+@keyframes mf-alarm {
+    from {
+        filter: brightness(0.42);
+    }
+    to {
+        filter: brightness(1.12);
+    }
+}
+.mf-windows.is-test .mf-window {
+    transition-delay: calc(var(--i) * 16ms);
+}
+html:not(.light) .mf-window:not(.is-lit) {
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 34%),
+        color-mix(in srgb, rgb(var(--lit)) 7%, #2b2d28);
+    color: #a3a695;
+}
+
+.mf-wall__desk {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+}
+.mf-wall__status {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 16px;
+    border-radius: 6px;
+    background: #0a0d0b;
+    color: #f0ead6;
+    font-size: 16px;
+    font-weight: 550;
+    line-height: 1.25;
+    box-shadow:
+        inset 0 2px 5px #000,
+        0 1px 0 var(--edge-hi);
+}
+.mf-wall__test.mf-key {
+    height: 50px;
+}
+.mf-wall__tapes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.mf-wall__tapes .mf-label {
+    margin-right: 6px;
+}
+.mf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 38px;
+    padding: 0 14px 3px 11px;
+    border: 0;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #faf6e9, #e9e2cd 30%, #dfd7bf);
+    color: #18211b;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow:
+        inset 0 1px 0 #fff,
+        inset 0 -3px 0 #b3aa8d,
+        0 0 0 1px rgb(0 0 0 / 0.7),
+        0 2px 3px rgb(0 0 0 / 0.36);
+    -webkit-tap-highlight-color: transparent;
+}
+.mf-chip i {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    background: var(--shell);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.4),
+        inset 0 0 0 1px rgb(0 0 0 / 0.35);
+}
+.mf-chip.is-on,
+.mf-chip:active {
+    padding-bottom: 1px;
+    background: linear-gradient(180deg, var(--shell), var(--shell-hi));
+    box-shadow:
+        inset 0 3px 6px rgb(0 0 0 / 0.35),
+        0 0 0 1px rgb(0 0 0 / 0.7);
+    transform: translateY(1px);
+}
+html:not(.light) .mf-chip:not(.is-on) {
+    background: linear-gradient(180deg, #4b4839, #38362b 30%, #312f25);
+    color: #efe9d5;
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.18),
+        inset 0 -3px 0 #1a190f,
+        0 0 0 1px #000;
+}
+
+@media (max-width: 1400px) {
+    .mf-windows {
+        grid-auto-rows: minmax(44px, 1fr);
+    }
+}
+@media (max-width: 1080px) {
+    .mf-stack__main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (min-width: 701px) and (max-width: 1080px) {
+    /* The words and the dial side by side, over the wall. */
+    .mf-stack__side {
+        flex-direction: row;
+        align-items: center;
+    }
+    .mf-rotary {
+        flex: 0 0 390px;
+        margin-right: 12px;
+    }
+}
+@media (max-width: 560px) {
+    /* No room for a dial and its labels: the positions become keys. */
+    .mf-rotary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        height: auto;
+        place-items: stretch;
+    }
+    .mf-rotary .mf-knob {
+        display: none;
+    }
+    .mf-rotary__at,
+    .mf-rotary__at:not([style*='--anchor: -50%']) {
+        position: static;
+        width: auto;
+        max-width: none;
+        padding: 12px 10px;
+        text-indent: 0;
+        border-radius: 6px;
+        background: rgb(255 255 255 / 0.28);
+        box-shadow: inset 0 0 0 1.5px var(--ink);
+        text-align: left;
+        white-space: normal;
+        transform: none;
+    }
+    html:not(.light) .mf-rotary__at {
+        background: rgb(255 255 255 / 0.04);
+    }
+    html .mf-rotary__at.is-on {
+        background: var(--ink);
+        color: var(--cream-hi);
+        text-shadow: none;
+    }
+    .mf-windows {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 8px;
+    }
+    .mf-window {
+        padding-inline: 4px;
+        font-size: 13px;
+    }
+    .mf-wall__desk {
+        flex-direction: column;
+    }
+}
+@media (max-width: 356px) {
+    .mf-windows {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

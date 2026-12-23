@@ -2,12 +2,12 @@ import About from '../models/About.js';
 import { resume, resumeUrl, version } from '../data/resume.js';
 import { applyResume } from './resumeSync.js';
 
-// Applies the résumé bundled in data/resume.js once per version, on start-up.
+// Applies the résumé bundled in data/resume.js once per version (see siteUpdates.js).
 // About.bundledResume remembers the version applied, so a résumé uploaded in the CMS
 // later is never overwritten by this one.
 export const applyBundledResume = async () => {
     const about = (await About.findOne()) || (await About.create({}));
-    if (about.bundledResume === version) return { applied: false };
+    if (about.bundledResume === version) return;
 
     const result = await applyResume(resume);
     const now = new Date();
@@ -27,5 +27,4 @@ export const applyBundledResume = async () => {
         },
     };
     await about.save();
-    return { applied: true, result };
 };

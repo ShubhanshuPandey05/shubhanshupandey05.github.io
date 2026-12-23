@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FiArrowUp, FiArrowUpRight, FiCheck, FiCopy, FiGithub, FiLink, FiLinkedin, FiMail, FiTwitter } from 'react-icons/fi';
 import { SiLeetcode } from 'react-icons/si';
 import { Isobath, SectionHead } from './Head';
+import { role } from '../../data/content';
 import { isobaths } from '../art/contours';
 import { FLOOR, ZONES, fmtInt, fmtPressure, fmtTemp, reducedMotion, useSeen } from '../lib';
 
@@ -99,8 +100,8 @@ const Contact = ({ email, socials, n, depth }) => {
                         <span>No sunlight</span>
                     </p>
                     <p>
-                        Hiring for a backend role, or need a system built? Write to me. Almost all of the internet’s traffic between
-                        continents runs through cables like the one below, lying on the sea floor. Backends, all the way down.
+                        Hiring a software engineer, or need something built? Write to me. Almost all of the internet’s traffic
+                        between continents runs through cables like the one below, lying on the sea floor. Your email might, too.
                     </p>
                 </SectionHead>
 
@@ -143,7 +144,7 @@ const Contact = ({ email, socials, n, depth }) => {
                 <div className="fx-wrap fx-footer__row">
                     <p>
                         © {new Date().getFullYear()} Shubhanshu Pandey
-                        <span>Backend engineer in Surat, India</span>
+                        <span>{role} in Surat, India</span>
                     </p>
                     <button type="button" className="fx-btn fx-btn--line fx-footer__up" onClick={resurface}>
                         Back to the surface <FiArrowUp aria-hidden="true" />

@@ -170,7 +170,7 @@ const Hero = ({ profile, preface }) => {
             <div className="pr-wrap pr-hero__inner">
                 <div className="pr-hero__top">
                     <p className="pr-hero__status pr-hero__in" style={{ '--d': 0 }}>
-                        <span className="pr-live" aria-hidden="true" /> Open to backend roles
+                        <span className="pr-live" aria-hidden="true" /> Open to engineering roles
                     </p>
                     <p className="pr-hero__where pr-hero__in" style={{ '--d': 1 }}>
                         {profile.title}

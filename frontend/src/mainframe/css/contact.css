@@ -1,0 +1,533 @@
+/* SP-707, the transmitter; SP-808, the power supply; and what happens when it is pulled. */
+
+.mf-contact__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 76px);
+}
+.mf-contact__say {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+}
+.mf-contact .mf-title {
+    font-size: clamp(2.6rem, 5.4vw, 5.6rem);
+}
+.mf-contact__copy {
+    max-width: 31em;
+    font-size: clamp(1.06rem, 1.3vw, 1.3rem);
+    font-weight: 500;
+    line-height: 1.42;
+}
+.mf-contact__mail {
+    font-size: clamp(1.25rem, 2.05vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.15;
+}
+.mf-contact__mail a {
+    overflow-wrap: anywhere;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+}
+.mf-contact__keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.mf-contact__keys .mf-key {
+    height: 52px;
+}
+.mf-contact__keys .mf-key__cap {
+    padding-inline: 17px;
+    font-size: 16px;
+}
+
+/* ---------- The clock ---------- */
+
+.mf-clock {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: auto;
+}
+.mf-clock svg {
+    width: 82px;
+    flex: none;
+    filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.4));
+}
+.mf-clock__case {
+    fill: #1b1e1c;
+    stroke: rgb(255 255 255 / 0.3);
+}
+.mf-clock__face {
+    fill: #f6edd0;
+}
+.mf-clock line {
+    stroke: #1b221d;
+    stroke-linecap: round;
+}
+.mf-clock__pin {
+    fill: #cf3a20;
+}
+html:not(.light) .mf-clock__face {
+    fill: #ffdf9a;
+}
+.mf-clock p {
+    max-width: 17em;
+    font-size: 16.5px;
+    line-height: 1.36;
+}
+.mf-clock b {
+    display: block;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- The liquid crystal ---------- */
+
+.mf-sender {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: clamp(14px, 1.6vw, 24px);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #343a37, #212523 7%, #181b1a 70%, #111312);
+    --ink: var(--ivory);
+    --cut: rgb(0 0 0 / 0.6);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.3),
+        inset 0 0 0 1px #000,
+        0 0 0 3px rgb(0 0 0 / 0.14),
+        0 14px 26px rgb(0 0 0 / 0.4);
+}
+.mf-lcd {
+    --px: #1c2a1c;
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 238px;
+    padding: 16px 20px 14px;
+    border-radius: 9px;
+    background: linear-gradient(160deg, #b7c4a4, #a3b18f 60%, #98a785);
+    color: var(--px);
+    font-family: var(--dots);
+    font-weight: 900;
+    cursor: text;
+    box-shadow:
+        inset 0 5px 12px rgb(20 30 10 / 0.5),
+        inset 0 0 0 1px rgb(0 0 0 / 0.6),
+        0 0 0 5px #0d0f0e,
+        0 0 0 6px rgb(255 255 255 / 0.16);
+}
+.mf-lcd::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(114deg, rgb(255 255 255 / 0.26) 0 20%, transparent 20.5% 64%, rgb(255 255 255 / 0.1) 64.5% 72%, transparent 72.5%);
+    pointer-events: none;
+}
+.mf-lcd:focus-within {
+    outline: 3px solid var(--yellow);
+    outline-offset: 8px;
+}
+.mf-lcd:not(.is-on) .mf-lcd__top,
+.mf-lcd:not(.is-on) .mf-lcd__text {
+    opacity: 0.1;
+}
+.mf-lcd__top {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 5px;
+    border-bottom: 2px dotted rgb(28 42 28 / 0.6);
+    font-size: 18px;
+    line-height: 1.2;
+}
+.mf-lcd__text {
+    display: block;
+    flex: 1;
+    width: 100%;
+    padding: 0;
+    resize: none;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    caret-color: var(--px);
+    font-family: inherit;
+    font-size: clamp(1.35rem, 1.9vw, 1.9rem);
+    font-weight: 900;
+    line-height: 1.16;
+    /* The pixels float a little above the reflector. */
+    text-shadow: 2px 3px 0 rgb(28 42 28 / 0.17);
+}
+.mf .mf-lcd__text:focus-visible {
+    outline: 0;
+}
+.mf-lcd__text::placeholder {
+    color: rgb(28 42 28 / 0.58);
+    opacity: 1;
+}
+/* With the room lights off, the crystal is lit from behind. */
+html:not(.light) .mf-lcd {
+    background: linear-gradient(160deg, #23322c, #1b2823);
+    --px: #0f1a16;
+    color: rgb(170 200 185 / 0.5);
+}
+html:not(.light) .mf-lcd.is-on {
+    background: radial-gradient(120% 120% at 50% 40%, #6af0df, #35c9bd 60%, #219d97);
+    color: #06201f;
+    --px: #06201f;
+    box-shadow:
+        inset 0 3px 10px rgb(0 60 55 / 0.6),
+        0 0 0 5px #0d0f0e,
+        0 0 0 6px rgb(255 255 255 / 0.1),
+        0 0 60px rgb(70 235 220 / 0.24);
+}
+html:not(.light) .mf-lcd__text::placeholder {
+    color: rgb(6 32 31 / 0.62);
+}
+html:not(.light) .mf-lcd__top {
+    border-color: rgb(6 32 31 / 0.5);
+}
+
+/* ---------- The button and its guard ---------- */
+
+.mf-sender__desk {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(18px, 2.4vw, 40px);
+}
+.mf-guard {
+    position: relative;
+    height: clamp(132px, 11vw, 168px);
+    perspective: 760px;
+}
+.mf-guard__plate {
+    position: absolute;
+    inset: 0;
+    border-radius: 9px;
+    background:
+        linear-gradient(#efb526, #efb526) 50% 50% / calc(100% - 26px) calc(100% - 26px) no-repeat,
+        repeating-linear-gradient(-45deg, #efb526 0 13px, #17191a 13px 26px);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.4),
+        inset 0 0 0 1px rgb(0 0 0 / 0.6),
+        0 3px 6px rgb(0 0 0 / 0.5);
+}
+.mf-guard__button {
+    position: absolute;
+    inset: 22px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #f0674b, #d23e24 22%, #bd3017);
+    color: #fff6e6;
+    cursor: pointer;
+    box-shadow:
+        inset 0 2px 0 rgb(255 255 255 / 0.45),
+        inset 0 -9px 0 #8d1f0c,
+        0 0 0 3px #17191a,
+        0 5px 8px rgb(0 0 0 / 0.5);
+}
+.mf-guard__button span {
+    display: grid;
+    gap: 3px;
+    padding-bottom: 7px;
+    font-size: clamp(1.6rem, 2.3vw, 2.2rem);
+    font-weight: 750;
+    line-height: 1;
+}
+.mf-guard__button small {
+    font-size: 14px;
+    font-weight: 550;
+}
+.mf-guard__button:active,
+.mf-guard.is-sending .mf-guard__button {
+    background: linear-gradient(180deg, #ff9b80, #f2573a 30%, #d63f22);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.4),
+        inset 0 -3px 0 #8d1f0c,
+        0 0 0 3px #17191a,
+        0 0 34px rgb(255 90 50 / 0.7);
+}
+.mf-guard__button:active span,
+.mf-guard.is-sending .mf-guard__button span {
+    padding-bottom: 0;
+}
+.mf .mf-guard__button:focus-visible {
+    outline-color: #fff6e6;
+    outline-offset: 5px;
+}
+/* A clear cover on a hinge along the top edge. */
+.mf-guard__cover {
+    position: absolute;
+    inset: 8px;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    padding: 0 0 13px;
+    border: 0;
+    border-radius: 9px;
+    background:
+        linear-gradient(116deg, rgb(255 255 255 / 0.5) 0 16%, transparent 16.5% 58%, rgb(255 255 255 / 0.24) 58.5% 70%, transparent 70.5%),
+        rgb(214 60 34 / 0.3);
+    cursor: pointer;
+    transform-origin: 50% 0;
+    box-shadow:
+        inset 0 0 0 2px rgb(255 255 255 / 0.5),
+        inset 0 -12px 0 -2px rgb(255 255 255 / 0.18),
+        0 8px 14px rgb(0 0 0 / 0.34);
+    transition: transform 0.34s cubic-bezier(0.4, 0, 0.3, 1.2);
+}
+.mf-guard__cover .mf-label {
+    padding: 7px 14px 6px;
+    border-radius: 4px;
+    background: #17191a;
+    color: var(--ivory);
+}
+.mf-guard.is-open .mf-guard__cover {
+    transform: rotateX(118deg);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+}
+
+@media (max-width: 1000px) {
+    .mf-contact__main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 560px) {
+    .mf-sender__desk {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .mf-sender__meter {
+        display: none;
+    }
+    .mf-guard {
+        height: 148px;
+    }
+}
+@media (max-width: 356px) {
+    .mf-contact__mail {
+        font-size: 1.1rem;
+    }
+}
+
+/* ---------- SP-808 ---------- */
+
+.mf-power__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: clamp(24px, 4vw, 72px);
+}
+.mf-serial {
+    max-width: 560px;
+    padding: 16px 22px 17px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #252a27, #181b19);
+    color: var(--ivory);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.22),
+        inset 0 0 0 1px #000,
+        0 1px 0 var(--edge-hi),
+        0 3px 7px rgb(0 0 0 / 0.4);
+}
+.mf-serial__name {
+    padding-bottom: 9px;
+    border-bottom: 1px solid rgb(244 238 221 / 0.34);
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+.mf-serial dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 22px;
+    margin-top: 11px;
+}
+.mf-serial dl div {
+    display: flex;
+    gap: 10px;
+    font-size: 15.5px;
+    line-height: 1.3;
+}
+.mf-serial dt {
+    min-width: 58px;
+    color: rgb(244 238 221 / 0.66);
+}
+.mf-serial dd {
+    font-weight: 600;
+}
+.mf-power__keys {
+    display: grid;
+    gap: 10px;
+}
+.mf-power__keys .mf-key {
+    height: 54px;
+}
+.mf-pull button {
+    position: relative;
+    display: block;
+    width: 200px;
+    height: 200px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.mf-pull button:focus-visible {
+    border-radius: 50%;
+}
+.mf-pull svg {
+    position: absolute;
+    inset: 0;
+}
+.mf-pull text {
+    fill: var(--ink);
+    font: 700 19px var(--letter);
+    letter-spacing: 0.1em;
+    text-anchor: middle;
+    text-transform: uppercase;
+}
+.mf-pull__knob {
+    position: absolute;
+    inset: 39px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 33% 27%, #fff 0 3%, rgb(255 255 255 / 0.5) 8%, transparent 24%),
+        radial-gradient(circle at 70% 82%, rgb(255 150 110 / 0.4), transparent 32%),
+        radial-gradient(circle at 40% 34%, #f0603f, #cf3315 50%, #8a1b08 84%, #64140a);
+    box-shadow:
+        0 0 0 7px #1a1d1b,
+        0 0 0 8px rgb(255 255 255 / 0.25),
+        3px 10px 14px 6px rgb(0 0 0 / 0.4);
+    transition:
+        transform 0.22s cubic-bezier(0.3, 0, 0.3, 1.5),
+        box-shadow 0.22s;
+}
+@media (hover: hover) {
+    .mf-pull button:hover .mf-pull__knob {
+        transform: scale(1.03);
+    }
+}
+.mf-pull.is-out .mf-pull__knob {
+    transform: translate(-3px, -8px) scale(1.17);
+    box-shadow:
+        0 0 0 2px #1a1d1b,
+        20px 34px 26px 0 rgb(0 0 0 / 0.5);
+}
+
+@media (max-width: 1000px) {
+    .mf-power__main {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .mf-serial {
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 560px) {
+    .mf-power__main {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+    }
+    .mf-serial,
+    .mf-power__keys {
+        width: 100%;
+    }
+    .mf-serial dl {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 5px;
+    }
+}
+
+/* ---------- Lights out ---------- */
+
+.mf-blackout {
+    position: fixed;
+    inset: 0;
+    z-index: 75;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow: auto;
+    background: rgb(2 3 3 / 0.965);
+    color: #d9dccb;
+    animation: mf-out 0.2s steps(3) both;
+    --edge-hi: rgb(255 255 255 / 0.1);
+}
+@keyframes mf-out {
+    from {
+        background: rgb(2 3 3 / 0);
+    }
+}
+/* The picture collapses the way a tube does. */
+.mf-blackout__beam {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100vw;
+    height: 3px;
+    border-radius: 3px;
+    background: #f3fff9;
+    box-shadow: 0 0 40px 8px rgb(190 255 235 / 0.7);
+    transform: translate(-50%, -50%) scaleX(0);
+    animation: mf-collapse 0.62s cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+@keyframes mf-collapse {
+    0% {
+        transform: translate(-50%, -50%) scale(1, 60);
+        opacity: 0;
+    }
+    22% {
+        transform: translate(-50%, -50%) scale(1, 1);
+        opacity: 1;
+    }
+    72% {
+        transform: translate(-50%, -50%) scale(0.006, 1.2);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(0.004, 1);
+        opacity: 0;
+    }
+}
+.mf-blackout__say {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+    max-width: 35rem;
+    text-align: center;
+    animation: mf-rise 0.5s linear 0.72s both;
+}
+@keyframes mf-rise {
+    from {
+        opacity: 0;
+    }
+}
+.mf-blackout h2 {
+    font-size: clamp(2rem, 4.4vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+}
+.mf-blackout p {
+    font-size: 18px;
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+@media (max-width: 560px) {
+    .mf-blackout .mf-well {
+        flex-direction: column;
+        width: 100%;
+    }
+}

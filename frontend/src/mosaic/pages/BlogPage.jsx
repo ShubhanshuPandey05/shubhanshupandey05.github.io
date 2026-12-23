@@ -25,7 +25,7 @@ const BlogPage = () => {
     return (
         <Page>
             <PageHead label="Notes" title="Write-ups from the work.">
-                <p>Queues, scrapers, real-time systems and the occasional production fire, written down so the next one goes faster.</p>
+                <p>Apps, APIs, voice AI and the occasional production fire, written down so the next one goes faster.</p>
             </PageHead>
             {loading ? (
                 <p className="mo-status-line">

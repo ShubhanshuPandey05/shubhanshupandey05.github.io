@@ -1,0 +1,553 @@
+/* The hardware: screws, lamps, keys, toggles, knobs, meters. */
+
+/* ---------- Screws ---------- */
+
+.mf-screw {
+    display: inline-grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #f4f6f3, #b9c0bb 38%, #79827d 78%, #59615d);
+    box-shadow:
+        0 0 0 1px rgb(0 0 0 / 0.55),
+        0 0 0 3px rgb(0 0 0 / 0.13),
+        0 2px 3px rgb(0 0 0 / 0.45);
+}
+.mf-screw i {
+    width: 13px;
+    height: 2.5px;
+    border-radius: 1px;
+    background: linear-gradient(180deg, #141816, #3f4743);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+    transform: rotate(var(--turn));
+}
+html:not(.light) .mf-screw {
+    background: radial-gradient(circle at 34% 28%, #6d7772, #3d4541 40%, #1f2522 80%);
+}
+html:not(.light) .mf-screw i {
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+/* ---------- Lamps ---------- */
+
+.mf-lamp {
+    --lit: 255 176 46;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+.mf-lamp[data-lamp='red'] {
+    --lit: 255 70 40;
+}
+.mf-lamp[data-lamp='orange'] {
+    --lit: 255 132 38;
+}
+.mf-lamp[data-lamp='green'] {
+    --lit: 76 226 130;
+}
+.mf-lamp[data-lamp='blue'] {
+    --lit: 86 178 255;
+}
+.mf-lamp[data-lamp='white'] {
+    --lit: 255 240 205;
+}
+.mf-lamp__jewel {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.5), transparent 26%),
+        radial-gradient(circle at 50% 55%, rgb(var(--lit) / 0.42), rgb(var(--lit) / 0.16)),
+        #2b2f2c;
+    box-shadow:
+        0 0 0 2px #1a1d1b,
+        0 0 0 4px #b8bfba,
+        0 0 0 5px rgb(0 0 0 / 0.55),
+        0 3px 5px 3px rgb(0 0 0 / 0.28),
+        inset 0 -3px 5px rgb(0 0 0 / 0.5);
+    transition: background 0.18s;
+}
+.mf-lamp--s .mf-lamp__jewel {
+    width: 12px;
+    height: 12px;
+    box-shadow:
+        0 0 0 2px #1a1d1b,
+        0 0 0 3px #a9b1ac,
+        inset 0 -2px 3px rgb(0 0 0 / 0.5);
+}
+.mf-lamp__jewel::after {
+    content: '';
+    position: absolute;
+    inset: -130%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(var(--lit) / 0.55), rgb(var(--lit) / 0.16) 34%, transparent 66%);
+    opacity: 0;
+    transition: opacity 0.16s;
+    pointer-events: none;
+}
+.mf-lamp.is-on .mf-lamp__jewel {
+    background:
+        radial-gradient(circle at 38% 32%, #fff, transparent 24%),
+        radial-gradient(circle, rgb(255 255 255 / 0.85), rgb(var(--lit)) 46%, rgb(var(--lit) / 0.75));
+}
+.mf-lamp.is-on .mf-lamp__jewel::after {
+    opacity: 0.55;
+}
+html:not(.light) .mf-lamp.is-on .mf-lamp__jewel::after {
+    opacity: 1;
+}
+.mf-lamp.is-blink .mf-lamp__jewel {
+    animation: mf-blink 0.9s steps(2, jump-none) infinite;
+}
+@keyframes mf-blink {
+    to {
+        filter: brightness(0.35);
+    }
+}
+
+/* ---------- Keys ---------- */
+
+.mf-well {
+    display: inline-flex;
+    gap: 7px;
+    padding: 7px;
+    border-radius: 11px;
+    background: #0c0f0d;
+    box-shadow:
+        inset 0 3px 6px #000,
+        inset 0 0 0 1px rgb(0 0 0 / 0.8),
+        0 1px 0 var(--edge-hi),
+        0 -1px 0 rgb(0 0 0 / 0.2);
+}
+.mf-key {
+    --k: #e9e2cd;
+    --k-hi: #fbf7ea;
+    --k-lo: #ddd4bb;
+    --k-side: #aca285;
+    --k-ink: #18211b;
+    position: relative;
+    display: inline-flex;
+    height: 60px;
+    padding: 0 0 6px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--k-side);
+    color: var(--k-ink);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow:
+        inset 0 -1px 0 rgb(0 0 0 / 0.35),
+        0 0 0 1px rgb(0 0 0 / 0.75),
+        0 3px 4px rgb(0 0 0 / 0.5);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: padding 0.05s;
+}
+.mf-key__cap {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    padding: 0 22px;
+    border-radius: 6px 6px 7px 7px;
+    background: linear-gradient(180deg, var(--k-hi), var(--k) 26%, var(--k-lo));
+    box-shadow:
+        inset 0 1.5px 0 rgb(255 255 255 / 0.85),
+        inset 1px 0 0 rgb(255 255 255 / 0.35),
+        inset -1px 0 0 rgb(0 0 0 / 0.08),
+        0 1px 0 rgb(255 255 255 / 0.28);
+    transition: transform 0.05s;
+}
+.mf-key:active,
+.mf-key.is-down {
+    padding: 5px 0 1px;
+}
+.mf-key:active .mf-key__cap,
+.mf-key.is-down .mf-key__cap {
+    background: linear-gradient(180deg, var(--k-lo), var(--k) 40%, var(--k));
+}
+.mf-key--red {
+    --k: #d23e24;
+    --k-hi: #ec6248;
+    --k-lo: #bf3218;
+    --k-side: #7d1c0b;
+    --k-ink: #fff6e6;
+}
+.mf-key--red .mf-key__cap {
+    box-shadow:
+        inset 0 1.5px 0 rgb(255 255 255 / 0.42),
+        inset 1px 0 0 rgb(255 255 255 / 0.14),
+        0 1px 0 rgb(255 255 255 / 0.18);
+}
+.mf-key--black {
+    --k: #2a2e2b;
+    --k-hi: #434946;
+    --k-lo: #212422;
+    --k-side: #0e100f;
+    --k-ink: var(--ivory);
+}
+.mf-key--black .mf-key__cap {
+    box-shadow:
+        inset 0 1.5px 0 rgb(255 255 255 / 0.25),
+        0 1px 0 rgb(255 255 255 / 0.1);
+}
+.mf-key--yellow {
+    --k: #efb526;
+    --k-hi: #ffd462;
+    --k-lo: #e0a313;
+    --k-side: #9a6d06;
+}
+@media (hover: hover) {
+    .mf-key:hover .mf-key__cap {
+        filter: brightness(1.045);
+    }
+}
+.mf-key:disabled {
+    cursor: default;
+}
+.mf-key:disabled .mf-key__cap {
+    opacity: 0.55;
+}
+html:not(.light) .mf-key--cream {
+    --k: #cfc8b1;
+    --k-hi: #dfd9c4;
+    --k-lo: #bdb59b;
+    --k-side: #6e6750;
+}
+html:not(.light) .mf-key--cream .mf-key__cap {
+    box-shadow:
+        inset 0 1.5px 0 rgb(255 255 255 / 0.4),
+        0 1px 0 rgb(255 255 255 / 0.1);
+}
+
+.mf-arrow {
+    width: 1.05em;
+    height: 1.05em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.mf-arrow--down {
+    transform: rotate(90deg);
+}
+.mf-arrow--up {
+    transform: rotate(-90deg);
+}
+.mf-arrow--left {
+    transform: rotate(180deg);
+}
+.mf-arrow--out {
+    transform: rotate(-45deg);
+}
+
+/* ---------- Bat-handle toggles ---------- */
+
+.mf-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.mf-toggle__pos {
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 0 var(--cut);
+}
+.mf-toggle__body {
+    position: relative;
+    display: block;
+    width: 44px;
+    height: 64px;
+    flex: none;
+}
+.mf-toggle--s .mf-toggle__body {
+    width: 33px;
+    height: 48px;
+}
+.mf-toggle__base {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
+}
+.mf-toggle__nut {
+    fill: #a9b2ad;
+    stroke: #d9dfda;
+    stroke-width: 1.2;
+}
+.mf-toggle__ring {
+    fill: #7d8782;
+    stroke: #59625e;
+    stroke-width: 1;
+}
+.mf-toggle__hole {
+    fill: #0a0c0b;
+}
+html:not(.light) .mf-toggle__nut {
+    fill: #5d6763;
+    stroke: #87918c;
+}
+html:not(.light) .mf-toggle__ring {
+    fill: #454e4a;
+}
+/* The bat: hinged in the middle, so throwing it is a flip through the plane of the panel. */
+.mf-toggle__bat {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transition: transform 0.09s cubic-bezier(0.5, 0, 0.6, 1);
+    transform: scaleY(-1);
+}
+.mf-toggle.is-on .mf-toggle__bat {
+    transform: scaleY(1);
+}
+.mf-toggle__bat i {
+    position: absolute;
+    left: -5.5px;
+    bottom: -3px;
+    width: 11px;
+    height: 32px;
+    background: linear-gradient(90deg, #8a938e, #f6f8f5 30%, #c9d0cb 55%, #6b7570);
+    border-radius: 6px 6px 3px 3px / 7px 7px 3px 3px;
+    clip-path: polygon(0 0, 100% 0, 76% 100%, 24% 100%);
+}
+.mf-toggle--s .mf-toggle__bat i {
+    left: -4.5px;
+    width: 9px;
+    height: 24px;
+}
+.mf-toggle__bat::after {
+    content: '';
+    position: absolute;
+    left: -7px;
+    bottom: 18px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #fff, #cfd6d1 36%, #78827d 80%);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+.mf-toggle--s .mf-toggle__bat::after {
+    left: -5.5px;
+    bottom: 14px;
+    width: 11px;
+    height: 11px;
+}
+
+/* ---------- Knobs ---------- */
+
+.mf-knob {
+    --size: 78px;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: calc(var(--size) + 34px);
+    height: calc(var(--size) + 34px);
+}
+.mf-knob--s {
+    --size: 54px;
+    width: calc(var(--size) + 26px);
+    height: calc(var(--size) + 26px);
+}
+.mf-knob--l {
+    --size: 116px;
+    width: calc(var(--size) + 46px);
+    height: calc(var(--size) + 46px);
+}
+.mf-knob__scale {
+    position: absolute;
+    inset: 0;
+}
+.mf-knob__scale i {
+    position: absolute;
+    left: calc(50% - 1px);
+    top: 2px;
+    width: 2px;
+    height: 9px;
+    border-radius: 1px;
+    background: var(--ink);
+    transform-origin: 50% calc((var(--size) + 34px) / 2 - 2px);
+    transform: rotate(var(--a));
+}
+.mf-knob--s .mf-knob__scale i {
+    height: 7px;
+    transform-origin: 50% calc((var(--size) + 26px) / 2 - 2px);
+}
+.mf-knob--l .mf-knob__scale i {
+    height: 11px;
+    transform-origin: 50% calc((var(--size) + 46px) / 2 - 2px);
+}
+.mf-knob__grip {
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+    box-shadow:
+        0 2px 3px rgb(0 0 0 / 0.6),
+        5px 11px 16px rgb(0 0 0 / 0.42);
+}
+.mf-knob__grip:focus-visible {
+    border-radius: 50%;
+}
+.mf-knob__grip.is-held {
+    cursor: grabbing;
+}
+/* The skirt turns; the light on the cap does not. */
+.mf-knob__skirt {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        repeating-conic-gradient(from 0deg, #0c0e0d 0 7.5deg, #333835 7.5deg 9deg, #1d201e 9deg 15deg);
+    box-shadow: inset 0 0 0 1px #000;
+}
+.mf-knob__skirt i {
+    position: absolute;
+    left: calc(50% - 1.5px);
+    top: 3%;
+    width: 3px;
+    height: 17%;
+    border-radius: 2px;
+    background: var(--ivory);
+}
+.mf-knob__cap {
+    position: absolute;
+    inset: 16%;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 50% 50%, transparent 58%, rgb(0 0 0 / 0.35)),
+        conic-gradient(from 20deg, #eef1ed, #98a29d 12%, #d6dcd7 22%, #7f8984 34%, #c9d0cb 47%, #f4f6f3 54%, #97a19c 64%, #d2d8d3 74%, #7d8782 86%, #eef1ed);
+    box-shadow:
+        inset 0 1px 1px rgb(255 255 255 / 0.8),
+        0 0 0 1.5px #0b0d0c,
+        0 1px 3px rgb(0 0 0 / 0.8);
+    pointer-events: none;
+}
+.mf-knob__grip::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.22), transparent 42%, rgb(0 0 0 / 0.36));
+    pointer-events: none;
+}
+html:not(.light) .mf-knob__cap {
+    filter: brightness(0.55);
+}
+
+/* ---------- Meters ---------- */
+
+.mf-meter {
+    display: block;
+}
+.mf-meter svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.45)) drop-shadow(0 10px 14px rgb(0 0 0 / 0.25));
+}
+.mf-meter__case {
+    fill: #202422;
+    stroke: #000;
+}
+.mf-meter__face {
+    fill: #dcd3b8;
+    transition: fill 0.25s;
+}
+.mf-meter.is-lit .mf-meter__face {
+    fill: #f6edd0;
+}
+.mf-meter__arc {
+    fill: none;
+    stroke: #1b221d;
+    stroke-width: 1.4;
+}
+.mf-meter__red {
+    fill: none;
+    stroke: #cf3a20;
+    stroke-width: 5;
+}
+.mf-meter__tick {
+    stroke: #1b221d;
+}
+.mf-meter__tick.is-red {
+    stroke: #b92d14;
+}
+.mf-meter__num {
+    fill: #1b221d;
+    font: 600 10.5px var(--letter);
+    text-anchor: middle;
+}
+.mf-meter__num.is-red {
+    fill: #b92d14;
+}
+.mf-meter__unit {
+    fill: #1b221d;
+    font: 700 13px var(--letter);
+    letter-spacing: 0.1em;
+    text-anchor: middle;
+}
+.mf-meter__needle {
+    stroke: #c22f15;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+.mf-meter__shadow {
+    stroke: rgb(60 40 10 / 0.26);
+    stroke-width: 2.5;
+}
+.mf-meter__glass {
+    fill: rgb(255 255 255 / 0.2);
+}
+.mf-meter__rim {
+    fill: none;
+    stroke: rgb(0 0 0 / 0.75);
+    stroke-width: 2;
+}
+.mf-meter__boss {
+    fill: #141716;
+}
+.mf-meter__label {
+    fill: var(--ivory);
+    font: 650 12.5px var(--letter);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-anchor: middle;
+}
+html:not(.light) .mf-meter__face {
+    fill: #4b4636;
+}
+html:not(.light) .mf-meter.is-lit .mf-meter__face {
+    fill: #ffdf9a;
+}
+html:not(.light) .mf-meter__glass {
+    fill: rgb(255 255 255 / 0.1);
+}
+html:not(.light) .mf-meter.is-lit svg {
+    filter: drop-shadow(0 0 26px rgb(255 190 90 / 0.34));
+}

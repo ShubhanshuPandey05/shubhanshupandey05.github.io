@@ -32,7 +32,7 @@ const ResumeViewer = () => {
                 </Link>
                 <AsciiTitle
                     text="RESUME"
-                    fill="Shubhanshu Pandey backend engineer Surat India Node.js Python PostgreSQL MongoDB Redis BullMQ AWS Docker Nginx"
+                    fill="Shubhanshu Pandey software engineer Surat India Python Node.js React Flutter PostgreSQL MongoDB Redis AWS Docker"
                     label="Résumé"
                 />
                 <div className="ax-resume__head">

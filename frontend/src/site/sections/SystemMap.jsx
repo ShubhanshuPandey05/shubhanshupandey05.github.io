@@ -262,7 +262,7 @@ const SystemMap = () => {
                     Follow a request <em>through the stack.</em>
                 </h2>
                 <p className="sp-lead">
-                    This is the shape of most backends I build. Send a request and watch where it goes. Click any box to see
+                    This is the shape of most systems I build. Send a request and watch where it goes. Click any box to see
                     what it does and where I’ve used it.
                 </p>
             </div>

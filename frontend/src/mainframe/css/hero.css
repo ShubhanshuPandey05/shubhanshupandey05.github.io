@@ -1,0 +1,357 @@
+/* The front of the machine: the split-flap board, its lever, and the visitor's meter. */
+
+.mf-hero .mf-unit__in {
+    padding-block: clamp(22px, 3vh, 34px) clamp(26px, 4vh, 44px);
+}
+.mf-hero__strip {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.mf-hero__rule {
+    flex: 1;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--ink);
+    opacity: 0.8;
+    box-shadow: 0 1px 0 var(--cut);
+}
+
+/* ---------- The board ---------- */
+
+.mf-board {
+    container-type: inline-size;
+    margin-block: clamp(14px, 2.2vh, 24px);
+}
+.mf-board__well {
+    --gap: clamp(3px, 0.62cqw, 9px);
+    --edge: clamp(8px, 1.5cqw, 22px);
+    --cw: calc((100cqw - 2 * var(--edge) - 9 * var(--gap)) / 10);
+    --ch: clamp(var(--cw) * 1.36, 23svh, var(--cw) * 1.72);
+    position: relative;
+    padding: var(--edge);
+    border-radius: clamp(8px, 1cqw, 14px);
+    background: linear-gradient(180deg, #0a0c0b, #141716);
+    box-shadow:
+        inset 0 4px 10px #000,
+        inset 0 0 0 1px #000,
+        0 0 0 3px #2a2f2c,
+        0 0 0 4px rgb(255 255 255 / 0.28),
+        0 1px 0 4px var(--edge-hi),
+        0 8px 18px rgb(0 0 0 / 0.35);
+}
+.mf-flaps {
+    position: relative;
+    height: calc(2 * var(--ch) + var(--gap));
+    column-gap: var(--gap); /* read back by the canvas, in pixels */
+}
+.mf-flaps canvas {
+    position: absolute;
+    left: -8px;
+    top: -8px;
+    width: calc(100% + 16px);
+    height: calc(100% + 16px);
+}
+.mf-board__type {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: transparent;
+    caret-color: transparent;
+    cursor: text;
+}
+.mf-board__type::selection {
+    background: transparent;
+}
+@media (hover: none), (pointer: coarse) {
+    .mf-board__type {
+        pointer-events: none;
+    }
+}
+
+/* The lever's plate takes the place of the last two cells. */
+.mf-board__bay {
+    position: absolute;
+    right: var(--edge);
+    bottom: var(--edge);
+    display: grid;
+    grid-template: 1fr auto / 1fr auto;
+    align-items: stretch;
+    gap: 6px clamp(4px, 1.4cqw, 18px);
+    width: calc(2 * var(--cw) + var(--gap));
+    height: var(--ch);
+    padding: clamp(6px, 1.1cqw, 16px) clamp(8px, 1.4cqw, 20px) clamp(6px, 0.9cqw, 13px);
+    border-radius: 5px;
+    background:
+        url(../assets/brushed.webp) 0 0 / 256px,
+        linear-gradient(160deg, #c3cac5, #97a29c 60%, #87928c);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.7),
+        inset 0 -1px 0 rgb(0 0 0 / 0.4),
+        0 2px 5px #000;
+    --ink: #141b17;
+    --cut: rgb(255 255 255 / 0.4);
+}
+html:not(.light) .mf-board__bay {
+    background:
+        url(../assets/brushed.webp) 0 0 / 256px,
+        linear-gradient(160deg, #444d49, #2f3734 60%, #272e2b);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.18),
+        0 2px 5px #000;
+    --ink: #dbe6d2;
+    --cut: rgb(0 0 0 / 0.5);
+}
+.mf-board__info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+}
+.mf-board__count {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: clamp(4px, 0.7cqw, 9px);
+}
+.mf-board__count i {
+    width: clamp(6px, 0.85cqw, 11px);
+    height: clamp(6px, 0.85cqw, 11px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 34%, #7c4a3a, #3d1d14);
+    box-shadow:
+        inset 0 1px 2px #000,
+        0 1px 0 rgb(255 255 255 / 0.4);
+}
+.mf-board__count i.is-on {
+    background: radial-gradient(circle at 42% 38%, #fff3e2, #ff7a3d 48%, #f04b1d);
+    box-shadow: 0 0 10px 2px rgb(255 100 40 / 0.65);
+}
+.mf-board__key {
+    padding: 5px 11px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #3b413e, #232725);
+    color: var(--ivory);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.25),
+        0 0 0 1px #000,
+        0 2px 2px rgb(0 0 0 / 0.4);
+}
+.mf-board__key:active {
+    transform: translateY(1px);
+}
+.mf-board__pull {
+    grid-column: 2;
+    justify-self: center;
+}
+
+/* ---------- The lever ---------- */
+
+.mf-lever {
+    position: relative;
+    width: clamp(40px, 5.8cqw, 78px);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.mf-lever:active {
+    cursor: grabbing;
+}
+.mf-lever:focus-visible {
+    border-radius: 8px;
+}
+.mf-lever__slot {
+    position: absolute;
+    inset: clamp(10px, 1.7cqw, 24px) 0;
+}
+.mf-lever__slot::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    inset-block: clamp(-10px, -0.8cqw, -4px);
+    width: clamp(9px, 1.15cqw, 15px);
+    border-radius: 99px;
+    background: linear-gradient(90deg, #000, #181b19 70%, #2c312e);
+    box-shadow:
+        inset 0 4px 5px #000,
+        0 0 0 2px rgb(0 0 0 / 0.35),
+        1px 1px 0 2px rgb(255 255 255 / 0.55);
+    transform: translateX(-50%);
+}
+.mf-lever__rod {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(6px, 0.8cqw, 11px);
+    height: 100px;
+    background: linear-gradient(90deg, #6d7772, #f5f7f4 32%, #c3cbc6 56%, #5b6460);
+    transform-origin: 50% 0;
+}
+.mf-lever__ball {
+    --d: clamp(28px, 4.2cqw, 56px);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--d);
+    height: var(--d);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 33% 26%, #fff 0 4%, rgb(255 255 255 / 0.55) 9%, transparent 24%),
+        radial-gradient(circle at 70% 82%, rgb(255 150 110 / 0.45), transparent 32%),
+        radial-gradient(circle at 38% 32%, #f0603f, #cf3315 46%, #8a1b08 82%, #64140a);
+    box-shadow: inset 0 0 0 0.5px rgb(60 5 0 / 0.6);
+}
+.mf-lever__shade {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(28px, 4.2cqw, 56px);
+    height: clamp(28px, 4.2cqw, 56px);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.26) 46%, transparent 70%);
+}
+
+/* ---------- Under the board ---------- */
+
+.mf-hero__foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: clamp(22px, 3.4vw, 56px);
+}
+.mf-hero__role {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 14px;
+    margin-bottom: 8px;
+    font-size: 17px;
+    font-weight: 700;
+    text-shadow: 0 1px 0 var(--cut);
+}
+.mf-hero__role span {
+    color: var(--ink-2);
+    font-weight: 500;
+}
+.mf-hero__lede {
+    max-width: 25em;
+    font-size: clamp(1.45rem, 2.05vw, 2.15rem);
+    font-weight: 550;
+    line-height: 1.17;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+    text-shadow: 0 1px 0 var(--cut);
+}
+.mf-hero__meter {
+    width: clamp(170px, 15vw, 232px);
+}
+
+@media (max-width: 1080px) {
+    .mf-hero__foot {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .mf-hero__say {
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 560px) {
+    .mf-hero__strip {
+        justify-content: space-between;
+    }
+    .mf-hero__rule {
+        display: none;
+    }
+    .mf-hero__strip .mf-label {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+    }
+}
+@media (max-width: 720px) {
+    /* Ten cells across a phone leave no room for a lever: its plate goes under the board. */
+    .mf-board__well {
+        --ch: calc(var(--cw) * 1.9);
+    }
+    .mf-board__bay {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        width: auto;
+        height: clamp(126px, 16.6svh, 176px);
+        margin-top: var(--edge);
+        padding: 14px 28px 11px 16px;
+    }
+    .mf-board__info {
+        grid-row: 1 / -1;
+    }
+    .mf-lever {
+        --d: 48px;
+        width: 72px;
+    }
+    .mf-lever__slot {
+        inset: 18px 0;
+    }
+    .mf-lever__slot::before {
+        width: 13px;
+        inset-block: -8px;
+    }
+    .mf-lever__rod {
+        width: 9px;
+    }
+    .mf-lever__ball,
+    .mf-lever__shade {
+        width: 48px;
+        height: 48px;
+    }
+    .mf-board__count {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        gap: 9px;
+    }
+    .mf-board__count i {
+        width: 11px;
+        height: 11px;
+    }
+    .mf-board__key {
+        padding: 10px 16px 11px;
+        font-size: 15px;
+    }
+    .mf-hero__foot {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+    .mf-hero__keys {
+        display: flex;
+    }
+    .mf-hero__keys .mf-key {
+        flex: 1;
+    }
+    .mf-hero__keys .mf-key__cap {
+        padding-inline: 10px;
+    }
+    .mf-hero__meter {
+        display: none;
+    }
+}
+@media (max-width: 356px) {
+    .mf-hero__strip .mf-model b {
+        display: none;
+    }
+    .mf-hero__keys .mf-key__cap {
+        gap: 6px;
+        padding-inline: 6px;
+        font-size: 15px;
+    }
+}

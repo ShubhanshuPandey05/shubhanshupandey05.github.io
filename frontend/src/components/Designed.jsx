@@ -7,6 +7,7 @@ const BOOT = {
     mosaic: { light: '#ecece7', dark: '#0b0b0a' },
     kinetic: { light: '#f1ede6', dark: '#0b0a0f' },
     prism: { light: '#f3f3f0', dark: '#070709' },
+    mainframe: { light: '#2a322d', dark: '#0d120f' }, // the machine is off until its page switches it on
     paperwork: { light: '#f8f8f4', dark: '#15171d' },
     default: { light: '#f4f3ef', dark: '#0b0b0c' },
 };
@@ -20,10 +21,10 @@ export const BootScreen = () => {
 };
 
 // Renders the page from whichever design the CMS has selected (ASCII when unknown).
-const Designed = ({ ascii, classic, fathom, mosaic, kinetic, prism, paperwork }) => {
+const Designed = ({ ascii, classic, fathom, mosaic, kinetic, prism, mainframe, paperwork }) => {
     const { design, ready } = useSettings();
     if (!ready) return <BootScreen />;
-    const pages = { ascii, classic, fathom, mosaic, kinetic, prism, paperwork };
+    const pages = { ascii, classic, fathom, mosaic, kinetic, prism, mainframe, paperwork };
     const Page = pages[design] || ascii;
     return (
         <Suspense fallback={<BootScreen />}>
