@@ -4535,7 +4535,7 @@ void main() {
 
     float patchN = texture2D(uNoise, wp * 0.012).g;
     float tall = smoothstep(0.35, 0.75, patchN);
-    float hBlade = mix(0.45, 1.15, tall) * (0.65 + aRand.y * 0.7);
+    float hBlade = mix(0.4, 0.95, tall) * (0.65 + aRand.y * 0.7);
     float wBlade = 0.05 + aRand.z * 0.045;
     vec3 root = vec3(0.03, 0.15, 0.014);
     vec3 tip = mix(vec3(0.22, 0.52, 0.045), vec3(0.42, 0.66, 0.07), patchN);
@@ -4573,7 +4573,7 @@ void main() {
         tip = vec3(0.10, 0.30, 0.04);
     }
     // Blades right in front of the camera bow out of the way, so they never fill the view.
-    float nearCam = smoothstep(0.6, 2.6, length(wp - cameraPosition.xz));
+    float nearCam = smoothstep(0.8, 4.0, length(wp - cameraPosition.xz));
     float scale = fade * alive * mix(nearCam, 1.0, step(4.0, cameraPosition.y - ground));
 
     float y = position.y;
