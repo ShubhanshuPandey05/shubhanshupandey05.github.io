@@ -20,8 +20,10 @@ import {
     MeshBasicMaterial,
 } from 'three';
 import { makeAuto } from './auto';
+import { beyond, cut } from './cells';
 import { createDrive } from './drive';
 import { makeBeam, makeHalos, makePuffs } from './effects';
+import { createGovernor } from './governor';
 import { setDetail } from './kit';
 import { isLow, isWide, region } from './layout';
 import { U, cotton, forgetMaterials, lacquer, studio, toyMesh } from './material';
@@ -86,8 +88,8 @@ const NIGHT = {
     },
 };
 
-// Three settings, from every trimming to the bare minimum. The governor walks down this
-// list when frames take too long, and remembers where it stopped.
+// Three settings, from the bare minimum to every trimming. The governor moves along this
+// list when frames take too long, and remembers where it stopped (a "!" means for good).
 const TIERS = [
     { dpr: 1, shadow: 1024, coat: false, every: 2 },
     { dpr: 1.35, shadow: 1024, coat: true, every: 1 },
@@ -96,10 +98,11 @@ const TIERS = [
 const TIER_KEY = 'rk_tier_v1';
 const rememberedTier = () => {
     try {
-        const v = parseInt(sessionStorage.getItem(TIER_KEY), 10);
-        return Number.isInteger(v) ? clamp(v, 0, 2) : null;
+        const said = sessionStorage.getItem(TIER_KEY) || '';
+        const v = parseInt(said, 10);
+        return { tier: Number.isInteger(v) ? clamp(v, 0, 2) : null, settled: said.endsWith('!') };
     } catch {
-        return null;
+        return { tier: null, settled: false };
     }
 };
 
@@ -111,11 +114,12 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
 
     const small = Math.min(window.innerWidth, window.innerHeight) < 600;
     setDetail(small ? 0.75 : 1);
-    let tier = forced ?? rememberedTier() ?? (small ? 1 : 2);
+    const remembered = rememberedTier();
+    let tier = forced ?? remembered.tier ?? (small ? 1 : 2);
 
     const scene = new Scene();
     const camera = new PerspectiveCamera(FOV, 1, 1, 160);
-    const listeners = { frame: new Set(), near: new Set(), bump: new Set(), home: new Set() };
+    const listeners = { frame: new Set(), near: new Set(), bump: new Set(), home: new Set(), tired: new Set() };
     const emit = (name, ...args) => listeners[name].forEach((fn) => fn(...args));
 
     const key = new DirectionalLight(DAY.key, DAY.keyPower);
@@ -185,6 +189,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
     let height = 1;
     let fit = 1; // the height that is always visible: a phone's toolbars cover the rest
     const hotMeshes = [];
+    const pieces = []; // of the road and the scenery, see cells.js
     const garbage = [];
 
     /* ---------- Making the world ---------- */
@@ -227,7 +232,8 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         env.night = studio(renderer, NIGHT.studio);
         setLight(true);
         const { R } = route;
-        planet.add(toyMesh(ballGeometry(R), { cast: false }), toyMesh(roadGeometry(R), { cast: false }));
+        pieces.push(...cut(roadGeometry(R), 18).map((g) => toyMesh(g, { cast: false })));
+        planet.add(toyMesh(ballGeometry(R), { cast: false }), ...pieces);
         auto.group.position.y = R;
         if (await step()) return;
 
@@ -242,6 +248,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
                 place.group.add(mesh);
             }
             lamps.push(...place.lamps);
+            pieces.push(...place.pieces);
             planet.add(place.group);
             state.places.push(place);
         };
@@ -448,27 +455,20 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
 
     /* ---------- One frame ---------- */
 
-    let slow = 0;
-    let fast = 0;
-    let frames = 0;
-    const governor = (dt) => {
-        if (forced !== null || state.still) return;
-        frames += 1;
-        if (frames < 30 || dt > 0.25) return; // the first frames, and coming back to the tab, do not count
-        slow = dt > 1 / 38 ? slow + dt : Math.max(0, slow - dt * 0.5);
-        fast = dt < 1 / 55 ? fast + dt : 0;
-        if (slow > 1.4 && tier > 0) {
-            tier -= 1;
-            slow = 0;
-            frames = 0;
+    const governor = createGovernor({
+        tier,
+        settled: forced !== null || remembered.settled,
+        change(next, settled) {
+            tier = next;
             try {
-                sessionStorage.setItem(TIER_KEY, String(tier));
+                sessionStorage.setItem(TIER_KEY, `${tier}${settled ? '!' : ''}`);
             } catch {
                 /* private mode: measure again next time */
             }
             applyTier();
-        }
-    };
+        },
+        tired: () => emit('tired'),
+    });
 
     const turnPlanet = () => {
         if (state.drive) planet.quaternion.setFromAxisAngle(Z, -state.drive.carry).multiply(state.drive.q);
@@ -524,6 +524,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
     };
 
     const _view = new Vector3();
+    const _eye = new Vector3();
     const cull = (dt) => {
         // Hide what is over the horizon, or well outside the picture.
         const tan = Math.tan((now.fov * DEG) / 2);
@@ -577,6 +578,8 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         headlamp.target.position.set(5, 0.35, 0).applyMatrix4(auto.group.matrixWorld);
         setLight();
         applyCamera();
+        _eye.copy(camera.position).applyQuaternion(_q.copy(planet.quaternion).invert());
+        pieces.forEach((m) => (m.visible = !beyond(m.geometry.userData, _eye, state.R)));
         const every = TIERS[tier].every;
         renderer.shadowMap.autoUpdate = every === 1;
         if (every > 1) renderer.shadowMap.needsUpdate = force || renderer.info.render.frame % every === 0;
@@ -584,7 +587,8 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
         emit('frame', state);
     };
 
-    const tick = (dt) => {
+    // `real`: how long the last frame truly took, also when it was too long to animate.
+    const tick = (dt, real = dt) => {
         if (!state.ready || state.dead) return;
         dt = Math.min(dt, 0.1);
         state.time += dt;
@@ -614,7 +618,7 @@ export const createWorld = (canvas, { night = false, still = false, tier: forced
             }
         }
         draw(dt);
-        governor(dt);
+        governor(real);
     };
 
     /* ---------- What the page can do ---------- */

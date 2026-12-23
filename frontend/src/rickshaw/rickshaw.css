@@ -1654,6 +1654,10 @@ html:not(.rk-motion) .rk-menu {
     background: var(--rk-paper-line);
 }
 
+.rk .rk-route button:focus-visible {
+    outline-offset: -3px;
+}
+
 .rk .rk-route button[aria-current] {
     background: var(--rk-red);
     color: var(--rk-cream);

@@ -3,6 +3,7 @@ import { CustomEase } from 'gsap/CustomEase';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { reducedMotion } from './lib';
+import { store } from './store';
 
 /*
  * Motion plumbing: GSAP for the few timelines (the opening, page changes) and Lenis for
@@ -20,7 +21,7 @@ let tick = null;
 export const smooth = {
     get: () => lenis,
     start() {
-        if (lenis || reducedMotion()) return lenis;
+        if (lenis || store.get().calm) return lenis;
         lenis = new Lenis({ lerp: 0.085, smoothWheel: true, anchors: false, stopInertiaOnNavigate: true });
         tick = (time) => lenis?.raf(time * 1000);
         gsap.ticker.add(tick);

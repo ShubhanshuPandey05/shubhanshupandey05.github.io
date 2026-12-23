@@ -9,6 +9,8 @@ import { reducedMotion } from './lib';
  * - intro:    the opening is playing (first visit of a session, home page only)
  * - revealed: the page's text and controls may come in
  * - stop:     the place the auto is at, or on its way to
+ * - calm:     still pictures instead of a ride: the reader prefers less motion, or the
+ *             computer cannot keep a planet moving
  * - driving:  the reader has taken the wheel
  * - near:     the place the reader has driven up to
  * - wipe:     a page change in flight ({ to, label, x, y, phase, id })
@@ -17,16 +19,30 @@ import { reducedMotion } from './lib';
  * - toast:    a short message at the bottom of the screen
  */
 const INTRO_KEY = 'rk_intro_v1';
+const CALM_KEY = 'rk_calm_v1';
 
-const wantsIntro = () => {
-    if (typeof window === 'undefined' || reducedMotion()) return false;
-    const { pathname, search, hash } = window.location;
-    if (pathname !== '/' || hash || new URLSearchParams(search).has('nointro')) return false;
+const remembers = (key) => {
     try {
-        return sessionStorage.getItem(INTRO_KEY) !== '1';
+        return sessionStorage.getItem(key) === '1';
     } catch {
         return false;
     }
+};
+const remember = (key) => {
+    try {
+        sessionStorage.setItem(key, '1');
+    } catch {
+        /* private mode: it is found out again next time, which is fine */
+    }
+};
+
+const calm = typeof window !== 'undefined' && (reducedMotion() || remembers(CALM_KEY));
+
+const wantsIntro = () => {
+    if (typeof window === 'undefined' || calm) return false;
+    const { pathname, search, hash } = window.location;
+    if (pathname !== '/' || hash || new URLSearchParams(search).has('nointro')) return false;
+    return !remembers(INTRO_KEY);
 };
 
 const intro = wantsIntro();
@@ -36,6 +52,7 @@ let state = {
     intro,
     revealed: !intro,
     stop: 'home',
+    calm,
     driving: false,
     near: null,
     wipe: null,
@@ -67,12 +84,10 @@ export const useStore = (pick) =>
         () => pick(store.get())
     );
 
-export const rememberIntro = () => {
-    try {
-        sessionStorage.setItem(INTRO_KEY, '1');
-    } catch {
-        /* private mode: the opening may play again next time, which is fine */
-    }
+export const rememberIntro = () => remember(INTRO_KEY);
+export const calmDown = () => {
+    remember(CALM_KEY);
+    store.set({ calm: true });
 };
 
 export const finishIntro = () => {

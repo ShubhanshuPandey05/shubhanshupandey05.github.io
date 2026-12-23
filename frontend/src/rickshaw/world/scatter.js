@@ -61,6 +61,7 @@ export const scatter = (R, route, firstIndex) => {
     const slices = Array.from({ length: SLICES }, (_, i) => {
         const p = new Place(R, ((i + 0.5) / SLICES) * Math.PI * 2, `slice:${i}`, firstIndex);
         p.always = true;
+        p.wide = true;
         p.reach = (Math.PI * R) / SLICES + 1;
         return p;
     });

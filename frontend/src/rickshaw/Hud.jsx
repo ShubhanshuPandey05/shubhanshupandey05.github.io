@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FiArrowRight, FiCornerUpLeft, FiX } from 'react-icons/fi';
 import AutoIcon from './AutoIcon';
 import { Block } from './ui';
-import { pad, reducedMotion, useMedia } from './lib';
+import { pad, useMedia } from './lib';
 import { skyOf } from './sky/colours';
 import { stage } from './stage';
 import { store, useStore } from './store';
@@ -121,14 +121,27 @@ const Route = ({ places, open }) => {
         };
         window.addEventListener('keydown', onKey);
         window.addEventListener('pointerdown', onDown);
-        root.current.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+        // The list opens on the stop you are at, and the keyboard goes there with it.
+        const now = root.current.querySelector('[aria-current]') || root.current.querySelector('button');
+        now?.scrollIntoView({ block: 'nearest' });
+        now?.focus({ preventScroll: true });
         return () => {
             window.removeEventListener('keydown', onKey);
             window.removeEventListener('pointerdown', onDown);
         };
     }, [open]);
+    // Up and down walk the list; the page keeps its own arrow keys for when it is closed.
+    const walk = (e) => {
+        const way = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+        if (!way) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const all = [...root.current.querySelectorAll('button')];
+        const at = all.indexOf(document.activeElement);
+        all[(at + way + all.length) % all.length].focus();
+    };
     return (
-        <nav className={`rk-route ${open ? 'is-open' : ''}`} id="rk-route" aria-label="All stops" inert={!open} ref={root} data-solid data-lenis-prevent>
+        <nav className={`rk-route ${open ? 'is-open' : ''}`} id="rk-route" aria-label="All stops" inert={!open} ref={root} onKeyDown={walk} data-solid data-lenis-prevent>
             <ul>
                 {places.map((p, i) => (
                     <li key={p.id} style={{ '--i': i }}>
@@ -349,7 +362,8 @@ const Hud = ({ places, onVisit }) => {
     );
     const here = places[i];
     const next = places[i + 1];
-    const canDrive = world === 'ready' && !reducedMotion();
+    const calm = useStore((s) => s.calm);
+    const canDrive = world === 'ready' && !calm;
 
     return (
         <div className={`rk-hud ${revealed ? 'is-in' : ''} ${driving ? 'is-driving' : ''}`}>

@@ -1,5 +1,5 @@
 import { doll } from '../auto';
-import { ball, block, cyl, outline, place, rod, slab, torus, tube, turn } from '../kit';
+import { ball, block, cyl, outline, place, slab, torus, tube, turn } from '../kit';
 import { many, part } from '../place';
 import { ashoka, bush, door, marigolds, tree, windowPane } from '../toys';
 

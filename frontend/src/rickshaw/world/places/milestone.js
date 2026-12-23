@@ -79,7 +79,8 @@ export const build = (p, { item, index, signs }) => {
         ctx.fillText(spot, w / 2, at(0.42));
     });
     if (face) p.sign(X, Z, { ...face, gloss: 0.8, glow: 0.5 }, place([0, tall / 2, 0.335]), { seed });
-    p.lamp(X, Z, [0, 1.4, 0.8], { size: 5, power: 0.4, colour: '#ffdf9a' });
+    // The glow stands behind the stone: in front of it, it would veil the lettering.
+    p.lamp(X, Z, [0, 1.5, -0.8], { size: 6.5, power: 0.75, colour: '#ffcf85' });
     p.solid(X, Z, 1.3);
 
     // A little scene of its own beside each stone.

@@ -1,10 +1,10 @@
 import { fontsReady } from './fonts';
-import { clamp, isLight, reducedMotion, typing } from './lib';
+import { clamp, isLight, typing } from './lib';
 import { gsap, lockScroll, scrollTo, smooth } from './motion';
 import { createSky } from './sky/painter';
 import { at, css } from './sky/colours';
 import { horn, knock, thud } from './sound';
-import { store } from './store';
+import { calmDown, store } from './store';
 import { isWide, sunFor } from './world/layout';
 
 /*
@@ -37,6 +37,9 @@ let dirty = true;
 let shown = -1;
 let focused = null; // the building somebody is reading about
 let opening = null;
+let waited = 0; // how long the opening has truly been on
+let popping = null;
+let weary = false; // the computer cannot keep up: see rest()
 let onOpen = () => {};
 const tour = { from: 0, to: 0, mix: 0, hold: 0 };
 const watchers = new Set();
@@ -244,8 +247,17 @@ const frame = (_, ms) => {
     }
     time += dt;
     ripple += dt;
-    // Our own clock for the opening: a slow computer sees it slower, not with pieces missing.
-    if (opening) opening.time(opening.time() + Math.min(dt, 0.05));
+    const real = (ms || 16) / 1000;
+    if (opening) {
+        // Its own clock: a slow computer sees the opening slower, not with pieces missing.
+        // If that would make it a feature film, it is cut short.
+        waited += Math.min(real, 0.4);
+        opening.time(opening.time() + Math.min(dt, 0.05));
+        if (opening && waited > 1.5 && opening.time() < waited * 0.42) stage.skipOpening();
+    } else if (weary && !store.get().driving) {
+        rest();
+        return;
+    }
     night += clamp(want - night, -dt / 1.1, dt / 1.1);
     read(dt);
     panels();
@@ -254,12 +266,30 @@ const frame = (_, ms) => {
         toWorld();
         if (frameNo % 6 === 0) world.setSky(css(at(stops[tour.mix < 0.5 ? tour.from : tour.to].id, 0)));
         world.setNight(want === 1);
-        world.tick(dt);
+        world.tick(dt, real);
         night = world.state.night;
         hover();
     }
     paintSky();
     watchers.forEach((fn) => fn(info()));
+};
+
+// This computer cannot keep a planet moving, whatever is left out. It gets what readers who
+// prefer less motion get: one still picture for every place.
+const rest = () => {
+    weary = false;
+    still = true;
+    jump = null;
+    dragging = null;
+    popping?.kill();
+    smooth.stop();
+    calmDown();
+    if (world) {
+        world.state.still = true;
+        Object.assign(world.state, { whole: 0, spin: 0 });
+        world.pop(1);
+    }
+    dirty = true;
 };
 
 const about = { km: 0, share: 0, speed: 0, angle: 0, driving: false };
@@ -493,10 +523,12 @@ const build = async (next) => {
 // `first`: nobody has seen it yet, so its toys may pop up. A replacement just takes over.
 const arrive = (first = true) => {
     const { state } = world;
+    state.still = still;
     state.night = isLight() ? 0 : 1;
     night = state.night;
     world.on('near', (id) => store.set({ near: id }));
     world.on('bump', (power, solid) => (solid.note != null ? knock(solid.note, power / 2.4) : thud(power)));
+    world.on('tired', () => (weary = true));
     world.on('home', () => {
         store.set({ driving: false, near: null });
         const { after } = stage;
@@ -517,7 +549,7 @@ const arrive = (first = true) => {
         // No opening this time: the toys still pop up around the auto.
         const pop = { v: 0 };
         world.pop(0);
-        gsap.to(pop, { v: 1, duration: 1.5, ease: 'none', onUpdate: () => world?.pop(pop.v) });
+        popping = gsap.to(pop, { v: 1, duration: 1.5, ease: 'none', onUpdate: () => world?.pop(pop.v) });
     } else world.pop(first && store.get().intro ? 0 : 1);
 };
 
@@ -529,7 +561,8 @@ export const stage = {
     mount(elements, { open }) {
         el = elements;
         onOpen = open;
-        still = reducedMotion();
+        still = store.get().calm;
+        weary = false;
         W = H = LH = 0;
         shown = -1;
         jump = null;
@@ -741,6 +774,7 @@ export const stage = {
         };
         for (let i = 0; i < letters.count; i++) letters.fall(i, 0);
         set();
+        waited = 0;
         const tl = gsap.timeline({
             paused: true,
             onUpdate: set,
@@ -789,7 +823,7 @@ export const quietSky = (canvas, id) => {
     let t = 0;
     let n = isLight() ? 0 : 1;
     let count = 0;
-    const calmly = reducedMotion();
+    const calmly = store.get().calm;
     const size = () => {
         painter.resize(document.documentElement.clientWidth, window.innerHeight);
         paint();

@@ -135,6 +135,7 @@ const MENU = [
 const Menu = ({ home }) => {
     const open = useStore((s) => s.menu);
     const world = useStore((s) => s.world);
+    const calm = useStore((s) => s.calm);
     const root = useRef(null);
     const last = useRef(null);
     const navigate = useNavigate();
@@ -201,7 +202,7 @@ const Menu = ({ home }) => {
                             </li>
                         ))}
                     </ul>
-                    {home && world === 'ready' && !reducedMotion() && (
+                    {home && world === 'ready' && !calm && (
                         <Block
                             tone="yellow"
                             onClick={() => {

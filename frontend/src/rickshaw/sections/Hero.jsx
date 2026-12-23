@@ -1,5 +1,4 @@
 import { Block, Pop, Stop } from '../ui';
-import { reducedMotion } from '../lib';
 import { stage } from '../stage';
 import { useStore } from '../store';
 
@@ -9,6 +8,7 @@ import { useStore } from '../store';
  */
 const Hero = ({ profile }) => {
     const world = useStore((s) => s.world);
+    const calm = useStore((s) => s.calm);
     return (
         <Stop id="home" anchor="top" kind="hero" aria-label="Introduction">
             <h1 className="rk-sr">
@@ -26,7 +26,7 @@ const Hero = ({ profile }) => {
                     <Block tone="red" onClick={() => stage.goTo('about')}>
                         Start the ride
                     </Block>
-                    {world !== 'flat' && !reducedMotion() && (
+                    {world !== 'flat' && !calm && (
                         <Block tone="paper" onClick={() => stage.drive(true)} disabled={world !== 'ready'}>
                             Drive it yourself
                         </Block>

@@ -1,4 +1,5 @@
 import { Color, Group, InstancedMesh, Matrix4, Object3D, Quaternion, Vector3 } from 'three';
+import { cut } from './cells';
 import { Crate, LAC, stand } from './kit';
 import { U, lacquer, lacquerDepth, toyMesh } from './material';
 
@@ -57,8 +58,10 @@ export class Place {
         this.lamps = [];
         this.hots = [];
         this.solids = [];
+        this.pieces = [];
         this.up = new Vector3(Math.sin(a), Math.cos(a), 0);
         this.reach = 6;
+        this.wide = false; // it reaches to the ends of the axle: draw it in pieces
     }
 
     at(x, z, yaw = 0, up = 0) {
@@ -138,8 +141,11 @@ export class Place {
 
     finish() {
         const g = this.crate.build();
-        if (g.attributes.position.count) this.group.add(toyMesh(g));
-        else g.dispose();
+        if (!g.attributes.position.count) g.dispose();
+        else if (this.wide) {
+            this.pieces = cut(g).map((piece) => toyMesh(piece));
+            this.group.add(...this.pieces);
+        } else this.group.add(toyMesh(g));
         this.group.updateMatrixWorld(true);
         return this;
     }

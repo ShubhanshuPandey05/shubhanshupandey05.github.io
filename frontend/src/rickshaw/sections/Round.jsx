@@ -1,12 +1,12 @@
 import { Block, Pop, Stop } from '../ui';
-import { reducedMotion } from '../lib';
 import { stage } from '../stage';
 import { useStore } from '../store';
 
 /* The end of the ride is the whole planet, seen from outside, and the way back to the start. */
 const Round = ({ profile }) => {
     const world = useStore((s) => s.world);
-    const canDrive = world === 'ready' && !reducedMotion();
+    const calm = useStore((s) => s.calm);
+    const canDrive = world === 'ready' && !calm;
     return (
         <Stop id="end" anchor="end" kind="end" as="footer">
             <p className="rk-title">
