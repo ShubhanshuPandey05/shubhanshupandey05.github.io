@@ -1,0 +1,90 @@
+/* A stamp: perforated paper, one flat ground, one shape, one mark. Its sides are whole
+   numbers of perforations, so stamps side by side share their holes. */
+.pstamp {
+    --hole: 10px;
+    display: block;
+    width: 100px;
+    height: 120px;
+    padding: 8px;
+    background: #fdfdfa;
+    -webkit-mask:
+        linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
+        radial-gradient(3px, #0000 96%, #000) calc(var(--hole) / -2) calc(var(--hole) / -2) / var(--hole) var(--hole);
+    mask:
+        linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
+        radial-gradient(3px, #0000 96%, #000) calc(var(--hole) / -2) calc(var(--hole) / -2) / var(--hole) var(--hole);
+}
+.pstamp__print {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    container-type: inline-size;
+    background: var(--ground);
+    color: #13201b;
+}
+.pstamp__print::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--grain, none);
+    opacity: 0.8;
+    pointer-events: none;
+}
+.pstamp--yellow {
+    --ground: #ffe23d;
+}
+.pstamp--pink {
+    --ground: #ff9cc9;
+}
+.pstamp--green {
+    --ground: #58c9a2;
+}
+.pstamp--blue {
+    --ground: #3466f8;
+}
+.pstamp--white {
+    --ground: #eef0ea;
+}
+.pstamp__shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--shape);
+    mix-blend-mode: multiply;
+}
+/* The stamps are printed on white paper in either mode, so their inks don't change. */
+.pw .pstamp {
+    --ink-green: #35bf93;
+    --ink-pink: #ff7ab8;
+    --ink-yellow: #ffe23d;
+    --ink-blue: #86aaff;
+}
+.pstamp__icon {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: 37px;
+    height: 37px;
+    transform: translate(-50%, -50%);
+}
+.pstamp__name {
+    position: absolute;
+    left: 6px;
+    right: 4px;
+    bottom: 4px;
+    font-family: 'Anek Latin Variable', system-ui, sans-serif;
+    font-size: min(12.5px, calc((100cqi - 10px) / var(--long) / 0.56));
+    font-weight: 640;
+    line-height: 1.02;
+    text-align: left;
+}
+.pstamp__name--long {
+    font-size: min(12.5px, calc((100cqi - 10px) / var(--long) / 0.44));
+    font-stretch: 75%;
+}
+.pstamp--light .pstamp__print {
+    color: #fff;
+}

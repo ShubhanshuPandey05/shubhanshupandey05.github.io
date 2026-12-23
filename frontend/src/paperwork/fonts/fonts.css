@@ -1,0 +1,19 @@
+/* Anek Devanagari and Anek Gujarati (SIL Open Font License, see OFL.txt), cut down to the
+   words this design prints. scripts/paperwork-fonts.py makes them again. */
+@font-face {
+    font-family: 'Paperwork Hindi';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('./anek-devanagari-form.woff2') format('woff2');
+    unicode-range: U+0900-097F, U+200C-200D;
+}
+
+@font-face {
+    font-family: 'Paperwork Gujarati';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('./anek-gujarati-form.woff2') format('woff2');
+    unicode-range: U+0A80-0AFF;
+}

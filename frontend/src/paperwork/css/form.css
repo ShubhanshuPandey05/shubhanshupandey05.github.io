@@ -1,0 +1,76 @@
+/* A form: an outer rule, a strip along the top, and boxes that share their borders. */
+.form {
+    position: relative;
+    border: 1.5px solid var(--form);
+}
+/* On a sheet of the pad the form fills the sheet. */
+.pw-sheet > .pw-wrap {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100svh;
+}
+.pw-sheet > .pw-wrap > .form {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.fh {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--form);
+    color: var(--form);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+.fh > * {
+    padding: 11px 14px 9px;
+}
+.fh > * + * {
+    border-left: 1px solid var(--form);
+}
+.fh__title {
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+}
+.fh__title b {
+    font-weight: 760;
+    margin-right: 0.5em;
+}
+.fh__title [lang='hi'] {
+    margin-left: 0.45em;
+}
+.fh__copy {
+    flex: 1;
+}
+.fh__sheet {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.fh__title + .fh__sheet {
+    border-left: 0;
+}
+.cell {
+    position: relative;
+    min-width: 0;
+    padding: 10px 14px 14px;
+    border: 0 solid var(--form);
+}
+
+@media (max-width: 720px) {
+    .fh > * {
+        padding: 9px 10px 7px;
+    }
+    .fh__copy {
+        display: none;
+    }
+    .fh__title {
+        flex: 1;
+    }
+    .cell {
+        padding: 9px 10px 12px;
+    }
+}

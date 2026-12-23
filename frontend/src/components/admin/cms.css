@@ -1495,7 +1495,7 @@ html:not(.light) .cms .cms-chip {
     gap: 16px;
 }
 
-/* Six designs: two rows of three, so each preview is still big enough to judge. */
+/* Three designs to a row, so each preview is still big enough to judge. */
 .cms-choices--designs {
     grid-template-columns: repeat(6, minmax(0, 1fr));
 }
