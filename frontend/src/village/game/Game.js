@@ -15,6 +15,7 @@ import { Villagers } from './villagers';
 import { Animals } from './animals';
 import { Ripples } from './ripples';
 import { Person } from './people/person';
+import { loadPersonMesh } from './people/load';
 import { PLAYER_DRAFTS, VILLAGER_LOOKS } from './people/designs';
 import { Player } from './player';
 import { CameraRig } from './camera';
@@ -328,9 +329,10 @@ export class Game {
     }
 
     // For reviewing designs: stands people made from the recipes in people/designs.js in the world.
-    debugPerson(key, x, z, yaw = 0) {
+    async debugPerson(key, x, z, yaw = 0) {
         const desc = PLAYER_DRAFTS[key] || VILLAGER_LOOKS[key];
-        const p = new Person(desc);
+        const geometry = await loadPersonMesh(key).catch(() => null);
+        const p = new Person(desc, { geometry });
         p.root.position.set(x, this.world.heightAt(x, z), z);
         p.root.rotation.y = yaw;
         this.scene.add(p.root);

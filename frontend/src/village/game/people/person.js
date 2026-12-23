@@ -24,7 +24,10 @@ const hash = (x, y, z) => {
     return s - Math.floor(s);
 };
 
-const buildGeometry = (design, which, box, cell, desc) => {
+export const BODY_BOX = [-0.75, 0, -0.3, 0.75, 1.56, 0.34];
+export const HEAD_BOX = [-0.2, 1.495, -0.23, 0.2, 1.96, 0.24];
+
+export const buildGeometry = (design, which, box, cell, desc) => {
     const sdf = fieldFor(design, which);
     const { position, normal, index } = surfaceNets(sdf, box, cell);
     const n = position.length / 3;
@@ -217,8 +220,9 @@ export class Person {
         const J = design.skeleton.joints;
         this.armAngle = design.skeleton.armAngle;
         const t0 = performance.now();
-        const bodyGeo = buildGeometry(design, 'body', [-0.75, 0, -0.3, 0.75, 1.56, 0.34], opts.cell || 0.0095, desc);
-        const headGeo = buildGeometry(design, 'head', [-0.2, 1.495, -0.23, 0.2, 1.96, 0.24], opts.headCell || 0.005, desc);
+        // A baked mesh when there is one; otherwise sculpt it here (slow: a few seconds).
+        const bodyGeo = opts.geometry?.body || buildGeometry(design, 'body', BODY_BOX, opts.cell || 0.0095, desc);
+        const headGeo = opts.geometry?.head || buildGeometry(design, 'head', HEAD_BOX, opts.headCell || 0.005, desc);
         this.buildMs = Math.round(performance.now() - t0);
 
         // Skeleton, every bone aligned with the world in the rest pose.
