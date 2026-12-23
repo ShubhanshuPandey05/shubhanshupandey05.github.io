@@ -237,3 +237,13 @@ export const insideFarm = (x, z, pad = 0) => farms.find((f) => x > f.x0 - pad &&
 export const insidePond = (x, z, pad = 0) =>
     ponds.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + pad) || Math.hypot(x - lake.x, (z - lake.z) * 1.15) < lake.r + pad;
 export { paddyLevel };
+
+// What you are walking on, for footsteps: the main road is crunchy gravel, footpaths are
+// packed earth, the square and the shrine's platform are stone. Null means "ask the grass".
+export const groundTypeAt = (x, z) => {
+    if (Math.hypot(x - plaza.x, z - plaza.z) < plaza.r * 0.55) return 'stone';
+    if (Math.hypot(x - shrine.x, z - shrine.z) < 5) return 'stone';
+    const { d, w } = roadDist(x, z);
+    if (d < w + 0.3) return w >= 2.5 ? 'road' : 'path';
+    return null;
+};

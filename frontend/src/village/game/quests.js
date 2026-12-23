@@ -11,6 +11,8 @@ export const TASKS = [
     { id: 'board', group: 'Portfolio', title: 'Read the village notice board', hint: 'On the square: where he has worked.' },
     { id: 'skills', group: 'Portfolio', title: 'Find the skills farm', hint: 'The fenced vegetable rows east of the square, and the shed beside them.' },
     { id: 'post', group: 'Portfolio', title: 'Leave a letter in the post box', hint: 'The red post box on the square.' },
+    { id: 'villagers', group: 'Explore', title: 'Say hello to everyone in the valley', hint: 'Walk up to a villager and press E. They are at work in the paddies, the farm, the shrine, the dock and on the road.', goal: 5 },
+    { id: 'pets', group: 'Explore', title: 'Pet a dog, a cat, a cow and a goat', hint: 'The dog waits on the square, the cat naps by Shubhanshu’s house, the cows graze past the wheat, the goats climb the shrine hill.', goal: 4 },
     { id: 'meadow', group: 'Explore', title: 'Walk a kilometre through the grass', hint: 'Anywhere green.', goal: 1000, unit: 'm' },
     { id: 'sakura', group: 'Explore', title: 'Stand in the falling petals', hint: 'Under any cherry tree in blossom.' },
     { id: 'swim', group: 'Explore', title: 'Swim fifty metres', hint: 'The river, the ponds or the lake.', goal: 50, unit: 'm' },

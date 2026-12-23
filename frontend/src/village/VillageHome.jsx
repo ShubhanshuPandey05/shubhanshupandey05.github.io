@@ -44,7 +44,7 @@ const withKeys = (projects) => {
 };
 
 const readSettings = () => {
-    const base = { music: 0.55, sfx: 0.8, weather: 'auto', outfit: 'blazer', sensitivity: 1, invertY: false, quality: null };
+    const base = { music: 0.55, sfx: 0.8, weather: 'auto', outfit: 'anime', sensitivity: 1, invertY: false, quality: null };
     try {
         return { ...base, ...JSON.parse(localStorage.getItem('village_settings_v1') || '{}') };
     } catch {
@@ -122,6 +122,11 @@ const VillageHome = () => {
                 onLoad: (p, label) => setLoad({ p, label }),
                 onHud: (s) => hud.set(s),
                 onMessage: say,
+                onTalk: (line) => {
+                    notes.set({ talk: { ...line, key: Date.now() } });
+                    clearTimeout(say.talk);
+                    say.talk = setTimeout(() => notes.set({ talk: null }), 9000);
+                },
                 onOpen: ({ kind, place }) => {
                     if (kind === 'map') setOverlay({ kind: 'map' });
                     else if (kind === 'journal') setOverlay({ kind: 'journal', tab: 'about' });
@@ -164,7 +169,7 @@ const VillageHome = () => {
             game.audio.setVolume('music', s.music);
             game.audio.setVolume('sfx', s.sfx);
             game.weather.set(s.weather);
-            if (s.outfit !== 'blazer') game.setOutfit(s.outfit);
+            if (s.outfit === 'simple') game.setOutfit('simple');
             game.input.sensitivity = s.sensitivity;
             game.input.invertY = s.invertY;
             setInput(game.input);

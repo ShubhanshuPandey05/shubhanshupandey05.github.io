@@ -226,6 +226,16 @@ export class Puffs {
         }
     }
 
+    // Soft pink and warm specks that float up, for petting an animal.
+    hearts(x, y, z) {
+        for (let i = 0; i < 14; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const s = 0.2 + Math.random() * 0.5;
+            const pink = Math.random() < 0.7;
+            this.emit(x, y, z, Math.cos(a) * s, 3.2 + Math.random() * 1.2, Math.sin(a) * s, 0.7 + Math.random() * 0.4, 0.1 + Math.random() * 0.08, 1.0, pink ? 0.55 : 0.85, pink ? 0.7 : 0.5);
+        }
+    }
+
     sparkle(x, y, z) {
         for (let i = 0; i < 30; i++) {
             const a = Math.random() * Math.PI * 2;

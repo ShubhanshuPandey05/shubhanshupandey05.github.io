@@ -532,6 +532,62 @@
         opacity: 0;
     }
 }
+.vl-talk {
+    position: absolute;
+    left: 50%;
+    bottom: 124px;
+    transform: translateX(-50%);
+    width: min(520px, 90vw);
+    padding: 0.85rem 1.1rem 0.9rem;
+    border-radius: 18px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 0 4px 0 var(--ink), 0 14px 34px rgba(0, 0, 0, 0.22);
+    color: var(--ink);
+    animation: vl-pop 0.25s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    pointer-events: none;
+}
+.vl-talk::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    width: 16px;
+    height: 16px;
+    background: var(--paper);
+    border-right: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+    transform: translateX(-50%) rotate(45deg);
+}
+.vl-talk p {
+    margin: 0;
+}
+.vl-talk__who {
+    font: 700 0.95rem/1.2 var(--ui);
+}
+.vl-talk__who span {
+    font-weight: 500;
+    opacity: 0.65;
+    margin-left: 0.3rem;
+}
+.vl-talk__text {
+    margin-top: 0.35rem !important;
+    font-size: 1.02rem;
+    line-height: 1.45;
+}
+.vl-talk__more {
+    margin-top: 0.4rem !important;
+    font-size: 0.78rem;
+    opacity: 0.6;
+}
+.vl-talk--touch {
+    bottom: 236px;
+    font-size: 0.92rem;
+}
+.vl-talk--touch .vl-talk__text {
+    font-size: 0.95rem;
+}
+
 .vl-message {
     position: absolute;
     left: 50%;

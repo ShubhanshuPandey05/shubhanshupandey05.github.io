@@ -3,10 +3,13 @@
  * nothing is borrowed. A slow, soft piece in D major pentatonic (pads, a plucked
  * koto-like bell, now and then a breathy flute) that never repeats exactly; wind that
  * rises with the gusts and with height; the river and ponds when you are near; rain;
- * birds; footsteps that sound different on grass, earth, gravel, wood and in water;
- * splashes, the truck's engine and horn, the boat's motor, the shrine bell and a chime
- * for each achievement.
+ * birds; footsteps worked out from what is underfoot (grass, gravel road, earth, farm
+ * soil, paddy mud, stone, wood planks, shallow water: see footsteps.js); splashes, the
+ * truck's engine and horn, the boat's motor, the shrine bell, the animals' voices and a
+ * chime for each achievement.
  */
+import { Footsteps } from './footsteps';
+
 const NOTE = (n) => 440 * 2 ** ((n - 69) / 12);
 // D major pentatonic: D E F# A B
 const SCALE = [62, 64, 66, 69, 71];
@@ -75,6 +78,8 @@ export class Audio {
         this.water = this.bed(this.brown, 'lowpass', 650, 0.5);
         this.rain = this.bed(this.noise, 'highpass', 1800, 0.4);
         this.engine = this.makeEngine();
+        this.feet = new Footsteps(ctx, this.sfxBus);
+        this.feet.warm();
 
         this.beat = 60 / 64;
         this.nextBar = ctx.currentTime + 0.5;
@@ -394,24 +399,92 @@ export class Audio {
         return g;
     }
 
-    step(kind, intensity = 0.6) {
-        if (!this.ctx) return;
-        const v = 0.12 + intensity * 0.18;
-        if (kind === 'grass') {
-            // A swish of blades and a soft footfall.
-            this.burst('bandpass', 2600 + Math.random() * 1200, 0.16, v * 0.9, this.noise, 0.7);
-            this.burst('lowpass', 300, 0.08, v * 0.6, this.brown);
-        } else if (kind === 'path') {
-            this.burst('highpass', 1600 + Math.random() * 800, 0.1, v * 0.7, this.noise, 0.8);
-            this.burst('bandpass', 700, 0.06, v * 0.5, this.noise, 1.2);
-        } else if (kind === 'soil') {
-            this.burst('bandpass', 600 + Math.random() * 200, 0.1, v * 0.8, this.pink, 1);
-        } else if (kind === 'wood') {
-            this.tone(150 + Math.random() * 40, 0.1, v * 0.9, 'triangle');
-            this.burst('bandpass', 1800, 0.04, v * 0.5, this.noise, 2);
-        } else if (kind === 'water') {
-            this.splash(0.3 * intensity + 0.15);
+    step(kind, intensity = 0.6, far = false) {
+        if (!this.ctx || !this.feet) return;
+        const level = (0.25 + intensity * 0.55) * (far ? 0.6 : 1);
+        this.feet.play(kind, level, far);
+    }
+
+    // The animals' voices, shaped from a buzzing source through mouth-like resonances.
+    voice(f0s, dur, formants, vol, vibrato = 0, at = 0, type = 'sawtooth') {
+        const ctx = this.ctx;
+        if (!ctx) return;
+        const t = ctx.currentTime + at;
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.frequency.setValueAtTime(f0s[0], t);
+        f0s.slice(1).forEach((f, i) => o.frequency.linearRampToValueAtTime(f, t + (dur * (i + 1)) / (f0s.length - 1)));
+        let src = o;
+        if (vibrato) {
+            const lfo = ctx.createOscillator();
+            const lg = ctx.createGain();
+            lfo.frequency.value = vibrato[0];
+            lg.gain.value = f0s[0] * vibrato[1];
+            lfo.connect(lg).connect(o.frequency);
+            lfo.start(t);
+            lfo.stop(t + dur + 0.1);
         }
+        const out = ctx.createGain();
+        out.gain.setValueAtTime(0, t);
+        out.gain.linearRampToValueAtTime(vol, t + Math.min(0.05, dur * 0.15));
+        out.gain.setValueAtTime(vol, t + dur * 0.7);
+        out.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+        for (const [f, q, g, f2] of formants) {
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(f, t);
+            if (f2) bp.frequency.linearRampToValueAtTime(f2, t + dur);
+            bp.Q.value = q;
+            const gg = ctx.createGain();
+            gg.gain.value = g;
+            src.connect(bp).connect(gg).connect(out);
+        }
+        out.connect(this.sfxBus);
+        out.connect(this.reverb);
+        o.start(t);
+        o.stop(t + dur + 0.1);
+    }
+
+    animal(kind, level = 1) {
+        if (!this.ctx) return;
+        const v = 0.5 * level;
+        if (kind === 'dog') {
+            const n = 1 + Math.floor(Math.random() * 2);
+            for (let i = 0; i < n; i++) {
+                const p = 0.9 + Math.random() * 0.2;
+                this.voice([420 * p, 640 * p, 380 * p], 0.13, [[900, 3, 1.4], [2100, 5, 0.8]], v, 0, i * 0.22);
+                this.burst('bandpass', 1500, 0.08, v * 0.25, this.noise, 1, i * 0.22);
+            }
+        } else if (kind === 'cat') {
+            this.voice([520, 760, 700, 540], 0.55, [[1400, 4, 1, 800], [2900, 6, 0.5]], v * 0.7, [5, 0.01], 0, 'triangle');
+            // A purr underneath.
+            const b = this.burst('lowpass', 260, 1.6, v * 0.35, this.brown, 1);
+            if (b) for (let i = 0; i < 40; i++) b.g.gain.setValueAtTime(i % 2 ? v * 0.08 : v * 0.35, b.t + 0.02 + i * 0.04);
+        } else if (kind === 'cow') {
+            this.voice([125, 118, 96], 1.3, [[480, 4, 1.2, 760], [1100, 6, 0.4, 900]], v * 1.1, [4.5, 0.02]);
+        } else if (kind === 'goat') {
+            this.voice([430, 450, 400], 0.65, [[820, 4, 1.2], [1900, 6, 0.6]], v * 0.8, [11, 0.07]);
+        }
+    }
+
+    plop(level = 0.5) {
+        this.tone(500, 0.12, 0.08 * level, 'sine', 0, this.sfxBus, 2.4);
+        this.burst('highpass', 1800, 0.12, 0.05 * level, this.noise, 1);
+    }
+
+    thunk(level = 0.6) {
+        if (!this.feet) return;
+        this.feet.play('soil', 0.7 * level, true);
+        this.tone(90, 0.12, 0.08 * level, 'sine', 0, this.sfxBus, 0.7);
+    }
+
+    swish(level = 0.5) {
+        const b = this.burst('bandpass', 2200, 0.3, 0.12 * level, this.pink, 0.8);
+        if (b) b.f.frequency.exponentialRampToValueAtTime(5200, b.t + 0.25);
+    }
+
+    hello() {
+        [79, 83].forEach((n, i) => this.pluckSfx(n, i * 0.1, 0.07));
     }
 
     splash(amount = 1) {

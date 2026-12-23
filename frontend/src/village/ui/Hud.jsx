@@ -129,6 +129,21 @@ const Toasts = () => {
     );
 };
 
+// What a villager says to you, in a speech card above the prompt.
+const Talk = ({ touch }) => {
+    const talk = useNotes((s) => s.talk);
+    if (!talk) return null;
+    return (
+        <div key={talk.key} className={`vl-talk ${touch ? 'vl-talk--touch' : ''}`} role="status" aria-live="polite">
+            <p className="vl-talk__who">
+                <strong>{talk.name}</strong> <span>{talk.role}</span>
+            </p>
+            <p className="vl-talk__text">{talk.text}</p>
+            {talk.total > 1 && <p className="vl-talk__more">{touch ? 'Tap Talk again for more' : 'Press E again for more'}</p>}
+        </div>
+    );
+};
+
 const Help = ({ touch }) => {
     const [show, setShow] = useState(true);
     useEffect(() => {
@@ -201,8 +216,9 @@ const Hud = ({ image, tasks, muted, onMute, onOpen, onView, onAct, touch, profil
                 <Status />
             </div>
             <Tracker tasks={tasks} touch={touch} onOpen={() => onOpen('journal', 'tasks')} />
-            <Prompt onAct={onAct} touch={touch} />
+            {!touch && <Prompt onAct={onAct} />}
             <Toasts />
+            <Talk touch={touch} />
             <Help touch={touch} />
         </div>
     );

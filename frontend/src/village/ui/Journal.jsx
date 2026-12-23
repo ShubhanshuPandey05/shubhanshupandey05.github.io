@@ -316,10 +316,10 @@ const Settings = ({ settings, onSetting }) => (
                 </select>
             </label>
             <label>
-                <span>Outfit</span>
-                <select value={settings.outfit} onChange={(e) => onSetting('outfit', e.target.value)}>
-                    <option value="blazer">Checked blazer</option>
-                    <option value="sweatshirt">Grey sweatshirt</option>
+                <span>Character</span>
+                <select value={settings.outfit === 'simple' ? 'simple' : 'anime'} onChange={(e) => onSetting('outfit', e.target.value)}>
+                    <option value="anime">Anime</option>
+                    <option value="simple">Simple (lighter to load)</option>
                 </select>
             </label>
             <label>
@@ -343,7 +343,7 @@ const Settings = ({ settings, onSetting }) => (
             </button>
         </div>
         <p className="vl-muted vl-small">
-            How real it is: you fall at the real 9.81 m/s², can’t climb slopes steeper than about 45°, float when the water is deep, and the truck has engine, drag, tyre grip that runs out and suspension on each wheel. Flying, of course, is the one thing that isn’t real. Grass, trees and water move with one shared wind, worked out from a noise field rather than simulated air. All music and sound is made in your browser as it plays.
+            How real it is: you fall at the real 9.81 m/s², can’t climb slopes steeper than about 45°, float when the water is deep, and the truck has engine, drag, tyre grip that runs out and suspension on each wheel. Flying, of course, is the one thing that isn’t real. Grass, trees and water move with one shared wind, worked out from a noise field rather than simulated air; grass you walk through stays pressed down and springs back over a few seconds. People and animals are posed by code rather than motion capture, and their hair and clothes swing with spring physics. All music and sound, footsteps included, is made in your browser as it plays.
         </p>
     </section>
 );

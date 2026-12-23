@@ -20,6 +20,9 @@ uniform float uSide;
 uniform vec2 uCenter;
 uniform float uRadius;
 uniform vec4 uPush[3];
+uniform sampler2D uTrail;
+uniform float uTrailTile;
+uniform float uNear;
 varying vec3 vColor;
 varying float vY;
 varying vec3 vWorld;
@@ -44,6 +47,8 @@ void main() {
     vec2 wp = origin + mod(aOffset - origin, 2.0 * uRadius);
     float dist = length(wp - uCenter);
     float fade = 1.0 - smoothstep(uRadius * 0.62, uRadius * 0.98, dist);
+    // The close-up layer thins out at its edge into the wider one, so the join never shows.
+    if (uNear > 0.5) fade = 1.0 - smoothstep(uRadius * 0.55, uRadius * 0.95, dist);
 
     vec4 m = texture2D(uMask, (wp + uHalf) / (2.0 * uHalf));
     float kind = m.g * 255.0;
@@ -52,7 +57,7 @@ void main() {
 
     float patchN = texture2D(uNoise, wp * 0.012).g;
     float tall = smoothstep(0.35, 0.75, patchN);
-    float hBlade = mix(0.4, 0.95, tall) * (0.65 + aRand.y * 0.7);
+    float hBlade = mix(0.3, 0.68, tall) * (0.7 + aRand.y * 0.5);
     float wBlade = 0.05 + aRand.z * 0.045;
     vec3 root = vec3(0.03, 0.15, 0.014);
     vec3 tip = mix(vec3(0.22, 0.52, 0.045), vec3(0.42, 0.66, 0.07), patchN);
@@ -84,6 +89,10 @@ void main() {
         root = vec3(0.43, 0.25, 0.04);
         tip = vec3(0.87, 0.64, 0.19);
         vKind = 1.0;
+    } else if (kind > 20.0 && kind < 45.0) {
+        // Grazed pasture: short and even.
+        hBlade = 0.16 + aRand.y * 0.12;
+        tip = mix(tip, vec3(0.3, 0.6, 0.08), 0.5);
     } else if (kind > 60.0) {
         hBlade *= 0.55;
         root = vec3(0.02, 0.08, 0.01);
@@ -109,6 +118,12 @@ void main() {
         float k = (1.0 - smoothstep(uPush[i].z * 0.3, uPush[i].z, l)) * uPush[i].w;
         bend += d / (l + 0.001) * k * 1.4;
     }
+    // Where feet, hooves and wheels went: blades stay pressed down and outward, and
+    // spring back up over a few seconds.
+    vec4 tr = texture2D(uTrail, fract(wp / uTrailTile));
+    float trod = tr.b * stiff;
+    bend += (tr.rg * 2.0 - 1.0) * trod * 1.6;
+    hBlade *= 1.0 - trod * 0.35;
     float curve = y * y;
     float width = wBlade * (1.0 - y * 0.85);
     if (vKind == 1.0) width = wBlade * (y > 0.72 ? 1.6 : 1.0 - y * 0.6);
@@ -178,14 +193,89 @@ export const makeHeightTexture = (world) => {
     return tex;
 };
 
+/*
+ * Where the grass has been trodden: a small texture, tiled over the valley, holding for
+ * each half-metre square which way the blades were pushed and how hard. Feet, hooves
+ * and wheels press into it; every frame it relaxes a little, so a path through the
+ * meadow closes up behind you over a few seconds.
+ */
+export class Trail {
+    constructor(size = 192, tile = 96) {
+        this.size = size;
+        this.tile = tile;
+        this.data = new Uint8Array(size * size * 4);
+        for (let i = 0; i < size * size; i++) {
+            this.data[i * 4] = 128;
+            this.data[i * 4 + 1] = 128;
+        }
+        this.texture = new THREE.DataTexture(this.data, size, size, THREE.RGBAFormat);
+        this.texture.wrapS = this.texture.wrapT = THREE.RepeatWrapping;
+        this.texture.magFilter = this.texture.minFilter = THREE.LinearFilter;
+        this.texture.needsUpdate = true;
+        this.dirty = false;
+        this.acc = 0;
+        this.active = new Set();
+    }
+
+    // Presses the grass down around (x, z), outward and along the way of travel (dx, dz).
+    stamp(x, z, r, strength = 1, dx = 0, dz = 0) {
+        const S = this.size;
+        const cell = this.tile / S;
+        const n = Math.ceil(r / cell);
+        const cx = ((x / this.tile) % 1 + 1) % 1 * S;
+        const cz = ((z / this.tile) % 1 + 1) % 1 * S;
+        for (let j = -n; j <= n; j++) {
+            for (let i = -n; i <= n; i++) {
+                const ox = i * cell;
+                const oz = j * cell;
+                const d = Math.hypot(ox, oz);
+                if (d > r) continue;
+                const k = strength * (1 - (d / r) ** 2);
+                const px = (Math.floor(cx + i) % S + S) % S;
+                const pz = (Math.floor(cz + j) % S + S) % S;
+                const idx = (pz * S + px) * 4;
+                // Outward from the centre, plus along the travel.
+                let bx = (d > 0.01 ? ox / d : 0) * 0.7 + dx * 0.6;
+                let bz = (d > 0.01 ? oz / d : 0) * 0.7 + dz * 0.6;
+                const bl = Math.hypot(bx, bz) || 1;
+                bx /= bl;
+                bz /= bl;
+                const old = this.data[idx + 2] / 255;
+                if (k > old) {
+                    this.data[idx] = 128 + bx * 127;
+                    this.data[idx + 1] = 128 + bz * 127;
+                    this.data[idx + 2] = Math.min(255, k * 255);
+                    this.active.add(idx);
+                }
+            }
+        }
+        this.dirty = true;
+    }
+
+    update(dt) {
+        this.acc += dt;
+        if (this.acc < 1 / 30 || !this.active.size) return;
+        const f = Math.exp(-this.acc / 3.2);
+        this.acc = 0;
+        for (const idx of this.active) {
+            const v = this.data[idx + 2] * f;
+            if (v < 2) {
+                this.data[idx + 2] = 0;
+                this.active.delete(idx);
+            } else this.data[idx + 2] = v;
+        }
+        this.texture.needsUpdate = true;
+    }
+}
+
 export class Grass {
-    constructor(heightTex, maskTex, world, tier) {
-        const count = tier.grass;
-        this.radius = tier.grassRadius;
+    constructor(heightTex, maskTex, world, tier, trail, near = null) {
+        const count = near ? near.count : tier.grass;
+        this.radius = near ? near.radius : tier.grassRadius;
         const geo = bladeGeometry();
         const offsets = new Float32Array(count * 2);
         const rand = new Float32Array(count * 4);
-        let s = 77;
+        let s = near ? 1313 : 77;
         const r = () => {
             s = (s * 16807) % 2147483647;
             return s / 2147483647;
@@ -210,6 +300,9 @@ export class Grass {
             uSide: { value: world.side },
             uCenter: { value: new THREE.Vector2() },
             uRadius: { value: this.radius },
+            uTrail: { value: trail.texture },
+            uTrailTile: { value: trail.tile },
+            uNear: { value: near ? 1 : 0 },
             uPush: { value: [new THREE.Vector4(0, 0, 1, 0), new THREE.Vector4(0, 0, 1, 0), new THREE.Vector4(0, 0, 1, 0)] },
         };
         const mat = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, fog: true, side: THREE.DoubleSide });

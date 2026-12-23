@@ -73,8 +73,7 @@ export class Character {
         this.body = new THREE.Group(); // pitches and rolls for swimming and flying
         this.root.add(this.body);
         this.outfit = outfit;
-        this.phase = 0;
-        this.blend = { walk: 0, run: 0, swim: 0, fly: 0, air: 0, sit: 0 };
+        this.motion = newMotion();
         this.build();
     }
 
@@ -243,95 +242,156 @@ export class Character {
      * rate, and for flying the pitch of travel.
      */
     animate(dt, s) {
-        const k = 1 - Math.exp(-10 * dt);
-        const B = this.blend;
-        // A bad frame (a NaN speed, say) must not freeze the pose for good.
-        if (!Number.isFinite(this.phase)) this.phase = 0;
-        for (const key in B) if (!Number.isFinite(B[key])) B[key] = 0;
-        if (!Number.isFinite(s.speed)) s.speed = 0;
-        const swim = s.mode === 'swim' ? 1 : 0;
-        const fly = s.mode === 'fly' ? 1 : 0;
-        const sit = s.mode === 'drive' ? 1 : 0;
-        const air = !swim && !fly && !sit && !s.grounded ? 1 : 0;
-        const moving = Math.min(1, s.speed / 3.5);
-        B.swim += (swim - B.swim) * k;
-        B.fly += (fly - B.fly) * k;
-        B.sit += (sit - B.sit) * k;
-        B.air += (air - B.air) * k;
-        B.walk += ((1 - swim - fly - sit) * moving - B.walk) * k;
-        B.run += ((1 - swim - fly - sit) * Math.max(0, Math.min(1, (s.speed - 4.5) / 3)) - B.run) * k;
+        this.applyPose(locomotion(this.motion, dt, s));
+    }
 
-        const cadence = swim ? 1.6 : fly ? 1 : 1.2 + s.speed * 0.55;
-        this.phase += dt * cadence * Math.PI;
-        const p = this.phase;
-        const sw = Math.sin(p);
-        const cw = Math.cos(p);
-        const t = performance.now() / 1000;
-        const breathe = Math.sin(t * 1.8) * 0.012;
-
-        const stride = 0.45 * B.walk + 0.35 * B.run;
-        // Legs.
+    applyPose(P) {
         this.legs.forEach((leg, i) => {
-            const side = i === 0 ? 1 : -1;
-            const swing = Math.sin(p + (i ? Math.PI : 0));
-            let hip = swing * stride;
-            let knee = Math.max(0, -Math.cos(p + (i ? Math.PI : 0))) * (0.6 * B.walk + 0.7 * B.run);
-            // Swimming: a flutter kick.
-            hip = hip * (1 - B.swim) + Math.sin(t * 9 + i * Math.PI) * 0.25 * B.swim;
-            knee = knee * (1 - B.swim) + 0.15 * B.swim;
-            // Flying: legs together, a little bent.
-            hip = hip * (1 - B.fly) + (0.08 + side * 0.02) * B.fly;
-            knee = knee * (1 - B.fly) + (0.25 + Math.sin(t * 2 + i) * 0.05) * B.fly;
-            // In the air: tucked.
-            hip = hip * (1 - B.air) + (-0.5 + i * 0.25) * B.air;
-            knee = knee * (1 - B.air) + (0.9 - i * 0.3) * B.air;
-            // Sitting.
-            hip = hip * (1 - B.sit) - 1.45 * B.sit;
-            knee = knee * (1 - B.sit) + 1.5 * B.sit;
-            leg.hip.rotation.x = -hip;
-            leg.knee.rotation.x = knee;
-            leg.hip.rotation.z = side * -0.03;
+            const L = P.legs[i];
+            leg.hip.rotation.x = -L.hip;
+            leg.knee.rotation.x = L.knee;
+            leg.hip.rotation.z = L.hipZ;
         });
-        // Arms.
         this.arms.forEach((arm, i) => {
-            const swing = Math.sin(p + (i ? 0 : Math.PI));
-            let sh = swing * (0.4 * B.walk + 0.55 * B.run);
-            let el = -(0.25 + 0.9 * B.run) * (B.walk + B.run > 0.05 ? 1 : 0.3);
-            let out = 0.08;
-            // Swimming: front crawl, each arm in turn.
-            const stroke = t * 4.2 + (i ? Math.PI : 0);
-            sh = sh * (1 - B.swim) + (stroke % (Math.PI * 2)) * B.swim - Math.PI * B.swim * 0.0;
-            el = el * (1 - B.swim) - 0.3 * B.swim;
-            // Flying: one fist forward, one arm back, when fast; both out when slow.
-            const fast = Math.min(1, s.speed / 14);
-            const flySh = i === 0 ? -2.8 * fast + -0.2 * (1 - fast) : 0.3 * fast - 0.2 * (1 - fast);
-            const flyOut = (1 - fast) * 1.2;
-            sh = sh * (1 - B.fly) + flySh * B.fly;
-            el = el * (1 - B.fly) + (i === 0 ? -0.1 : -0.3) * B.fly;
-            out = out * (1 - B.fly) + flyOut * B.fly;
-            // In the air: arms up for balance.
-            sh = sh * (1 - B.air) - 0.9 * B.air;
-            out = out * (1 - B.air) + 0.6 * B.air;
-            // Hands on the wheel.
-            sh = sh * (1 - B.sit) - 1.0 * B.sit;
-            el = el * (1 - B.sit) - 0.6 * B.sit;
-            out = out * (1 - B.sit) + 0.1 * B.sit;
-            arm.shoulder.rotation.x = -sh;
-            arm.shoulder.rotation.z = arm.s * out;
-            arm.elbow.rotation.x = el;
+            const A = P.arms[i];
+            arm.shoulder.rotation.x = -A.sh;
+            arm.shoulder.rotation.z = arm.s * A.out;
+            arm.elbow.rotation.x = A.el;
         });
-        // Body: bob, lean, and the pitch for swimming and flying.
-        const bob = Math.abs(cw) * (0.03 * B.walk + 0.06 * B.run);
-        this.hips.position.y = bob - 0.42 * B.sit + breathe * 0.3;
-        this.spine.rotation.x = 0.06 * B.walk + 0.18 * B.run + breathe;
-        this.spine.rotation.y = sw * 0.06 * (B.walk + B.run);
-        const swimPitch = 1.35;
-        const flyPitch = 0.3 + Math.min(1, s.speed / 14) * 1.15 - (s.climb || 0) * 0.4;
-        const pitch = swimPitch * B.swim + flyPitch * B.fly;
-        this.body.rotation.x += (pitch - this.body.rotation.x) * k;
-        this.body.rotation.z += (-(s.turn || 0) * 0.5 * (B.fly + 0.15 * B.run) - this.body.rotation.z) * k;
-        // The head looks up when swimming, ahead when flying.
-        this.neck.rotation.x = -0.9 * B.swim - 0.8 * B.fly * Math.min(1, s.speed / 14) + (s.look || 0) * (1 - B.swim - B.fly) * 0.4;
-        this.neck.rotation.y = (s.lookYaw || 0) * 0.6 * (1 - B.swim - B.fly);
+        this.hips.position.y = P.hipsY;
+        this.spine.rotation.x = P.spineX;
+        this.spine.rotation.y = P.spineY;
+        this.body.rotation.x = P.bodyX;
+        this.body.rotation.z = P.bodyZ;
+        this.neck.rotation.x = P.neckX;
+        this.neck.rotation.y = P.neckY;
     }
 }
+
+/*
+ * The state that locomotion() keeps from frame to frame: how far into each way of
+ * moving the body is, where the stride is, and the smoothed lean.
+ */
+export const newMotion = () => ({ phase: 0, blend: { walk: 0, run: 0, swim: 0, fly: 0, air: 0, sit: 0 }, bodyX: 0, bodyZ: 0 });
+
+// A pose: joint angles for any body with two legs and two arms (index 0 is the right side).
+export const newPose = () => ({
+    legs: [
+        { hip: 0, knee: 0, hipZ: 0 },
+        { hip: 0, knee: 0, hipZ: 0 },
+    ],
+    arms: [
+        { sh: 0, out: 0.08, el: -0.1, grip: 0.3 },
+        { sh: 0, out: 0.08, el: -0.1, grip: 0.3 },
+    ],
+    hipsY: 0,
+    spineX: 0,
+    spineY: 0,
+    spineZ: 0,
+    bodyX: 0,
+    bodyZ: 0,
+    neckX: 0,
+    neckY: 0,
+});
+
+/*
+ * Walking, running, swimming, flying, jumping and sitting, worked out each frame and
+ * blended, so one way of moving flows into the next. Used by the player and by the
+ * villagers when they walk.
+ */
+export const locomotion = (M, dt, s, P = newPose()) => {
+    const k = 1 - Math.exp(-10 * dt);
+    const B = M.blend;
+    // A bad frame (a NaN speed, say) must not freeze the pose for good.
+    if (!Number.isFinite(M.phase)) M.phase = 0;
+    for (const key in B) if (!Number.isFinite(B[key])) B[key] = 0;
+    if (!Number.isFinite(M.bodyX)) M.bodyX = 0;
+    if (!Number.isFinite(M.bodyZ)) M.bodyZ = 0;
+    const speed = Number.isFinite(s.speed) ? s.speed : 0;
+    const swim = s.mode === 'swim' ? 1 : 0;
+    const fly = s.mode === 'fly' ? 1 : 0;
+    const sit = s.mode === 'drive' ? 1 : 0;
+    const air = !swim && !fly && !sit && !s.grounded ? 1 : 0;
+    const moving = Math.min(1, speed / 3.5);
+    B.swim += (swim - B.swim) * k;
+    B.fly += (fly - B.fly) * k;
+    B.sit += (sit - B.sit) * k;
+    B.air += (air - B.air) * k;
+    B.walk += ((1 - swim - fly - sit) * moving - B.walk) * k;
+    B.run += ((1 - swim - fly - sit) * Math.max(0, Math.min(1, (speed - 4.5) / 3)) - B.run) * k;
+
+    const cadence = swim ? 1.6 : fly ? 1 : 1.2 + speed * 0.55;
+    M.phase += dt * cadence * Math.PI;
+    const p = M.phase;
+    const sw = Math.sin(p);
+    const cw = Math.cos(p);
+    const t = performance.now() / 1000 + (s.seed || 0);
+    const breathe = Math.sin(t * 1.8) * 0.012;
+
+    const stride = 0.45 * B.walk + 0.35 * B.run;
+    for (let i = 0; i < 2; i++) {
+        const side = i === 0 ? 1 : -1;
+        const swing = Math.sin(p + (i ? Math.PI : 0));
+        let hip = swing * stride;
+        let knee = Math.max(0, -Math.cos(p + (i ? Math.PI : 0))) * (0.6 * B.walk + 0.7 * B.run);
+        // Swimming: a flutter kick.
+        hip = hip * (1 - B.swim) + Math.sin(t * 9 + i * Math.PI) * 0.25 * B.swim;
+        knee = knee * (1 - B.swim) + 0.15 * B.swim;
+        // Flying: legs together, a little bent.
+        hip = hip * (1 - B.fly) + (0.08 + side * 0.02) * B.fly;
+        knee = knee * (1 - B.fly) + (0.25 + Math.sin(t * 2 + i) * 0.05) * B.fly;
+        // In the air: tucked.
+        hip = hip * (1 - B.air) + (0.5 - i * 0.25) * B.air;
+        knee = knee * (1 - B.air) + (0.9 - i * 0.3) * B.air;
+        // Sitting.
+        hip = hip * (1 - B.sit) + 1.45 * B.sit;
+        knee = knee * (1 - B.sit) + 1.5 * B.sit;
+        P.legs[i].hip = hip;
+        P.legs[i].knee = knee;
+        P.legs[i].hipZ = side * -0.03;
+    }
+    for (let i = 0; i < 2; i++) {
+        const swing = Math.sin(p + (i ? 0 : Math.PI));
+        let sh = swing * (0.4 * B.walk + 0.55 * B.run);
+        let el = -(0.25 + 0.9 * B.run) * (B.walk + B.run > 0.05 ? 1 : 0.3);
+        let out = 0.08;
+        // Swimming: front crawl, each arm in turn.
+        const stroke = t * 4.2 + (i ? Math.PI : 0);
+        sh = sh * (1 - B.swim) - (stroke % (Math.PI * 2)) * B.swim;
+        el = el * (1 - B.swim) - 0.3 * B.swim;
+        // Flying: one fist forward, one arm back, when fast; both out when slow.
+        const fast = Math.min(1, speed / 14);
+        const flySh = i === 0 ? -2.8 * fast + -0.2 * (1 - fast) : 0.3 * fast - 0.2 * (1 - fast);
+        const flyOut = (1 - fast) * 1.2;
+        sh = sh * (1 - B.fly) + flySh * B.fly;
+        el = el * (1 - B.fly) + (i === 0 ? -0.1 : -0.3) * B.fly;
+        out = out * (1 - B.fly) + flyOut * B.fly;
+        // In the air: arms up for balance.
+        sh = sh * (1 - B.air) + 0.45 * B.air;
+        out = out * (1 - B.air) + 0.7 * B.air;
+        // Hands on the wheel.
+        sh = sh * (1 - B.sit) + 1.0 * B.sit;
+        el = el * (1 - B.sit) - 0.6 * B.sit;
+        out = out * (1 - B.sit) + 0.1 * B.sit;
+        P.arms[i].sh = sh;
+        P.arms[i].out = out;
+        P.arms[i].el = el;
+        P.arms[i].grip = 0.35 + 0.5 * (B.run + B.fly * fast + B.sit);
+    }
+    const bob = Math.abs(cw) * (0.03 * B.walk + 0.06 * B.run);
+    P.hipsY = bob - 0.42 * B.sit + breathe * 0.3;
+    P.spineX = 0.06 * B.walk + 0.18 * B.run + breathe;
+    P.spineY = sw * 0.06 * (B.walk + B.run);
+    const swimPitch = 1.35;
+    const flyPitch = 0.3 + Math.min(1, speed / 14) * 1.15 - (s.climb || 0) * 0.4;
+    const pitch = swimPitch * B.swim + flyPitch * B.fly;
+    M.bodyX += (pitch - M.bodyX) * k;
+    M.bodyZ += (-(s.turn || 0) * 0.5 * (B.fly + 0.15 * B.run) - M.bodyZ) * k;
+    P.bodyX = M.bodyX;
+    P.bodyZ = M.bodyZ;
+    // The head looks up when swimming, ahead when flying.
+    P.neckX = -0.9 * B.swim - 0.8 * B.fly * Math.min(1, speed / 14) + (s.look || 0) * (1 - B.swim - B.fly) * 0.4;
+    P.neckY = (s.lookYaw || 0) * 0.6 * (1 - B.swim - B.fly);
+    P.stride = { phase: p, walk: B.walk, run: B.run };
+    return P;
+};

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { groundTypeAt } from './world';
 import { WATER, EDGE } from './world';
 import { clamp, damp, angleDamp } from './noise';
 
@@ -64,9 +65,16 @@ export class Player {
     }
 
     surface(x, z) {
-        const m = this.game.maskAt(x, z);
+        const g = this.game;
+        const m = g.maskAt(x, z);
+        const t = groundTypeAt(x, z);
+        if (t === 'stone' || t === 'road') return t;
+        if (m.kind >= 225) return 'mud'; // the flooded paddies
         if (m.kind >= 130) return 'soil';
         if (m.grass > 0.25) return 'grass';
+        if (t) return t;
+        // Bare rock high on the mountains.
+        if (g.world.heightAt(x, z) > 45 && m.grass < 0.1) return 'stone';
         return 'path';
     }
 
@@ -122,6 +130,7 @@ export class Player {
             }
             if (this.pos.y < FLOAT_AT && WATER - gh.h > 1.4) {
                 this.mode = 'swim';
+                g.ripples.add(this.pos.x, this.pos.z, 1.6);
                 g.fx.splash(this.pos.x, WATER, this.pos.z, 1.2);
                 g.audio.splash(1);
             }
@@ -147,8 +156,16 @@ export class Player {
             }
             this.stats.swam += Math.hypot(this.vel.x, this.vel.z) * dt;
             this.stepDist += Math.hypot(this.vel.x, this.vel.z) * dt;
+            // A wake of small rings behind you, a bigger one with each stroke; slow rings when floating still.
+            this.rippleT = (this.rippleT || 0) - dt;
+            const sp = Math.hypot(this.vel.x, this.vel.z);
+            if (this.rippleT < 0 && this.pos.y > FLOAT_AT - 0.6) {
+                this.rippleT = sp > 0.3 ? 0.28 : 1.4;
+                g.ripples.add(this.pos.x - this.vel.x * 0.15, this.pos.z - this.vel.z * 0.15, sp > 0.3 ? 0.45 : 0.25);
+            }
             if (this.stepDist > 1.6 && mv.amount > 0.1) {
                 this.stepDist = 0;
+                g.ripples.add(this.pos.x + this.vel.x * 0.3, this.pos.z + this.vel.z * 0.3, 0.8);
                 g.audio.splash(0.35);
                 g.fx.splash(this.pos.x + this.vel.x * 0.3, WATER, this.pos.z + this.vel.z * 0.3, 0.35);
             }
@@ -217,6 +234,7 @@ export class Player {
             // Deep water: start swimming.
             if (WATER - gh.h > 1.3 && this.pos.y < FLOAT_AT + 0.4) {
                 this.mode = 'swim';
+                g.ripples.add(this.pos.x, this.pos.z, 1.2);
                 if (this.vel.y < -3) {
                     g.fx.splash(this.pos.x, WATER, this.pos.z, 1.4);
                     g.audio.splash(1.2);
@@ -230,8 +248,22 @@ export class Player {
                 if (this.stepDist > stride) {
                     this.stepDist = 0;
                     g.audio.step(this.groundKind, clamp(horiz / RUN, 0.25, 1));
-                    if (this.groundKind === 'water') g.fx.splash(this.pos.x, WATER, this.pos.z, 0.3);
+                    if (this.groundKind === 'water') {
+                        g.fx.splash(this.pos.x, WATER, this.pos.z, 0.25 + clamp(this.depth, 0, 1) * 0.3);
+                        g.ripples.add(this.pos.x, this.pos.z, 0.7);
+                    } else if (this.groundKind === 'mud') {
+                        g.ripples.add(this.pos.x, this.pos.z, 0.5, gh.h + 0.12);
+                        g.fx.splash(this.pos.x, gh.h + 0.12, this.pos.z, 0.15);
+                    }
                     else if (this.groundKind === 'path' && mv.run) g.fx.dust(this.pos.x, this.pos.y, this.pos.z, 'path', 0.4);
+                }
+                // Wading leaves a trail of rings even between steps.
+                if (this.groundKind === 'water' && horiz > 0.3) {
+                    this.rippleT = (this.rippleT || 0) - dt;
+                    if (this.rippleT < 0) {
+                        this.rippleT = 0.22;
+                        g.ripples.add(this.pos.x, this.pos.z, 0.35);
+                    }
                 }
                 this.stats.walked += horiz * dt;
                 if (this.groundKind === 'grass') this.stats.grassWalked += horiz * dt;

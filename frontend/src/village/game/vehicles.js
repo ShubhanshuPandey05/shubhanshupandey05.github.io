@@ -302,6 +302,12 @@ class Vehicle {
         this.pitch = damp(this.pitch, Math.sin(t * 1.3) * 0.03 - clamp(nvf / 8, -0.3, 0.3) * 0.25, 4, dt);
         this.roll = damp(this.roll, Math.sin(t * 1.1 + 1) * 0.04 + this.yawRate * nvf * 0.05, 4, dt);
         if (Math.abs(nvf) > 1.5 && Math.random() < 0.5) game.fx.splash(this.pos.x - fx * 2.2, WATER, this.pos.z - fz * 2.2, 0.3 + Math.abs(nvf) * 0.03);
+        // The wake: rings left behind the stern, wider the faster you go.
+        this.wakeT = (this.wakeT || 0) - dt;
+        if (Math.abs(nvf) > 0.5 && this.wakeT < 0) {
+            this.wakeT = 0.18;
+            game.ripples?.add(this.pos.x - fx * 2.0, this.pos.z - fz * 2.0, 0.5 + Math.min(1.2, Math.abs(nvf) * 0.12));
+        }
         this.driven += Math.abs(nvf) * dt * (input ? 1 : 0);
     }
 

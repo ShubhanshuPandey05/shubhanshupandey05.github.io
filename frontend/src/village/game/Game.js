@@ -4,12 +4,16 @@ import { paintBase, paintGround, readMask } from './paint';
 import { U, SUN_DIR, makeNoiseTexture } from './shared';
 import { makeTerrain, makeFarLand } from './terrain';
 import { Sky } from './sky';
-import { Grass, Flowers, makeHeightTexture } from './grass';
+import { Grass, Flowers, Trail, makeHeightTexture } from './grass';
 import { Water } from './water';
 import { placeFlora, makeFlora } from './flora';
 import { buildVillage, setSignFont } from './village';
 import { Colliders } from './collide';
-import { Character } from './character';
+import { Character, LOOK } from './character';
+import { Avatar, loadVrm } from './avatar';
+import { Villagers } from './villagers';
+import { Animals } from './animals';
+import { Ripples } from './ripples';
 import { Player } from './player';
 import { CameraRig } from './camera';
 import { Input } from './input';
@@ -27,9 +31,9 @@ import { toon } from './shared';
  * change view, quality, weather, volume.
  */
 export const TIERS = {
-    low: { name: 'low', dpr: 1, grass: 26000, grassRadius: 26, flowers: 1500, trees: 1500, bushes: 300, terrainSkip: 1, petals: 900, rain: 2500, antialias: false, low: true, colorRes: 1024 },
-    medium: { name: 'medium', dpr: 1.25, grass: 70000, grassRadius: 38, flowers: 4000, trees: 3200, bushes: 700, terrainSkip: 1, petals: 1000, rain: 5000, antialias: true, colorRes: 2048 },
-    high: { name: 'high', dpr: 1.75, grass: 150000, grassRadius: 52, flowers: 7000, trees: 6000, bushes: 1200, terrainSkip: 1, petals: 1600, rain: 8000, antialias: true, colorRes: 2048 },
+    low: { name: 'low', dpr: 1, grass: 26000, grassRadius: 26, nearGrass: 16000, nearRadius: 8, flowers: 1500, trees: 1500, bushes: 300, terrainSkip: 1, petals: 900, rain: 2500, antialias: false, low: true, colorRes: 1024 },
+    medium: { name: 'medium', dpr: 1.25, grass: 80000, grassRadius: 38, nearGrass: 45000, nearRadius: 11, flowers: 4000, trees: 3200, bushes: 700, terrainSkip: 1, petals: 1000, rain: 5000, antialias: true, colorRes: 2048 },
+    high: { name: 'high', dpr: 1.75, grass: 170000, grassRadius: 52, nearGrass: 80000, nearRadius: 13, flowers: 7000, trees: 6000, bushes: 1200, terrainSkip: 1, petals: 1600, rain: 8000, antialias: true, colorRes: 2048 },
 };
 
 export const detectTier = () => {
@@ -201,7 +205,7 @@ export class Game {
         colorTex.colorSpace = THREE.SRGBColorSpace;
         colorTex.flipY = false;
         colorTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        const maskTex = new THREE.CanvasTexture(paint.mask);
+        const maskTex = (this.maskTex = new THREE.CanvasTexture(paint.mask));
         maskTex.flipY = false;
         maskTex.colorSpace = THREE.NoColorSpace;
         const heightTex = makeHeightTexture(world);
@@ -211,8 +215,12 @@ export class Game {
         scene.add(water.mesh);
         if (water.paddyMesh) scene.add(water.paddyMesh);
 
-        this.grass = new Grass(heightTex, maskTex, world, this.tier);
+        this.trail = new Trail();
+        this.grass = new Grass(heightTex, maskTex, world, this.tier, this.trail);
         scene.add(this.grass.mesh);
+        // A second, much thicker layer of grass close around you.
+        this.grassNear = new Grass(heightTex, maskTex, world, this.tier, this.trail, { count: this.tier.nearGrass, radius: this.tier.nearRadius });
+        scene.add(this.grassNear.mesh);
         this.flowers = new Flowers(heightTex, maskTex, world, this.tier);
         scene.add(this.flowers.mesh);
 
@@ -231,7 +239,7 @@ export class Game {
         this.player = new Player(this);
         this.player.teleport(4, 12);
         this.player.yaw = Math.atan2(56, -52); // towards the workshops on the east road
-        this.character = new Character('blazer');
+        this.character = this.simpleCharacter = new Character('blazer');
         scene.add(this.character.root);
         this.shadow = new THREE.Mesh(
             new THREE.CircleGeometry(0.55, 20).rotateX(-Math.PI / 2),
@@ -239,6 +247,10 @@ export class Game {
         );
         scene.add(this.shadow);
         this.vehicles = spawnVehicles(this, layout);
+        this.ripples = new Ripples(this.tier);
+        scene.add(this.ripples.mesh);
+        this.villagers = new Villagers(this);
+        this.animals = new Animals(this);
         this.rig = new CameraRig(camera, this);
         this.input = new Input(this.canvas);
 
@@ -285,6 +297,32 @@ export class Game {
             else if (this.mode === 'play' && !this.paused) this.audio.suspend(false);
         };
         document.addEventListener('visibilitychange', this.onVisibility);
+        this.loadPeople();
+    }
+
+    // The anime-style player and the villagers load after the valley is up; until the
+    // player's model arrives, the simple built-in one stands in.
+    async loadPeople() {
+        // Let the page apply the saved character choice first.
+        await new Promise((r) => setTimeout(r, 50));
+        if (!this.wantSimple) await this.loadPlayer();
+        if (!this.disposed) await this.villagers.load(this.tier.low ? 3 : 5);
+    }
+
+    async loadPlayer() {
+        if (this.animeCharacter || this.loadingPlayer) return;
+        this.loadingPlayer = true;
+        try {
+            const vrm = await loadVrm('player');
+            if (this.disposed) return;
+            const av = new Avatar(vrm, { height: LOOK.height, glasses: true });
+            this.animeCharacter = av;
+            if (!this.simpleCharacter) this.simpleCharacter = this.character;
+            if (!this.wantSimple) this.setOutfit('anime');
+        } catch (e) {
+            console.warn('village: the player model did not load, keeping the simple one', e);
+        }
+        this.loadingPlayer = false;
     }
 
     makeMapImage() {
@@ -377,9 +415,19 @@ export class Game {
         this.hooks.onReload?.();
     }
 
+    // 'simple' swaps in the built-in model; anything else uses the anime one once it has loaded.
     setOutfit(o) {
-        this.character.setOutfit(o);
-        this.character.setFirstPerson(this.view === 'first');
+        this.wantSimple = o === 'simple';
+        if (!this.wantSimple && !this.animeCharacter) {
+            this.loadPlayer();
+            return;
+        }
+        const next = this.wantSimple ? (this.simpleCharacter ||= new Character('blazer')) : this.animeCharacter;
+        if (!next || next === this.character) return;
+        this.scene.remove(this.character.root);
+        this.character = next;
+        this.scene.add(next.root);
+        next.setFirstPerson(this.view === 'first');
     }
 
     teleport(x, z, face) {
@@ -404,6 +452,8 @@ export class Game {
             this.rig.pitch = 0.15;
         }
         this.rig.snap();
+        this.character.settle?.();
+        this.animals.followTeleport?.(this.player.pos);
         this.audio.whoosh(1);
         this.fx.sparkle(tx, this.player.pos.y + 1, tz);
         this.quests.finish('teleport');
@@ -441,12 +491,18 @@ export class Game {
         if (this.vehicle) pushes.push({ x: this.vehicle.pos.x, z: this.vehicle.pos.z, r: this.vehicle.kind === 'truck' ? 2.4 : 0, k: this.vehicle.kind === 'truck' ? 1.2 : 0 });
         if (this.player.mode === 'fly' && this.player.pos.y - this.world.heightAt(this.player.pos.x, this.player.pos.z) < 6) pushes.push({ x: this.player.pos.x, z: this.player.pos.z, r: 5, k: 0.8 });
         this.grass.update(focus, pushes);
+        this.grassNear.update(focus, pushes);
+        this.trod(dt);
+        this.trail.update(dt);
         this.flowers.update(focus);
         this.petals.update(dt, focus);
         this.sky.update(dt, this.camera, this.weather);
         this.rain.update(this.camera, this.weather.rain);
         this.fx.update(dt);
         this.critters.update(dt, focus);
+        this.villagers.update(dt, this.camera.position);
+        this.animals.update(dt, this.camera.position);
+        this.ripples.update(dt);
         this.village.update(U.uTime.value, this.weather.windVec);
         for (const c of this.cranes) {
             if (!c.visible) continue;
@@ -480,6 +536,8 @@ export class Game {
             else this.quests.progress('boat', this.vehicle.driven);
         } else {
             player.update(dt, input, yaw, this.rig.pitch);
+            this.villagers.pushOut(player.pos);
+            this.animals.pushOut(player.pos);
         }
         for (const v of this.vehicles) if (v !== this.vehicle && (v.speed > 0.05 || v.airborne)) v.update(dt, null);
 
@@ -565,6 +623,63 @@ export class Game {
         input.endFrame();
     }
 
+    // Marks a round patch of the meadow as grazed: the grass there grows short.
+    shortGrass(x, z, r) {
+        const { mask, P } = this.paint;
+        const ctx = mask.getContext('2d');
+        const cx = (x + HALF) * P;
+        const cz = (z + HALF) * P;
+        const rr = r * P;
+        const ix = Math.max(0, Math.floor(cx - rr));
+        const iz = Math.max(0, Math.floor(cz - rr));
+        const w = Math.min(mask.width - ix, Math.ceil(rr * 2) + 1);
+        const h = Math.min(mask.height - iz, Math.ceil(rr * 2) + 1);
+        const img = ctx.getImageData(ix, iz, w, h);
+        for (let j = 0; j < h; j++) {
+            for (let i = 0; i < w; i++) {
+                const d = Math.hypot(ix + i - cx, iz + j - cz);
+                if (d > rr) continue;
+                const p = (j * w + i) * 4;
+                if (img.data[p + 1] < 60) img.data[p + 1] = 30;
+            }
+        }
+        ctx.putImageData(img, ix, iz);
+        this.maskTex.needsUpdate = true;
+    }
+
+    // Presses the grass where the player, the villagers, the animals and the truck's wheels go.
+    trod(dt) {
+        const T = this.trail;
+        const p = this.player;
+        if (this.mode === 'play' && !this.vehicle && p.mode === 'walk' && p.grounded) {
+            const sp = Math.hypot(p.vel.x, p.vel.z);
+            if (sp > 0.2) T.stamp(p.pos.x, p.pos.z, 0.5, Math.min(1, 0.55 + sp * 0.08), p.vel.x / sp, p.vel.z / sp);
+        }
+        if (this.vehicle?.kind === 'truck' && this.vehicle.speed > 0.5) {
+            const v = this.vehicle;
+            const fx = Math.sin(v.yaw);
+            const fz = Math.cos(v.yaw);
+            for (const [a, b] of [
+                [0.65, 1.0],
+                [-0.65, 1.0],
+                [0.65, -0.9],
+                [-0.65, -0.9],
+            ]) T.stamp(v.pos.x + fz * a + fx * b, v.pos.z - fx * a + fz * b, 0.4, 1, fx, fz);
+        }
+        for (const v of this.villagers.list) if (v.walkSpeed > 0.2 && v.near < 60) T.stamp(v.pos.x, v.pos.z, 0.42, 0.8, Math.sin(v.yaw), Math.cos(v.yaw));
+        for (const a of this.animals.list) if (a.speed > 0.2 && a.near < 60) T.stamp(a.pos.x, a.pos.z, a.sp.r * a.scale * 0.9, 0.9, Math.sin(a.yaw), Math.cos(a.yaw));
+        // Raindrops make rings on water near you.
+        if (this.weather.rain > 0.2) {
+            const n = this.weather.rain * dt * 40;
+            for (let i = 0; i < n || Math.random() < n - i; i++) {
+                const x = p.pos.x + (Math.random() - 0.5) * 30;
+                const z = p.pos.z + (Math.random() - 0.5) * 30;
+                if (this.world.heightAt(x, z) < WATER - 0.05) this.ripples.add(x, z, 0.12 + Math.random() * 0.15);
+                if (i > 6) break;
+            }
+        }
+    }
+
     waterNearby(p) {
         if (!this._wn || performance.now() - this._wn.t > 400) {
             let n = 0;
@@ -594,6 +709,10 @@ export class Game {
             }
         }
         if (best) return best;
+        const npc = this.villagers.nearest(p);
+        if (npc) return { kind: 'npc', npc, label: `${npc.def.name} · ${npc.def.role}`, verb: 'Talk' };
+        const pet = this.animals.nearest(p);
+        if (pet) return { kind: 'animal', animal: pet, label: pet.label, verb: pet.verb };
         for (const pl of this.places) {
             if (pl.quiet) continue;
             const d = Math.hypot(pl.x - p.x, pl.z - p.z);
@@ -609,6 +728,19 @@ export class Game {
         if (!near) return;
         if (near.kind === 'exit') return this.exitVehicle();
         if (near.kind === 'vehicle') return this.enterVehicle(near.vehicle);
+        if (near.kind === 'npc') {
+            const line = near.npc.say();
+            this.audio.hello?.(near.npc.def.id);
+            this.quests.mark('villagers', near.npc.def.id);
+            this.hooks.onTalk?.(line);
+            return;
+        }
+        if (near.kind === 'animal') {
+            const a = near.animal;
+            a.pet(this.player);
+            this.quests.mark('pets', a.kind);
+            return;
+        }
         const pl = near.place;
         if (pl.kind === 'vending') {
             this.audio.clunk();
@@ -679,6 +811,7 @@ export class Game {
             else if (this.grassScale === undefined || this.grassScale > 0.4) {
                 this.grassScale = (this.grassScale ?? 1) - 0.2;
                 this.grass.setDensity(this.grassScale);
+                this.grassNear.setDensity(this.grassScale);
             }
         } else if (avg < 1 / 58 && this.dprScale < 1) {
             this.dprScale = Math.min(1, this.dprScale + 0.1);

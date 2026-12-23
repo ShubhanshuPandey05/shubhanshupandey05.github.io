@@ -1,4 +1,4 @@
-import { TbHome, TbTools, TbClipboardText, TbPlant2, TbMail, TbWalk, TbFlower, TbSwimming, TbTruck, TbSailboat, TbCloud, TbMountain, TbBell, TbBeach, TbFeather, TbBottle, TbCloudRain, TbEye, TbMap2 } from 'react-icons/tb';
+import { TbHome, TbTools, TbClipboardText, TbPlant2, TbMail, TbWalk, TbFlower, TbSwimming, TbTruck, TbSailboat, TbCloud, TbMountain, TbBell, TbBeach, TbFeather, TbBottle, TbCloudRain, TbEye, TbMap2, TbMessageCircle, TbPaw } from 'react-icons/tb';
 
 // One line icon per task, in the same hand.
 const ICONS = {
@@ -21,6 +21,8 @@ const ICONS = {
     rain: TbCloudRain,
     firstperson: TbEye,
     teleport: TbMap2,
+    villagers: TbMessageCircle,
+    pets: TbPaw,
 };
 
 export const TaskIcon = ({ id }) => {
