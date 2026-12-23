@@ -3388,6 +3388,19 @@ html:not(.light) .rk-rim__toy svg {
     .rk-top__tools {
         gap: 13px;
     }
+    /* Here the building stands right under the name, so the whole bar goes. */
+    .rk .rk-brand {
+        transition:
+            transform 0.5s var(--rk-out),
+            visibility 0s;
+    }
+    html.rk-inside .rk .rk-brand {
+        transform: translateY(-170%);
+        visibility: hidden;
+        transition:
+            transform 0.35s ease-in,
+            visibility 0s 0.35s;
+    }
     .rk .rk-day {
         width: 62px;
         height: 34px;
@@ -3588,6 +3601,50 @@ html:not(.light) .rk-rim__toy svg {
     .rk-brand strong {
         font-size: 16.5px;
         max-width: 6em;
+    }
+}
+
+/*
+ * The narrowest phones: the name and the odometer step back, so that every button keeps
+ * its room.
+ */
+@media (max-width: 383px) {
+    .rk .rk-brand {
+        gap: 8px;
+    }
+    .rk-brand svg {
+        width: 42px;
+    }
+    .rk-brand strong {
+        font-size: 14.5px;
+    }
+    .rk-top {
+        gap: 12px;
+    }
+    .rk-top__tools {
+        gap: 11px;
+    }
+    .rk-meter b {
+        display: none;
+    }
+    .rk-meter {
+        padding-right: 3px;
+    }
+}
+
+@media (max-width: 359px) {
+    .rk-hud__meter {
+        display: none;
+    }
+}
+
+@media (max-width: 343px) {
+    .rk-brand svg {
+        display: none;
+    }
+    /* The steering wheel on the dashboard does the same. */
+    .rk-motion .rk-stop--hero .rk-block--paper {
+        display: none;
     }
 }
 
