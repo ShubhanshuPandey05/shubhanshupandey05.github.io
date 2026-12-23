@@ -14,7 +14,8 @@ const QUARTER = arc(0, 0, 0, 90, R);
 const ARCH = arch(-R);
 const BOWL = bowl(-R);
 
-// [outline, plate, left %, top %, size (vmin per unit), turn]
+// [outline, plate, left %, top %, size (vmin per unit), turn]. The words are on plates 0 and
+// 1, so a shape that lies over them has to be on plate 2.
 export const EDITIONS = [
     {
         id: 'name',
@@ -76,10 +77,10 @@ export const EDITIONS = [
             ['As needed', ''],
         ],
         shapes: [
-            [ARCH, 2, 78, 40, 14, 0],
+            [ARCH, 2, 83, 40, 14, 0],
             [BOWL, 1, 60, 62, 14, 0],
         ],
-        narrowShapes: [[ARCH, 2, 74, 34, 20, 0]],
+        narrowShapes: [[ARCH, 2, 74, 40, 20, 0]],
     },
     {
         id: 'more',
@@ -93,7 +94,7 @@ export const EDITIONS = [
             [RING, 2, 76, 25, 11.5, 0],
             [DISC, 1, 62, 25, 20, 0],
         ],
-        narrowShapes: [[DISC, 1, 72, 30, 34, 0]],
+        narrowShapes: [[RING, 2, 80, 40, 7.5, 0]],
     },
 ];
 
