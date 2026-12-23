@@ -265,7 +265,7 @@ export const buildVillage = (world, colliders, projects, scene) => {
 
     // Neighbours.
     const neighbours = [
-        [-38, -12, 'tile'],
+        [-44, -4, 'tile'],
         [-18, 42, 'thatch'],
         [24, 34, 'tile'],
         [34, 8, 'thatch'],
