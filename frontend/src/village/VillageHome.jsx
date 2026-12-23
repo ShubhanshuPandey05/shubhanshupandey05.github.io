@@ -44,7 +44,7 @@ const withKeys = (projects) => {
 };
 
 const readSettings = () => {
-    const base = { music: 0.55, sfx: 0.8, weather: 'auto', outfit: 'anime', sensitivity: 1, invertY: false, quality: null };
+    const base = { music: 0.55, sfx: 0.8, weather: 'auto', outfit: 'male', sensitivity: 1, invertY: false, quality: null };
     try {
         return { ...base, ...JSON.parse(localStorage.getItem('village_settings_v1') || '{}') };
     } catch {
@@ -169,7 +169,7 @@ const VillageHome = () => {
             game.audio.setVolume('music', s.music);
             game.audio.setVolume('sfx', s.sfx);
             game.weather.set(s.weather);
-            if (s.outfit === 'simple') game.setOutfit('simple');
+            game.setOutfit(s.outfit === 'anime' ? 'male' : s.outfit);
             game.input.sensitivity = s.sensitivity;
             game.input.invertY = s.invertY;
             setInput(game.input);
@@ -290,6 +290,20 @@ const VillageHome = () => {
                         </h1>
                         <p className="vl-role">Software engineer · {data.profile.location}</p>
                         <p className="vl-pitch">I build and run software end to end: web and mobile apps, APIs and voice AI agents. Walk into the village to see the work, or read it straight away.</p>
+                        <div className="vl-who" role="radiogroup" aria-label="Play as">
+                            <span>Play as</span>
+                            {[
+                                ['male', 'Man'],
+                                ['female', 'Woman'],
+                            ].map(([k, label]) => {
+                                const on = (settings.outfit === 'anime' ? 'male' : settings.outfit) === k;
+                                return (
+                                    <button key={k} type="button" role="radio" aria-checked={on} className={`vl-who__opt ${on ? 'is-on' : ''}`} onClick={() => onSetting('outfit', k)}>
+                                        {label}
+                                    </button>
+                                );
+                            })}
+                        </div>
                         <div className="vl-row">
                             <button type="button" className="vl-btn vl-btn--red vl-btn--big" onClick={start} disabled={phase !== 'ready'}>
                                 {phase === 'ready' ? 'Start exploring' : `${load.label}… ${Math.round(load.p * 100)}%`}

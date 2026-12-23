@@ -119,6 +119,12 @@ const craneGeometry = () => {
     return g;
 };
 
+// The playable characters. Each lists the model files to try, in order.
+export const PLAYABLE = {
+    male: { label: 'Man', models: ['player-male', 'player'], height: LOOK.height, glasses: false },
+    female: { label: 'Woman', models: ['player-female', 'player'], height: LOOK.height * 0.94, glasses: false },
+};
+
 export class Game {
     constructor(canvas, hooks = {}) {
         this.canvas = canvas;
@@ -308,24 +314,32 @@ export class Game {
     async loadPeople() {
         // Let the page apply the saved character choice first.
         await new Promise((r) => setTimeout(r, 50));
-        if (!this.wantSimple) await this.loadPlayer();
+        if (!this.wantSimple) await this.loadPlayer(this.playerKind || 'male');
         if (!this.disposed) await this.villagers.load(this.tier.low ? 3 : 5);
     }
 
-    async loadPlayer() {
-        if (this.animeCharacter || this.loadingPlayer) return;
-        this.loadingPlayer = true;
+    // Which model to load for each playable character. A character's own file is used
+    // once it is in public/village/models; until then the original player stands in.
+    async loadPlayer(kind = this.playerKind || 'male') {
+        this.avatars ||= {};
+        if (this.avatars[kind] || this.loadingPlayer === kind) return;
+        this.loadingPlayer = kind;
         try {
-            const vrm = await loadVrm('player');
+            const def = PLAYABLE[kind] || PLAYABLE.male;
+            let vrm = null;
+            for (const name of def.models) {
+                vrm = await loadVrm(name).catch(() => null);
+                if (vrm) break;
+            }
+            if (!vrm) throw new Error(`no model for ${kind}`);
             if (this.disposed) return;
-            const av = new Avatar(vrm, { height: LOOK.height, glasses: true });
-            this.animeCharacter = av;
+            this.avatars[kind] = new Avatar(vrm, { height: def.height, glasses: def.glasses });
             if (!this.simpleCharacter) this.simpleCharacter = this.character;
-            if (!this.wantSimple) this.setOutfit('anime');
+            if (!this.wantSimple && (this.playerKind || 'male') === kind) this.setOutfit(kind);
         } catch (e) {
             console.warn('village: the player model did not load, keeping the simple one', e);
         }
-        this.loadingPlayer = false;
+        this.loadingPlayer = null;
     }
 
     // For reviewing designs: stands people made from the recipes in people/designs.js in the world.
@@ -430,14 +444,17 @@ export class Game {
         this.hooks.onReload?.();
     }
 
-    // 'simple' swaps in the built-in model; anything else uses the anime one once it has loaded.
+    // 'simple' swaps in the built-in model; 'male' or 'female' picks the playable
+    // character ('anime', from before there was a choice, means 'male').
     setOutfit(o) {
         this.wantSimple = o === 'simple';
-        if (!this.wantSimple && !this.animeCharacter) {
-            this.loadPlayer();
+        if (!this.wantSimple) this.playerKind = o === 'female' ? 'female' : 'male';
+        const kind = this.playerKind || 'male';
+        if (!this.wantSimple && !this.avatars?.[kind]) {
+            this.loadPlayer(kind);
             return;
         }
-        const next = this.wantSimple ? (this.simpleCharacter ||= new Character('blazer')) : this.animeCharacter;
+        const next = this.wantSimple ? (this.simpleCharacter ||= new Character('blazer')) : this.avatars[kind];
         if (!next || next === this.character) return;
         this.scene.remove(this.character.root);
         this.character = next;

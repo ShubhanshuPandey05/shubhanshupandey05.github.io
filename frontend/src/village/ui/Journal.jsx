@@ -317,8 +317,9 @@ const Settings = ({ settings, onSetting }) => (
             </label>
             <label>
                 <span>Character</span>
-                <select value={settings.outfit === 'simple' ? 'simple' : 'anime'} onChange={(e) => onSetting('outfit', e.target.value)}>
-                    <option value="anime">Anime</option>
+                <select value={settings.outfit === 'anime' ? 'male' : settings.outfit || 'male'} onChange={(e) => onSetting('outfit', e.target.value)}>
+                    <option value="male">Man</option>
+                    <option value="female">Woman</option>
                     <option value="simple">Simple (lighter to load)</option>
                 </select>
             </label>

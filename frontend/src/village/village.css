@@ -1461,3 +1461,32 @@
     height: 10px;
     border: 2px solid #fff;
 }
+
+/* Who to play as, on the start card. */
+.vl-who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 4px;
+    font-size: 14px;
+}
+.vl-who > span {
+    opacity: 0.75;
+    margin-right: 4px;
+}
+.vl-who__opt {
+    border: 1.5px solid currentColor;
+    background: transparent;
+    color: inherit;
+    border-radius: 999px;
+    padding: 6px 16px;
+    font: inherit;
+    cursor: pointer;
+    opacity: 0.7;
+}
+.vl-who__opt.is-on {
+    opacity: 1;
+    background: #2a2420;
+    border-color: #2a2420;
+    color: #fff8ec;
+}
