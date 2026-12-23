@@ -23,4 +23,8 @@ One more, `shino.vrm` (Shino, at the shrine), is the VRoid Project's sample mode
 
 `frontend/scripts/bake-village-models.py` made `shino.vrm` from the CC0 sample in the same way.
 
+## How they move
+
+The characters' movement (standing, walking, jogging, sprinting, jumping, swimming, driving, talking, planting) comes from Quaternius's Universal Animation Library packs, released under CC0. See `../anim/README.md` for the exact files, licence checks and how `motions.glb` is made.
+
 Nothing else in the Village design is downloaded: the animals, props, buildings, music and sounds are all made in code.

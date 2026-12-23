@@ -10,7 +10,8 @@ import { placeFlora, makeFlora } from './flora';
 import { buildVillage, setSignFont } from './village';
 import { Colliders } from './collide';
 import { Character, LOOK } from './character';
-import { Avatar, loadVrm } from './avatar';
+import { Avatar, STYLE, loadVrm } from './avatar';
+import { loadMotions } from './motion';
 import { Villagers } from './villagers';
 import { Animals } from './animals';
 import { Ripples } from './ripples';
@@ -118,8 +119,8 @@ const craneGeometry = () => {
 
 // The playable characters. Each lists the model files to try, in order.
 export const PLAYABLE = {
-    male: { label: 'Man', models: ['player-male'], height: LOOK.height, glasses: false },
-    female: { label: 'Woman', models: ['player-female'], height: LOOK.height * 0.94, glasses: false },
+    male: { label: 'Man', models: ['player-male'], height: LOOK.height, glasses: false, style: STYLE.man },
+    female: { label: 'Woman', models: ['player-female'], height: LOOK.height * 0.94, glasses: false, style: STYLE.woman },
 };
 
 export class Game {
@@ -243,6 +244,7 @@ export class Game {
 
         progress(0.9, 'Waking everyone up');
         this.player = new Player(this);
+        this.groundFn = (x, z, out) => this.groundAt(x, z, out);
         this.player.teleport(4, 12);
         this.player.yaw = Math.atan2(56, -52); // towards the workshops on the east road
         this.character = this.simpleCharacter = new Character('blazer');
@@ -306,6 +308,24 @@ export class Game {
         this.loadPeople();
     }
 
+    // The ground under (x, z) near the player's height, with its slope: for feet. Bridges and
+    // the dock count as flat ground.
+    groundAt(x, z, out = { h: 0, nx: 0, ny: 1, nz: 0 }, y = this.player.pos.y) {
+        const g = this.player.ground(x, z, y + 0.6);
+        out.h = g.h;
+        if (g.kind) {
+            out.nx = 0;
+            out.ny = 1;
+            out.nz = 0;
+        } else {
+            const n = this.world.normalAt(x, z, this._normal || (this._normal = { x: 0, y: 1, z: 0 }));
+            out.nx = n.x;
+            out.ny = n.y;
+            out.nz = n.z;
+        }
+        return out;
+    }
+
     // The anime-style player and the villagers load after the valley is up; until the
     // player's model arrives, the simple built-in one stands in.
     async loadPeople() {
@@ -323,6 +343,7 @@ export class Game {
         this.loadingPlayer = kind;
         try {
             const def = PLAYABLE[kind] || PLAYABLE.male;
+            const motions = loadMotions();
             let vrm = null;
             for (const name of def.models) {
                 vrm = await loadVrm(name).catch(() => null);
@@ -330,7 +351,7 @@ export class Game {
             }
             if (!vrm) throw new Error(`no model for ${kind}`);
             if (this.disposed) return;
-            this.avatars[kind] = new Avatar(vrm, { height: def.height, glasses: def.glasses });
+            this.avatars[kind] = new Avatar(vrm, { height: def.height, glasses: def.glasses, motions: await motions, style: def.style });
             if (!this.simpleCharacter) this.simpleCharacter = this.character;
             if (!this.wantSimple && (this.playerKind || 'male') === kind) this.setOutfit(kind);
         } catch (e) {
@@ -573,7 +594,9 @@ export class Game {
             ch.root.rotation.set(this.vehicle.pitch, this.vehicle.yaw, this.vehicle.roll, 'YXZ');
         } else ch.root.rotation.set(0, player.yaw, 0);
         if (player.mode === 'swim') ch.root.position.y = Math.max(player.pos.y, WATER - 1.05);
-        ch.animate(dt, { mode: player.mode, speed: player.speed, grounded: player.grounded, turn: player.turn, climb: player.climb, look: -this.rig.pitch * 0.5 });
+        const steps = ch.animate(dt, { mode: player.mode, speed: player.speed, grounded: player.grounded, vy: player.vel.y, turn: player.turn, climb: player.climb, look: -this.rig.pitch * 0.5, ground: this.groundFn });
+        player.stepsByFeet = !this.vehicle && !!ch.stepsByFeet;
+        if (steps) for (let i = 0; i < steps.length; i++) player.footstep();
         const gh = player.ground(player.pos.x, player.pos.z, player.pos.y + 0.5).h;
         const above = player.pos.y - gh;
         this.shadow.visible = !this.vehicle && player.mode !== 'swim' && above < 30 && gh > WATER - 0.2;

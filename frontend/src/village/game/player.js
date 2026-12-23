@@ -240,23 +240,12 @@ export class Player {
                     g.audio.splash(1.2);
                 }
             }
-            // Footsteps follow the stride.
+            // Footsteps: where the feet land, when the body's clips say so; otherwise by distance.
             const horiz = Math.hypot(this.vel.x, this.vel.z);
             if (this.grounded) {
                 this.stepDist += horiz * dt;
                 const stride = mv.run ? 1.35 : 0.85;
-                if (this.stepDist > stride) {
-                    this.stepDist = 0;
-                    g.audio.step(this.groundKind, clamp(horiz / RUN, 0.25, 1));
-                    if (this.groundKind === 'water') {
-                        g.fx.splash(this.pos.x, WATER, this.pos.z, 0.25 + clamp(this.depth, 0, 1) * 0.3);
-                        g.ripples.add(this.pos.x, this.pos.z, 0.7);
-                    } else if (this.groundKind === 'mud') {
-                        g.ripples.add(this.pos.x, this.pos.z, 0.5, gh.h + 0.12);
-                        g.fx.splash(this.pos.x, gh.h + 0.12, this.pos.z, 0.15);
-                    }
-                    else if (this.groundKind === 'path' && mv.run) g.fx.dust(this.pos.x, this.pos.y, this.pos.z, 'path', 0.4);
-                }
+                if (this.stepDist > stride && !this.stepsByFeet) this.footstep();
                 // Wading leaves a trail of rings even between steps.
                 if (this.groundKind === 'water' && horiz > 0.3) {
                     this.rippleT = (this.rippleT || 0) - dt;
@@ -303,6 +292,23 @@ export class Player {
         while (dy < -Math.PI) dy += Math.PI * 2;
         this.turn = damp(this.turn, clamp(dy / Math.max(dt, 1e-4) / 3, -1, 1), 6, dt);
         this.stats.maxAlt = Math.max(this.stats.maxAlt, this.pos.y);
+    }
+
+    // One foot coming down: its sound, and a splash, a ring or a puff of dust to go with it.
+    footstep() {
+        const g = this.game;
+        if (this.mode !== 'walk' || !this.grounded) return;
+        this.stepDist = 0;
+        const horiz = Math.hypot(this.vel.x, this.vel.z);
+        g.audio.step(this.groundKind, clamp(horiz / RUN, 0.25, 1));
+        const h = this.pos.y;
+        if (this.groundKind === 'water') {
+            g.fx.splash(this.pos.x, WATER, this.pos.z, 0.25 + clamp(this.depth, 0, 1) * 0.3);
+            g.ripples.add(this.pos.x, this.pos.z, 0.7);
+        } else if (this.groundKind === 'mud') {
+            g.ripples.add(this.pos.x, this.pos.z, 0.5, h + 0.12);
+            g.fx.splash(this.pos.x, h + 0.12, this.pos.z, 0.15);
+        } else if (this.groundKind === 'path' && horiz > WALK + 0.5) g.fx.dust(this.pos.x, this.pos.y, this.pos.z, 'path', 0.4);
     }
 
     toggleFly() {
