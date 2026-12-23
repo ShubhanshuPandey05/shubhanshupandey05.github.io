@@ -138,9 +138,9 @@ export class Sky {
         this.uniforms = {
             uSunDir: U.uSunDir,
             uWet: U.uWet,
-            uTop: { value: new THREE.Color('#1a5ad8') },
-            uMid: { value: new THREE.Color('#3f95f0') },
-            uHorizon: { value: new THREE.Color('#bfe6ff') },
+            uTop: U.uSkyTop,
+            uMid: U.uSkyMid,
+            uHorizon: U.uSkyHorizon,
         };
         const dome = new THREE.Mesh(
             new THREE.SphereGeometry(1, 32, 16),
@@ -241,8 +241,9 @@ export class Sky {
                     s.position.z = Math.sin(a) * 3400;
                 }
             } else {
-                s.position.x += wx * dt * 2;
-                s.position.z += wz * dt * 2;
+                // The clouds over the valley ride the wind aloft, as fast as their shadows.
+                s.position.x += wx * dt * 5.6;
+                s.position.z += wz * dt * 5.6;
                 if (s.position.x > 2400) s.position.x -= 4800;
                 if (s.position.x < -2400) s.position.x += 4800;
                 if (s.position.z > 2400) s.position.z -= 4800;

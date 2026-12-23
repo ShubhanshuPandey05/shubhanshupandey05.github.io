@@ -5,7 +5,8 @@ import { U, GLSL_COMMON, fogUniforms } from './shared';
 /*
  * The ground: one mesh for the valley, read from the height grid and painted with the
  * colour map, and a ring of far mountains around it for the horizon. A noise texture
- * adds brush grain up close, and cloud shadows drift over both.
+ * adds brush grain up close, and cloud shadows drift over both. Out past the grass
+ * blades, the wind's gusts still show on the meadows and fields as moving waves of light.
  */
 const VERT = /* glsl */ `
 varying vec3 vWorld;
@@ -25,6 +26,8 @@ void main() {
 
 const FRAG = /* glsl */ `
 uniform sampler2D uColorMap;
+uniform sampler2D uGrassMask;
+uniform float uGrassReach;
 uniform float uHalf;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -34,6 +37,13 @@ ${GLSL_COMMON}
 void main() {
     vec2 uv = (vWorld.xz + uHalf) / (2.0 * uHalf);
     vec3 albedo = texture2D(uColorMap, uv).rgb;
+    // Beyond where the blades reach, the gusts still run over far meadows and fields as
+    // waves of lighter colour, the way they do when you look across a valley.
+    vec4 m = texture2D(uGrassMask, uv);
+    float far = smoothstep(uGrassReach * 0.5, uGrassReach * 0.95, distance(vWorld.xz, cameraPosition.xz));
+    float wheat = step(0.51, m.g) * step(m.g, 0.745);
+    float sway = m.r * far * min(1.0, length(uWind) * 2.0) * (0.16 + wheat * 0.08);
+    albedo *= 1.0 + (gustField(vWorld.xz).x - 0.45) * sway;
     // Brush grain: two scales of noise nudge the paint lighter and darker.
     float g1 = texture2D(uNoise, vWorld.xz * 0.045).b;
     float g2 = texture2D(uNoise, vWorld.xz * 0.0065).r;

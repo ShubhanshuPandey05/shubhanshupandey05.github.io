@@ -131,7 +131,9 @@ void main() {
     float speed = 11.0 + aRand.w * 4.0;
     float y = 30.0 - mod(uTime * speed + aRand.y * 30.0, 30.0);
     vec3 p = vec3(origin.x + mod(aRand.x * box - origin.x, box), uCam.y - 10.0 + y, origin.z + mod(aRand.z * box - origin.z, box));
-    vec3 slant = vec3(uWind.x, -speed * 0.1, uWind.y) * 0.12;
+    // The rain leans with the wind where it falls, harder in a gust.
+    vec2 w = windAt(gustField(p.xz));
+    vec3 slant = vec3(w.x, -speed * 0.1, w.y) * 0.12;
     p += slant * position.y * 4.0;
     vA = step(aRand.w, uRain) * 0.45;
     gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);

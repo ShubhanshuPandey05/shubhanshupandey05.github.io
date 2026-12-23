@@ -495,8 +495,9 @@ export class Game {
         U.uWind.value.copy(this.weather.windVec);
         U.uWet.value = this.weather.wet;
         U.uCloudCover.value = this.weather.cover;
-        U.uCloudOff.value.x += this.weather.windVec.x * dt * 0.0035;
-        U.uCloudOff.value.y += this.weather.windVec.y * dt * 0.0035;
+        // Cloud shadows sweep over the land with the wind aloft, about twice the wind down here.
+        U.uCloudOff.value.x += this.weather.windVec.x * dt * 0.0162;
+        U.uCloudOff.value.y += this.weather.windVec.y * dt * 0.0162;
         this.scene.fog.color.set('#b9d8f2').lerp(new THREE.Color('#a9b4bf'), this.weather.wet * 0.8);
         this.lights.sun.intensity = 2.45 * (1 - this.weather.wet * 0.5);
         this.lights.hemi.color.set('#c4e4ff').lerp(new THREE.Color('#aab4c0'), this.weather.wet);
@@ -607,6 +608,7 @@ export class Game {
         const waterNear = this.waterNearby(player.pos);
         this.audio.ambient(dt, {
             wind: this.weather.windSpeed,
+            gust: this.weather.gustAt(player.pos.x, player.pos.z),
             flying: player.mode === 'fly',
             speed: player.speed,
             altitude: Math.max(0, player.pos.y - gh),
