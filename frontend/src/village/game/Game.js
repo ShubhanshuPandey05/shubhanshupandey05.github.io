@@ -14,6 +14,8 @@ import { Avatar, loadVrm } from './avatar';
 import { Villagers } from './villagers';
 import { Animals } from './animals';
 import { Ripples } from './ripples';
+import { Person } from './people/person';
+import { PLAYER_DRAFTS, VILLAGER_LOOKS } from './people/designs';
 import { Player } from './player';
 import { CameraRig } from './camera';
 import { Input } from './input';
@@ -325,6 +327,17 @@ export class Game {
         this.loadingPlayer = false;
     }
 
+    // For reviewing designs: stands people made from the recipes in people/designs.js in the world.
+    debugPerson(key, x, z, yaw = 0) {
+        const desc = PLAYER_DRAFTS[key] || VILLAGER_LOOKS[key];
+        const p = new Person(desc);
+        p.root.position.set(x, this.world.heightAt(x, z), z);
+        p.root.rotation.y = yaw;
+        this.scene.add(p.root);
+        (this.debugPeople ||= []).push(p);
+        return p;
+    }
+
     makeMapImage() {
         const { world, paint } = this;
         const res = 1024;
@@ -503,6 +516,7 @@ export class Game {
         this.villagers.update(dt, this.camera.position);
         this.animals.update(dt, this.camera.position);
         this.ripples.update(dt);
+        if (this.debugPeople) for (const p of this.debugPeople) p.animate(dt, p.debugState || { mode: 'walk', speed: 0, grounded: true });
         this.village.update(U.uTime.value, this.weather.windVec);
         for (const c of this.cranes) {
             if (!c.visible) continue;

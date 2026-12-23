@@ -464,20 +464,33 @@ export const buildVillage = (world, colliders, projects, scene) => {
             [150, -222],
             [x + Math.sin(rot) * 9, z + Math.cos(rot) * 9],
         ];
-        gates.forEach(([gx, gz], i) => {
+        gates.forEach(([gx0, gz0], i) => {
+            // Stand each gate squarely across the path: snap it onto the nearest point of
+            // the path and turn its beams across the way of travel.
             const path = layout.roads[2].pts;
-            let best = 0;
+            let gx = gx0;
+            let gz = gz0;
+            let dir = [0, 1];
             let bd = 1e9;
-            path.forEach(([px, pz], k) => {
-                const d = Math.hypot(px - gx, pz - gz);
+            for (let k = 0; k < path.length - 1; k++) {
+                const [ax, az] = path[k];
+                const [bx, bz] = path[k + 1];
+                const lx = bx - ax;
+                const lz = bz - az;
+                const l2 = lx * lx + lz * lz;
+                const t = Math.max(0, Math.min(1, ((gx0 - ax) * lx + (gz0 - az) * lz) / l2));
+                const px = ax + lx * t;
+                const pz = az + lz * t;
+                const d = Math.hypot(px - gx0, pz - gz0);
                 if (d < bd) {
                     bd = d;
-                    best = k;
+                    gx = px;
+                    gz = pz;
+                    dir = [lx, lz];
                 }
-            });
-            const a = path[Math.max(0, best - 1)];
-            const c = path[Math.min(path.length - 1, best + 1)];
-            const r = Math.atan2(c[0] - a[0], c[1] - a[1]) + Math.PI / 2;
+            }
+            // A mesh turned by r has its local x (the beams) along heading r + 90°, so r is the path's own heading.
+            const r = Math.atan2(dir[0], dir[1]);
             const s = i === 0 ? 1.15 : 1;
             const half = torii(b, gx, groundAt(gx, gz) - 0.1, gz, r, s);
             for (const sx of [-1, 1]) colliders.circle(gx + Math.cos(r) * half * sx, gz - Math.sin(r) * half * sx, 0.35, -50, 500, 'torii');

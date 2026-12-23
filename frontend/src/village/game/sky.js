@@ -221,9 +221,17 @@ export class Sky {
         const wz = U.uWind.value.y * 3.2;
         for (const s of this.clouds) {
             if (s.userData.far) {
-                // Far clouds keep their place around you, and only drift slowly.
-                s.position.x += wx * dt * 0.4;
-                s.position.z += wz * dt * 0.4;
+                // Far clouds drift round the horizon with the wind, slowly enough to be calm
+                // but fast enough to see: about a degree every five seconds.
+                const sideways = (wx * -s.position.z + wz * s.position.x) / (Math.hypot(s.position.x, s.position.z) || 1);
+                const spin = (0.0035 + Math.abs(sideways) * 0.0004) * Math.sign(sideways || 1) * dt;
+                const c = Math.cos(spin);
+                const sn = Math.sin(spin);
+                const px = s.position.x;
+                s.position.x = px * c - s.position.z * sn;
+                s.position.z = px * sn + s.position.z * c;
+                s.position.x += wx * dt * 0.6;
+                s.position.z += wz * dt * 0.6;
                 const dx = s.position.x;
                 const dz = s.position.z;
                 const r = Math.hypot(dx, dz);
@@ -233,8 +241,8 @@ export class Sky {
                     s.position.z = Math.sin(a) * 3400;
                 }
             } else {
-                s.position.x += wx * dt;
-                s.position.z += wz * dt;
+                s.position.x += wx * dt * 2;
+                s.position.z += wz * dt * 2;
                 if (s.position.x > 2400) s.position.x -= 4800;
                 if (s.position.x < -2400) s.position.x += 4800;
                 if (s.position.z > 2400) s.position.z -= 4800;
