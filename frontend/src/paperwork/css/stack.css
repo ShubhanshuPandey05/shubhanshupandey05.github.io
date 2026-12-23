@@ -153,3 +153,11 @@
         width: calc(var(--kit-w) * 6.4px);
     }
 }
+/* Here three full-size stamps fill the width that four small ones just miss. */
+@media (min-width: 354px) and (max-width: 374px) {
+    .stack__stamps li,
+    .stack__stamps .pstamp {
+        width: 100px;
+        height: 120px;
+    }
+}

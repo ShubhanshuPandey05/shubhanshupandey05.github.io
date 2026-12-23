@@ -97,6 +97,14 @@ html:not(.light) .note {
     padding-top: 1px;
 }
 @media (max-width: 720px) {
+    .notes__top {
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 16px 12px 14px;
+    }
+    .notes__word .kit__plates {
+        width: calc(var(--kit-w) * 2.35vw);
+    }
     .notes__cards {
         padding: 24px 14px 34px;
         gap: 24px;

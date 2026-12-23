@@ -59,7 +59,8 @@ const ManageSocials = lazy(() => import('./pages/admin/ManageSocials'));
 const ManageBlogs = lazy(() => import('./pages/admin/ManageBlogs'));
 
 // Site-wide extras that outlive a page: the classic design's cursor and music, Kinetic's
-// smooth scrolling, cursor and page cuts, Prism's smooth scrolling and glass page wipes.
+// smooth scrolling, cursor and page cuts, Prism's smooth scrolling and glass page wipes,
+// Paperwork's smooth scrolling and page turns.
 // Never in the CMS.
 const CHROME = { classic: ClassicChrome, kinetic: KineticChrome, prism: PrismChrome, paperwork: PaperworkChrome };
 

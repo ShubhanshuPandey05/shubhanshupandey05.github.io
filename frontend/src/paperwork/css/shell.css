@@ -154,6 +154,17 @@ html:not(.light) .pw button.pw-tab--carbon {
     }
 }
 @media (max-width: 359px) {
+    .pw-tab,
+    .pw button.pw-tab {
+        padding: 0 10px 9px;
+    }
+    .pw-tab--brand {
+        gap: 7px;
+        padding: 0 9px 7px 8px;
+    }
+    .pw-tab__name {
+        font-size: 13px;
+    }
     .pw-tab__name small {
         display: none;
     }

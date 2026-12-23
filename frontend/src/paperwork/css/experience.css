@@ -305,6 +305,10 @@ html:not(.light) .pw button.rack__slot {
     .punch__spot {
         width: min(17px, 88%);
     }
+    .punch__month b {
+        left: 2px;
+        transform: none;
+    }
     .punch__month.is-now::after {
         width: 22px;
         height: 22px;
