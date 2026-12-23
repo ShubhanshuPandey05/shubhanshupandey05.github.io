@@ -9,6 +9,7 @@
  * chime for each achievement.
  */
 import { Footsteps } from './footsteps';
+import { Ambience } from './ambience';
 
 const NOTE = (n) => 440 * 2 ** ((n - 69) / 12);
 // D major pentatonic: D E F# A B
@@ -80,6 +81,8 @@ export class Audio {
         this.engine = this.makeEngine();
         this.feet = new Footsteps(ctx, this.sfxBus);
         this.feet.warm();
+        this.amb = new Ambience(ctx, this.ambBus, this.reverb);
+        this.gustT = 0;
 
         this.beat = 60 / 64;
         this.nextBar = ctx.currentTime + 0.5;
@@ -332,9 +335,15 @@ export class Audio {
         if (!this.ctx) return;
         const t = this.ctx.currentTime;
         const windLevel = Math.min(1, 0.08 + s.wind * 0.07 + (s.flying ? 0.25 + Math.min(0.5, s.speed / 60) : 0) + s.altitude / 900);
-        this.wind.g.gain.setTargetAtTime(windLevel * 0.22, t, 0.4);
+        // Gusts: the wind rises and falls on its own, more so when it's strong.
+        this.gustT += dt;
+        const gust = 0.7 + 0.3 * Math.sin(this.gustT * 0.43) * Math.sin(this.gustT * 0.17 + 1.3) + 0.15 * Math.sin(this.gustT * 1.1);
+        this.wind.g.gain.setTargetAtTime(windLevel * 0.22 * gust, t, 0.4);
         this.wind.f.frequency.setTargetAtTime(380 + s.wind * 60 + (s.flying ? s.speed * 12 : 0), t, 0.5);
-        this.water.g.gain.setTargetAtTime(s.water * 0.16, t, 0.5);
+        this.water.g.gain.setTargetAtTime(s.water * 0.05, t, 0.5);
+        this.amb?.level('brook', s.water * 0.34, t);
+        const ground = Math.max(0, 1 - s.altitude / 60);
+        this.amb?.level('leaves', (0.05 + Math.min(1, s.wind / 8) * 0.12) * ground * (s.vehicle ? 0.5 : 1), t, 1);
         this.rain.g.gain.setTargetAtTime(s.rain * 0.12, t, 0.8);
         // Engine.
         const e = this.engine;
@@ -356,7 +365,7 @@ export class Audio {
         this.birdTimer -= dt;
         if (this.birdTimer < 0) {
             this.birdTimer = 2 + Math.random() * 6;
-            if (s.rain < 0.2 && s.altitude < 120 && !s.vehicle) this.bird();
+            if (s.rain < 0.2 && s.altitude < 120 && !s.vehicle) (this.amb ? this.amb.bird(s.evening) : this.bird());
         }
     }
 

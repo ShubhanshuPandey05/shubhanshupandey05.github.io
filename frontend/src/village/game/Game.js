@@ -33,9 +33,9 @@ import { toon } from './shared';
  * change view, quality, weather, volume.
  */
 export const TIERS = {
-    low: { name: 'low', dpr: 1, grass: 26000, grassRadius: 26, nearGrass: 16000, nearRadius: 8, flowers: 1500, trees: 1500, bushes: 300, terrainSkip: 1, petals: 900, rain: 2500, antialias: false, low: true, colorRes: 1024 },
-    medium: { name: 'medium', dpr: 1.25, grass: 80000, grassRadius: 38, nearGrass: 45000, nearRadius: 11, flowers: 4000, trees: 3200, bushes: 700, terrainSkip: 1, petals: 1000, rain: 5000, antialias: true, colorRes: 2048 },
-    high: { name: 'high', dpr: 1.75, grass: 170000, grassRadius: 52, nearGrass: 80000, nearRadius: 13, flowers: 7000, trees: 6000, bushes: 1200, terrainSkip: 1, petals: 1600, rain: 8000, antialias: true, colorRes: 2048 },
+    low: { name: 'low', dpr: 1, grass: 36000, grassRadius: 26, nearGrass: 24000, nearRadius: 8, flowers: 1500, trees: 1500, bushes: 300, terrainSkip: 1, petals: 900, rain: 2500, antialias: false, low: true, colorRes: 1024 },
+    medium: { name: 'medium', dpr: 1.25, grass: 115000, grassRadius: 38, nearGrass: 70000, nearRadius: 11, flowers: 4000, trees: 3200, bushes: 700, terrainSkip: 1, petals: 1000, rain: 5000, antialias: true, colorRes: 2048 },
+    high: { name: 'high', dpr: 1.75, grass: 240000, grassRadius: 52, nearGrass: 125000, nearRadius: 13, flowers: 7000, trees: 6000, bushes: 1200, terrainSkip: 1, petals: 1600, rain: 8000, antialias: true, colorRes: 2048 },
 };
 
 export const detectTier = () => {

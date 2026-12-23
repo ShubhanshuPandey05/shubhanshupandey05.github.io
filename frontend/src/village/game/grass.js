@@ -58,7 +58,7 @@ void main() {
     float patchN = texture2D(uNoise, wp * 0.012).g;
     float tall = smoothstep(0.35, 0.75, patchN);
     float hBlade = mix(0.3, 0.68, tall) * (0.7 + aRand.y * 0.5);
-    float wBlade = 0.05 + aRand.z * 0.045;
+    float wBlade = 0.058 + aRand.z * 0.05;
     vec3 root = vec3(0.03, 0.15, 0.014);
     vec3 tip = mix(vec3(0.22, 0.52, 0.045), vec3(0.42, 0.66, 0.07), patchN);
     float stiff = 1.0;

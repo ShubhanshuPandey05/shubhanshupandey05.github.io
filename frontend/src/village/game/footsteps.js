@@ -100,71 +100,97 @@ const grains = (out, sr, { count, from, to, make, shape = (u) => Math.sin(Math.P
     }
 };
 
+// The body of a step: a soft, low push of air and ground, made of filtered noise. A sine
+// here would ring like a drum; real ground doesn't.
 const thud = (sr, f = 90, decay = 0.03, level = 1) => {
-    const n = biquad(burst(sr, 0.12, decay * 0.8), sr, 'lp', f * 3);
-    const s = ring(sr, f, decay, 0.12);
-    for (let i = 0; i < n.length; i++) n[i] = n[i] * 0.9 * level + (s[i] || 0) * 0.5 * level;
+    let n = burst(sr, Math.max(0.06, decay * 5), decay, 0.004);
+    n = biquad(n, sr, 'lp', f * 2.2, 0.9);
+    n = biquad(n, sr, 'lp', f * 3.5);
+    n = biquad(n, sr, 'hp', 35);
+    for (let i = 0; i < n.length; i++) n[i] *= level * 3;
     return n;
 };
+
+// One tiny crack: an impulse through a broad resonance. Thousands of these make the crunch
+// of gravel or dry grass, and unlike ringing sines they don't sound like little bells.
+const crack = (sr, f, q = 1.4, len = 0.006) => {
+    const n = Math.floor(sr * len);
+    const a = new Float32Array(n);
+    a[0] = 1;
+    a[1] = -0.6 + Math.random() * 0.4;
+    for (let i = 2; i < Math.min(n, 6); i++) a[i] = (Math.random() * 2 - 1) * 0.5 * Math.exp(-i);
+    return biquad(a, sr, 'bp', f, q);
+};
+
+// Crunch: a cloud of cracks whose rate follows an envelope, each with a random level drawn
+// from a skewed spread, so a few loud cracks stand out of many quiet ones.
+const crunch = (out, sr, { from, to, rate, band: [lo, hi], q = 1.4, shape = (u) => Math.exp(-u * 3), gain = 1 }) => {
+    const dur = to - from;
+    let t = 0;
+    while (t < dur) {
+        const u = t / dur;
+        const r = Math.max(1, rate * shape(u));
+        t += -Math.log(1 - Math.random()) / r;
+        if (t >= dur) break;
+        const f = lo * (hi / lo) ** Math.random();
+        const g = gain * Math.random() ** 2.2 * (0.4 + 0.6 * shape(u));
+        mixInto(out, crack(sr, f, q), g, Math.floor((from + t) * sr));
+    }
+};
+
+const LOUD = { grass: 0.5, road: 0.75, path: 0.6, soil: 0.5, mud: 0.7, stone: 0.7, wood: 0.75, water: 0.8 };
 
 const normalise = (a, peak = 0.85) => {
     let m = 0;
     for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i]));
     if (m > 0) for (let i = 0; i < a.length; i++) a[i] *= peak / m;
     // Fade the tail so nothing clicks.
-    const fade = Math.min(a.length, 400);
+    const fade = Math.min(a.length, 600);
     for (let i = 0; i < fade; i++) a[a.length - 1 - i] *= i / fade;
     return a;
 };
 
 const MAKERS = {
     grass(sr) {
-        const out = new Float32Array(Math.floor(sr * 0.42));
-        const heel = 0;
-        const toe = 0.07 + Math.random() * 0.03;
-        mixInto(out, thud(sr, 80, 0.025, 0.55), 1, 0);
-        mixInto(out, thud(sr, 95, 0.02, 0.3), 1, Math.floor(toe * sr));
-        // Blades brushing: short high grains.
-        grains(out, sr, {
-            count: 220,
-            from: heel,
-            to: 0.3,
-            shape: (u) => Math.exp(-u * 3.5),
-            make: () => biquad(burst(sr, 0.02, 0.002 + Math.random() * 0.004), sr, 'bp', 2500 + Math.random() * 5000, 1.2),
-        });
-        // A few stems snapping.
-        grains(out, sr, { count: 6, from: 0.01, to: 0.2, make: () => ring(sr, 1800 + Math.random() * 2500, 0.0015) });
-        // The swish of leaves against the shoe.
-        const sw = biquad(burst(sr, 0.3, 0.09, 0.02), sr, 'bp', 3200, 0.8);
-        mixInto(out, sw, 0.35, Math.floor(0.01 * sr));
+        // Dry and green blades bending and brushing the shoe: a soft crunch, mostly in the
+        // upper mids, heel then toe, with a quiet push of the ground under it.
+        const out = new Float32Array(Math.floor(sr * 0.45));
+        const toe = 0.09 + Math.random() * 0.04;
+        mixInto(out, thud(sr, 70, 0.02, 0.35), 1, 0);
+        mixInto(out, thud(sr, 80, 0.016, 0.2), 1, Math.floor(toe * sr));
+        crunch(out, sr, { from: 0.0, to: 0.16, rate: 4200, band: [1200, 7000], q: 0.9, gain: 0.5, shape: (u) => Math.exp(-u * 4) });
+        crunch(out, sr, { from: toe, to: toe + 0.2, rate: 3000, band: [1500, 8000], q: 0.9, gain: 0.4, shape: (u) => Math.sin(Math.PI * Math.min(1, u * 1.6)) * Math.exp(-u * 2) });
+        // The sole sliding through the blades as it lifts.
+        mixInto(out, biquad(biquad(burst(sr, 0.22, 0.06, 0.03), sr, 'bp', 2600, 0.6), sr, 'hp', 900), 0.18, Math.floor((toe + 0.05) * sr));
         return out;
     },
     road(sr) {
-        const out = new Float32Array(Math.floor(sr * 0.38));
-        const toe = 0.06 + Math.random() * 0.03;
-        mixInto(out, thud(sr, 85, 0.02, 0.5), 1, 0);
-        mixInto(out, thud(sr, 100, 0.018, 0.25), 1, Math.floor(toe * sr));
-        const pebble = () => ring(sr, 1500 + Math.random() * 5500, 0.0008 + Math.random() * 0.0014, 0.01);
-        grains(out, sr, { count: 420, from: 0, to: 0.09, shape: (u) => Math.exp(-u * 2.5), make: pebble });
-        grains(out, sr, { count: 300, from: toe, to: toe + 0.16, shape: (u) => Math.sin(Math.PI * Math.sqrt(u)) * 0.8, make: pebble });
-        // Grit sliding under the sole.
-        mixInto(out, biquad(burst(sr, 0.18, 0.05, 0.01), sr, 'bp', 4000, 0.7), 0.25, Math.floor(toe * sr));
+        // The village lanes are gravel over packed earth: a firm crunch of stones grinding.
+        const out = new Float32Array(Math.floor(sr * 0.42));
+        const toe = 0.075 + Math.random() * 0.035;
+        mixInto(out, thud(sr, 85, 0.018, 0.5), 1, 0);
+        mixInto(out, thud(sr, 95, 0.014, 0.25), 1, Math.floor(toe * sr));
+        crunch(out, sr, { from: 0, to: 0.12, rate: 7000, band: [700, 6000], q: 1.6, gain: 0.8, shape: (u) => Math.exp(-u * 3.5) });
+        crunch(out, sr, { from: toe, to: toe + 0.18, rate: 4500, band: [900, 7000], q: 1.6, gain: 0.6, shape: (u) => Math.sin(Math.PI * Math.sqrt(u)) });
+        mixInto(out, biquad(burst(sr, 0.16, 0.04, 0.01), sr, 'bp', 2200, 0.7), 0.12, Math.floor(toe * sr));
         return out;
     },
     path(sr) {
-        const out = new Float32Array(Math.floor(sr * 0.32));
-        const toe = 0.065 + Math.random() * 0.03;
-        mixInto(out, thud(sr, 75, 0.03, 0.9), 1, 0);
-        mixInto(out, thud(sr, 90, 0.022, 0.45), 1, Math.floor(toe * sr));
-        grains(out, sr, { count: 50, from: 0, to: 0.16, shape: (u) => Math.exp(-u * 3), make: () => ring(sr, 700 + Math.random() * 2200, 0.001 + Math.random() * 0.002, 0.015) });
-        mixInto(out, biquad(burst(sr, 0.12, 0.03, 0.005), sr, 'bp', 1600, 0.8), 0.3, Math.floor(toe * sr));
+        // Packed earth: a dull, close thud and a little grit.
+        const out = new Float32Array(Math.floor(sr * 0.34));
+        const toe = 0.075 + Math.random() * 0.035;
+        mixInto(out, thud(sr, 75, 0.025, 0.9), 1, 0);
+        mixInto(out, thud(sr, 90, 0.018, 0.45), 1, Math.floor(toe * sr));
+        crunch(out, sr, { from: 0, to: 0.1, rate: 1200, band: [600, 4000], q: 1.2, gain: 0.35 });
+        crunch(out, sr, { from: toe, to: toe + 0.12, rate: 1000, band: [800, 5000], q: 1.2, gain: 0.3 });
+        mixInto(out, biquad(burst(sr, 0.1, 0.025, 0.005), sr, 'bp', 1500, 0.8), 0.15, Math.floor(toe * sr));
         return out;
     },
     soil(sr) {
         const out = new Float32Array(Math.floor(sr * 0.3));
         mixInto(out, thud(sr, 65, 0.04, 1), 1, 0);
         mixInto(out, biquad(burst(sr, 0.2, 0.05, 0.004), sr, 'lp', 900), 0.6, 0);
-        grains(out, sr, { count: 40, from: 0.005, to: 0.18, shape: (u) => Math.exp(-u * 2.5), make: () => biquad(burst(sr, 0.015, 0.003), sr, 'bp', 500 + Math.random() * 1200, 1.5) });
+        crunch(out, sr, { from: 0.005, to: 0.18, rate: 700, band: [300, 2500], q: 1, gain: 0.5, shape: (u) => Math.exp(-u * 2.5) });
         return out;
     },
     mud(sr) {
@@ -239,15 +265,19 @@ const MAKERS = {
         const y = new Float32Array(n);
         let lp = 0;
         for (let i = 0; i < n; i++) {
-            const f = 7000 * Math.exp(-i / (sr * 0.08)) + 900;
+            const f = 3800 * Math.exp(-i / (sr * 0.06)) + 600;
             const a = 1 - Math.exp((-2 * Math.PI * f) / sr);
             lp += (sp[i] - lp) * a;
             y[i] = lp;
         }
-        mixInto(out, biquad(y, sr, 'hp', 300), 1, 0);
+        mixInto(out, biquad(y, sr, 'hp', 250), 1, 0);
+        // The slosh of water pushed aside and closing behind the leg.
+        const sl = biquad(burst(sr, 0.45, 0.14, 0.05), sr, 'bp', 700, 1.2);
+        for (let i = 0; i < sl.length; i++) sl[i] *= 0.6 + 0.4 * Math.sin(i / (sr * 0.011));
+        mixInto(out, sl, 0.9, Math.floor(0.04 * sr));
         mixInto(out, thud(sr, 70, 0.04, 0.4), 1, 0);
         // Droplets falling back: little rising plips.
-        grains(out, sr, { count: 16, from: 0.06, to: 0.5, shape: (u) => Math.exp(-u * 2), make: () => ring(sr, 700 + Math.random() * 1600, 0.008 + Math.random() * 0.01, 0.06, 1.6 + Math.random() * 0.6) });
+        grains(out, sr, { count: 22, from: 0.05, to: 0.5, shape: (u) => Math.exp(-u * 2), make: () => ring(sr, 500 + Math.random() * 1300, 0.006 + Math.random() * 0.012, 0.05, 1.25 + Math.random() * 0.35) });
         return out;
     },
 };
@@ -258,6 +288,23 @@ export class Footsteps {
         this.bus = bus;
         this.banks = {};
         this.last = {};
+        // A very short, quiet tail of reflections from the ground and anything near: it
+        // puts each step in a place instead of inside the listener's head.
+        try {
+            const n = Math.floor(ctx.sampleRate * 0.12);
+            const ir = ctx.createBuffer(2, n, ctx.sampleRate);
+            for (let c = 0; c < 2; c++) {
+                const d = ir.getChannelData(c);
+                for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.022)) * (i < 40 ? 0 : 1);
+            }
+            this.room = ctx.createConvolver();
+            this.room.buffer = ir;
+            const wet = ctx.createGain();
+            wet.gain.value = 0.22;
+            this.room.connect(wet).connect(bus);
+        } catch {
+            this.room = null;
+        }
     }
 
     bank(kind) {
@@ -265,7 +312,7 @@ export class Footsteps {
             const make = MAKERS[kind] || MAKERS.path;
             const sr = this.ctx.sampleRate;
             this.banks[kind] = Array.from({ length: 6 }, () => {
-                const data = normalise(make(sr));
+                const data = normalise(make(sr), LOUD[kind] || 0.7);
                 const buf = this.ctx.createBuffer(1, data.length, sr);
                 buf.copyToChannel(data, 0);
                 return buf;
@@ -297,13 +344,24 @@ export class Footsteps {
         src.buffer = bank[i];
         src.playbackRate.value = 0.92 + Math.random() * 0.16;
         const g = ctx.createGain();
-        g.gain.value = level;
+        g.gain.value = level * (0.85 + Math.random() * 0.3);
+        // Left foot, right foot: each step sits a little to one side.
+        this.side = -(this.side || 1);
+        let out = g;
+        if (ctx.createStereoPanner && !far) {
+            const p = ctx.createStereoPanner();
+            p.pan.value = this.side * 0.12;
+            g.connect(p);
+            out = p;
+        }
+        out.connect(this.bus);
+        if (this.room) out.connect(this.room);
         if (far) {
             const f = ctx.createBiquadFilter();
             f.type = 'lowpass';
             f.frequency.value = 2500;
-            src.connect(f).connect(g).connect(this.bus);
-        } else src.connect(g).connect(this.bus);
+            src.connect(f).connect(g);
+        } else src.connect(g);
         src.start();
     }
 }
