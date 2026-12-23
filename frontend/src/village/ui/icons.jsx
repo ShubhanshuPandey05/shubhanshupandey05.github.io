@@ -1,4 +1,4 @@
-import { TbHome, TbTools, TbClipboardText, TbPlant2, TbMail, TbWalk, TbFlower, TbSwimming, TbTruck, TbSailboat, TbCloud, TbMountain, TbBell, TbBeach, TbFeather, TbBottle, TbCloudRain, TbEye, TbMap2, TbMessageCircle, TbPaw } from 'react-icons/tb';
+import { TbHome, TbTools, TbClipboardText, TbPlant2, TbMail, TbWalk, TbFlower, TbSwimming, TbTruck, TbSailboat, TbCloud, TbMountain, TbBell, TbBeach, TbFeather, TbBottle, TbCloudRain, TbEye, TbMap2, TbMessageCircle, TbPaw, TbFish, TbFishHook, TbSparkles, TbCarrot, TbAxe, TbPick, TbMushroom, TbHammer, TbBuildingCottage, TbToolsKitchen2, TbCoins, TbClipboardCheck, TbArmchair, TbMusic } from 'react-icons/tb';
 
 // One line icon per task, in the same hand.
 const ICONS = {
@@ -23,6 +23,20 @@ const ICONS = {
     teleport: TbMap2,
     villagers: TbMessageCircle,
     pets: TbPaw,
+    lifefish: TbFishHook,
+    lifefishkinds: TbFish,
+    lifekoi: TbSparkles,
+    lifegrow: TbCarrot,
+    lifewood: TbAxe,
+    lifestone: TbPick,
+    lifeforage: TbMushroom,
+    lifebuild: TbHammer,
+    lifecabin: TbBuildingCottage,
+    lifecook: TbToolsKitchen2,
+    lifesell: TbCoins,
+    liferequest: TbClipboardCheck,
+    lifesit: TbArmchair,
+    lifedance: TbMusic,
 };
 
 export const TaskIcon = ({ id }) => {

@@ -23,6 +23,7 @@ import { Audio } from './audio';
 import { Petals, Rain, Puffs, Critters } from './effects';
 import { spawnVehicles } from './vehicles';
 import { Quests } from './quests';
+import { Life } from './life';
 import { toon } from './shared';
 
 /*
@@ -281,6 +282,9 @@ export class Game {
             scene.add(m);
             return m;
         });
+
+        // Fishing, the garden, building, gathering, cooking and the market (game/life).
+        this.life = new Life(this);
 
         progress(0.86, 'Drawing the map');
         this.mapImage = this.makeMapImage();
@@ -554,6 +558,7 @@ export class Game {
 
     step(dt) {
         const { input, player } = this;
+        this.life.update(dt, input);
         if (input.take('view')) this.toggleView();
         if (input.take('map')) this.hooks.onOpen?.({ kind: 'map' });
         if (input.take('journal')) this.hooks.onOpen?.({ kind: 'journal' });
@@ -580,9 +585,9 @@ export class Game {
         }
         for (const v of this.vehicles) if (v !== this.vehicle && (v.speed > 0.05 || v.airborne)) v.update(dt, null);
 
-        // Interact.
-        const near = this.nearest();
-        if (input.take('act')) this.act(near);
+        // Interact: what the player is doing or could do (fishing, the garden, ...) comes first.
+        const near = this.life.choose(this.nearest());
+        if (input.take('act')) this.life.act(near) || this.act(near);
 
         // Pose and place the character.
         const ch = this.character;
@@ -867,6 +872,7 @@ export class Game {
     dispose() {
         this.disposed = true;
         cancelAnimationFrame(this.raf);
+        this.life?.dispose();
         window.removeEventListener('resize', this.onResize);
         document.removeEventListener('visibilitychange', this.onVisibility);
         this.input?.dispose();

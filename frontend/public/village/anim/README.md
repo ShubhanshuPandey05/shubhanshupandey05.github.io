@@ -1,6 +1,6 @@
 # Village movement: where the animation comes from
 
-`motions.glb` holds the clips that move every character in the Village: the player (man or woman) and the five villagers. They come from two free animation packs by Quaternius, both released under **CC0 1.0** (public domain, no credit required). They are credited here anyway, with thanks.
+`motions.glb` holds the clips that move every character in the Village: the player (man or woman) and the five villagers. `activities.glb` holds the clips for the things the player can do (fishing, chopping wood, sitting, eating, dancing, cooking). They come from two free animation packs by Quaternius, both released under **CC0 1.0** (public domain, no credit required). They are credited here anyway, with thanks.
 
 | Pack | File used | Where it came from | Licence |
 | --- | --- | --- | --- |
@@ -26,10 +26,27 @@ SHA-256 of the files used, for anyone re-baking:
 | `swim`, `swimIdle` | Swim_Fwd_Loop, Swim_Idle_Loop | swimming, treading water |
 | `drive` | Driving_Loop | at the wheel of the truck or the boat |
 | `talk` | Idle_Talking_Loop | villagers talking to you |
-| `yes` | Yes (pack 2) | a villager's thumbs up when you first meet |
+| `yes` | Yes (pack 2) | a villager's thumbs up when you first meet; the player's, on landing a fish |
 | `foldArms` | Idle_FoldArms_Loop (pack 2) | the player, after standing still a while |
-| `plant` | Farm_PlantSeed (pack 2) | Mei planting rice |
-| `phone`, `harvest`, `water`, `kneel`, `carryWalk` | Idle_TalkingPhone_Loop, Farm_Harvest, Farm_Watering, Fixing_Kneeling, Walk_Carry_Loop | baked for later use |
+| `plant` | Farm_PlantSeed (pack 2) | Mei planting rice; the player sowing seeds in the garden |
+| `harvest` | Farm_Harvest (pack 2) | pulling up crops and weeds, picking mushrooms and berries |
+| `water` | Farm_Watering (pack 2) | watering the garden (with a watering can in the hand) |
+| `kneel` | Fixing_Kneeling (pack 2) | building with a hammer, breaking stone off a boulder |
+| `phone`, `carryWalk` | Idle_TalkingPhone_Loop, Walk_Carry_Loop | baked for later use |
+
+### In `activities.glb`
+
+| In the game | Clip in the pack | Used for |
+| --- | --- | --- |
+| `cast` | OverhandThrow (pack 2) | casting a fishing line |
+| `holdRod` | Idle_Torch_Loop (pack 1), mirrored onto the right arm | holding the rod out while waiting for a bite |
+| `reel` | Sword_Idle (pack 1) | braced, reeling a fish in |
+| `chop` | TreeChopping_Loop (pack 2) | chopping wood (with an axe in the hand) |
+| `sitDown`, `sit`, `standUp` | Sitting_Enter, Sitting_Idle_Loop, Sitting_Exit (pack 1) | sitting on benches and logs |
+| `eat` | Consume (pack 2), mirrored | eating a dish you cooked |
+| `dance` | Dance_Loop (pack 1) | dancing (G) |
+| `interact` | Interact (pack 1) | cooking at the stove or a campfire |
+| `no` | Idle_No_Loop (pack 2), head only | a shake of the head when a fish gets away |
 
 ## How the file is made
 
@@ -37,6 +54,9 @@ SHA-256 of the files used, for anyone re-baking:
 
 ```
 node scripts/bake-village-motions.mjs AnimationLibrary_Godot_Standard.glb UAL2_Standard.glb
+node scripts/bake-village-motions.mjs AnimationLibrary_Godot_Standard.glb UAL2_Standard.glb --set activities
 ```
+
+The first writes `motions.glb`, the second `activities.glb` (about 260 KB for 11 clips). The game loads `activities.glb` in the background while the valley loads; if it can't, the player still fishes, chops and cooks, just without those moves.
 
 It moves each clip off the packs' mannequin skeleton onto a standard humanoid (both are lined up in a T-pose first, so the clips fit bodies of any shape), samples it 30 times a second, and keeps only the turn of each humanoid bone and the movement of the hips, at 16 bits a number (about 550 KB for all 19 clips). For walking, jogging and sprinting it also measures how fast the clip covers the ground and when each foot is down, so the game can play them at the speed the character really moves and keep planted feet still. The game fits the clips to each VRM character as it loads (`src/village/game/motion.js`). No mesh, texture or other part of the packs is shipped.

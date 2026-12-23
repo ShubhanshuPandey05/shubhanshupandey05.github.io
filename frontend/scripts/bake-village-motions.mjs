@@ -11,6 +11,7 @@
  *
  * Usage:
  *   node scripts/bake-village-motions.mjs <library .glb> [<library .glb> ...] [--out <file>]
+ *   node scripts/bake-village-motions.mjs <library .glb> [...] --set activities   (the player's work and play, to activities.glb)
  *   node scripts/bake-village-motions.mjs <library .glb> --list   (the clips and bones in a file)
  *   node scripts/bake-village-motions.mjs <library .glb> --all    (every clip, under its own name, for checking)
  *   BAKE_DEBUG=<clip> node scripts/bake-village-motions.mjs ...     (prints that clip's hips and feet, frame by frame)
@@ -51,6 +52,24 @@ const WANT = [
     { name: 'kneel', from: [/^fixing_kneeling$/i], loop: true },
     { name: 'carryWalk', from: [/^walk_carry_loop$/i, /^walk_carry$/i], loop: true, gait: true },
 ];
+
+// What the player does in the valley besides getting about: fishing, chopping wood, sitting,
+// eating, dancing. Baked to their own file (public/village/anim/activities.glb), loaded the
+// first time they are needed; the farm work (plant, harvest, water, kneel) is in the set above.
+const ACTIVITIES = [
+    { name: 'cast', from: [/^overhandthrow$/i], loop: false },
+    { name: 'holdRod', from: [/^idle_torch_loop$/i], loop: true },
+    { name: 'reel', from: [/^sword_idle$/i], loop: true },
+    { name: 'chop', from: [/^treechopping_loop$/i], loop: true },
+    { name: 'sitDown', from: [/^sitting_enter$/i], loop: false },
+    { name: 'sit', from: [/^sitting_idle_loop$/i], loop: true },
+    { name: 'standUp', from: [/^sitting_exit$/i], loop: false },
+    { name: 'eat', from: [/^consume$/i], loop: false },
+    { name: 'dance', from: [/^dance_loop$/i], loop: true },
+    { name: 'interact', from: [/^interact$/i], loop: false },
+    { name: 'no', from: [/^idle_no_loop$/i], loop: true },
+];
+const SETS = { motions: WANT, activities: ACTIVITIES };
 
 // ------------------------------------------------------------------ reading glTF
 
@@ -572,11 +591,17 @@ const main = () => {
     const args = process.argv.slice(2);
     const list = args.includes('--list');
     const outAt = args.indexOf('--out');
-    const out = outAt >= 0 ? args[outAt + 1] : path.join(path.dirname(new URL(import.meta.url).pathname), '../public/village/anim/motions.glb');
-    const valueAt = new Set([outAt + 1, args.indexOf('--credit') + 1].filter((i) => i > 0));
+    const setAt = args.indexOf('--set');
+    const set = setAt >= 0 ? args[setAt + 1] : 'motions';
+    if (!SETS[set]) {
+        console.error(`no set called ${set}: ${Object.keys(SETS).join(', ')}`);
+        process.exit(1);
+    }
+    const out = outAt >= 0 ? args[outAt + 1] : path.join(path.dirname(new URL(import.meta.url).pathname), `../public/village/anim/${set}.glb`);
+    const valueAt = new Set([outAt + 1, setAt + 1, args.indexOf('--credit') + 1].filter((i) => i > 0));
     const files = args.filter((a, i) => !a.startsWith('--') && !valueAt.has(i));
     if (!files.length) {
-        console.error('usage: node scripts/bake-village-motions.mjs <library .glb> [...] [--out file] [--credit text] [--list] [--all]');
+        console.error('usage: node scripts/bake-village-motions.mjs <library .glb> [...] [--set motions|activities] [--out file] [--credit text] [--list] [--all]');
         process.exit(1);
     }
     const sources = files.map(loadSource);
@@ -589,7 +614,7 @@ const main = () => {
     }
     if (list) return;
     const baked = [];
-    const wants = args.includes('--all') ? sources.flatMap((s) => s.clips.map((c) => ({ name: c.name, from: [new RegExp(`^${c.name.replace(/[^\w]/g, '.')}$`)], loop: /loop/i.test(c.name) }))) : WANT;
+    const wants = args.includes('--all') ? sources.flatMap((s) => s.clips.map((c) => ({ name: c.name, from: [new RegExp(`^${c.name.replace(/[^\w]/g, '.')}$`)], loop: /loop/i.test(c.name) }))) : SETS[set];
     for (const want of wants) {
         let hit = null;
         for (const re of want.from) {

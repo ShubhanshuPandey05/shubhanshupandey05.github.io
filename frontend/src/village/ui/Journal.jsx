@@ -257,7 +257,8 @@ const Contact = ({ profile, socials, blogs, say }) => {
 
 const Tasks = ({ tasks }) => {
     const done = tasks.filter((t) => t.done).length;
-    const groups = ['Portfolio', 'Explore'];
+    const groups = ['Portfolio', 'Explore', 'Village life'];
+    const titles = { Portfolio: 'Meet Shubhanshu', Explore: 'Explore', 'Village life': 'Village life' };
     return (
         <section className="vl-sec">
             <p className="vl-hand">Things to do in the valley</p>
@@ -270,7 +271,7 @@ const Tasks = ({ tasks }) => {
             </p>
             {groups.map((g) => (
                 <div key={g}>
-                    <h3 className="vl-h3">{g === 'Portfolio' ? 'Meet Shubhanshu' : 'Explore'}</h3>
+                    <h3 className="vl-h3">{titles[g] || g}</h3>
                     <ul className="vl-tasks">
                         {tasks
                             .filter((t) => t.group === g)
