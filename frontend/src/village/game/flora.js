@@ -181,18 +181,17 @@ const cherryGeometry = (seed) => {
         { geo: trunk(2.6, 0.34, 0.22, 0.6), color: '#4d3326', swayOf: () => 0 },
         { geo: trunk(2.0, 0.16, 0.1, -0.8).translate(0.3, 2.2, 0), color: '#4d3326', swayOf: () => 0.1 },
     ];
-    const blobs = [
-        [0, 4.0, 0, 2.6],
-        [1.9, 3.5, 0.6, 1.9],
-        [-1.8, 3.7, -0.4, 2.0],
-        [0.4, 5.1, -0.6, 1.8],
-        [-0.6, 3.3, 1.7, 1.6],
-        [0.9, 3.4, -1.7, 1.5],
-    ];
-    const pinks = ['#ffc1d6', '#ffb3cc', '#ffd2e1', '#f9a8c4'];
-    blobs.forEach(([x, y, z, r], i) => {
-        parts.push({ geo: blob(r * (0.85 + R() * 0.3), x, y, z, seed * 7 + i), color: pinks[i % pinks.length], swayOf: (yy) => Math.min(1, yy / 6) });
-    });
+    // A cloud of blossom: many small clumps over a wide, flattened dome.
+    const pinks = ['#ff9ec0', '#ffb0cc', '#ffc4d8', '#f78fb5', '#ffd6e4'];
+    parts.push({ geo: blob(2.1, 0, 4.1, 0, seed * 7, 2), color: pinks[0], swayOf: (yy) => Math.min(1, yy / 6) });
+    for (let i = 0; i < 16; i++) {
+        const a = R() * Math.PI * 2;
+        const rr = 1.2 + R() * 1.9;
+        const x = Math.cos(a) * rr;
+        const z = Math.sin(a) * rr;
+        const y = 3.4 + (1 - rr / 3.2) * 1.8 + R() * 0.7;
+        parts.push({ geo: blob(0.75 + R() * 0.6, x, y, z, seed * 7 + i + 1, 2), color: pinks[i % pinks.length], swayOf: (yy) => Math.min(1, yy / 6) });
+    }
     return assemble(parts);
 };
 

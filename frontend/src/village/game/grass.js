@@ -52,20 +52,20 @@ void main() {
 
     float patchN = texture2D(uNoise, wp * 0.012).g;
     float tall = smoothstep(0.35, 0.75, patchN);
-    float hBlade = mix(0.45, 1.15, tall) * (0.65 + aRand.y * 0.7);
-    float wBlade = 0.075 + aRand.z * 0.05;
-    vec3 root = vec3(0.13, 0.38, 0.09);
-    vec3 tip = mix(vec3(0.50, 0.78, 0.20), vec3(0.72, 0.86, 0.30), patchN);
+    float hBlade = mix(0.4, 0.95, tall) * (0.65 + aRand.y * 0.7);
+    float wBlade = 0.05 + aRand.z * 0.045;
+    vec3 root = vec3(0.03, 0.15, 0.014);
+    vec3 tip = mix(vec3(0.22, 0.52, 0.045), vec3(0.42, 0.66, 0.07), patchN);
     float stiff = 1.0;
     vKind = 0.0;
     if (kind > 225.0) {
         // Rice, in rows both ways.
-        vec2 g = abs(fract(wp / vec2(0.75, 0.75)) - 0.5);
-        alive *= step(max(g.x, g.y), 0.22) * step(aRand.x, 0.95);
-        hBlade = 0.42 + aRand.y * 0.18;
+        vec2 g = abs(fract(wp / vec2(0.6, 0.6)) - 0.5);
+        alive = step(max(g.x, g.y), 0.3) * step(0.25, ground);
+        hBlade = 0.55 + aRand.y * 0.2;
         wBlade = 0.05;
-        root = vec3(0.20, 0.45, 0.15);
-        tip = vec3(0.55, 0.86, 0.32);
+        root = vec3(0.07, 0.25, 0.04);
+        tip = vec3(0.33, 0.72, 0.10);
         vKind = 3.0;
     } else if (kind > 190.0) {
         // Vegetables, in rows.
@@ -73,23 +73,25 @@ void main() {
         alive *= step(0.62, row);
         hBlade = 0.35 + aRand.y * 0.25;
         wBlade = 0.16;
-        root = vec3(0.16, 0.40, 0.12);
-        tip = vec3(0.42, 0.75, 0.26);
+        root = vec3(0.05, 0.19, 0.025);
+        tip = vec3(0.21, 0.53, 0.07);
         stiff = 0.5;
         vKind = 2.0;
     } else if (kind > 130.0) {
         // Wheat.
         hBlade = 0.95 + aRand.y * 0.35;
         wBlade = 0.06;
-        root = vec3(0.62, 0.52, 0.18);
-        tip = vec3(0.95, 0.83, 0.42);
+        root = vec3(0.43, 0.25, 0.04);
+        tip = vec3(0.87, 0.64, 0.19);
         vKind = 1.0;
     } else if (kind > 60.0) {
         hBlade *= 0.55;
-        root = vec3(0.10, 0.30, 0.08);
-        tip = vec3(0.35, 0.60, 0.18);
+        root = vec3(0.02, 0.08, 0.01);
+        tip = vec3(0.10, 0.30, 0.04);
     }
-    float scale = fade * alive;
+    // Blades right in front of the camera bow out of the way, so they never fill the view.
+    float nearCam = smoothstep(0.8, 4.0, length(wp - cameraPosition.xz));
+    float scale = fade * alive * mix(nearCam, 1.0, step(4.0, cameraPosition.y - ground));
 
     float y = position.y;
     float ang = aRand.w * 6.2831;

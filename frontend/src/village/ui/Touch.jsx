@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { TbArrowBigUpLine, TbArrowDown, TbParachute, TbPlaneDeparture } from 'react-icons/tb';
+import { TbArrowBigUpLine, TbArrowDown, TbParachute, TbPlaneDeparture, TbUser, TbView360 } from 'react-icons/tb';
 import { useHud } from './store';
 
 /*
@@ -108,6 +108,7 @@ const Hold = ({ input, name, press, children, label, className = '' }) => (
 const Touch = ({ input }) => {
     const mode = useHud((s) => s.mode);
     const vehicle = useHud((s) => s.vehicle);
+    const view = useHud((s) => s.view);
     useEffect(() => {
         const prevent = (e) => e.preventDefault();
         document.addEventListener('gesturestart', prevent);
@@ -119,6 +120,9 @@ const Touch = ({ input }) => {
             <LookPad input={input} />
             <Stick input={input} />
             <div className="vl-tbtns">
+                <Hold input={input} press="view" label={view === 'first' ? 'Third person' : 'First person'} className="vl-tbtn--small">
+                    {view === 'first' ? <TbView360 /> : <TbUser />}
+                </Hold>
                 {!vehicle && (
                     <Hold input={input} press="fly" label={mode === 'fly' ? 'Land' : 'Fly'} className="vl-tbtn--fly">
                         {mode === 'fly' ? <TbParachute /> : <TbPlaneDeparture />}

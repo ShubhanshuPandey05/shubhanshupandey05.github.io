@@ -44,21 +44,21 @@ void main() {
     if (depth < -0.05) discard;
     vec2 flow = (texture2D(uFlow, (vWorld.xz + uHalf) / (2.0 * uHalf)).xy - 0.5) * 2.0;
     vec2 drift = flow * uTime * 0.9 + uWind * uTime * 0.25;
-    float r1 = texture2D(uNoise, vWorld.xz * 0.06 - drift * 0.06).b;
+    float r1 = texture2D(uNoise, vWorld.xz * 0.11 - drift * 0.06).b;
     float r2 = texture2D(uNoise, vWorld.xz * 0.023 + drift.yx * 0.03).r;
     vec3 nrm = normalize(vec3((r1 - 0.5) * 0.6 + (r2 - 0.5) * 0.4, 1.0, (r2 - 0.5) * 0.6 - (r1 - 0.5) * 0.3));
 
-    vec3 shallow = vec3(0.36, 0.80, 0.78);
-    vec3 mid = vec3(0.16, 0.56, 0.74);
-    vec3 deep = vec3(0.07, 0.30, 0.58);
+    vec3 shallow = vec3(0.08, 0.64, 0.56);
+    vec3 mid = vec3(0.023, 0.35, 0.67);
+    vec3 deep = vec3(0.011, 0.115, 0.42);
     vec3 c = mix(shallow, mid, smoothstep(0.0, 1.6, depth));
     c = mix(c, deep, smoothstep(1.6, 6.0, depth));
-    if (uPaddy > 0.5) c = vec3(0.45, 0.72, 0.68);
+    if (uPaddy > 0.5) c = vec3(0.10, 0.30, 0.22);
 
     vec3 view = normalize(cameraPosition - vWorld);
     float fres = pow(1.0 - max(dot(view, nrm), 0.0), 3.0);
-    vec3 sky = mix(uSkyCol * 1.15, vec3(0.85, 0.94, 1.0), 0.4);
-    c = mix(c, sky, 0.18 + fres * 0.55);
+    vec3 sky = mix(vec3(0.25, 0.55, 0.95), vec3(0.7, 0.85, 1.0), 0.35);
+    c = mix(c, sky, 0.06 + fres * 0.38);
     // Sun glints, with a hard edge, the way they are painted.
     vec3 h = normalize(uSunDir + view);
     float spec = pow(max(dot(nrm, h), 0.0), 220.0);
@@ -72,7 +72,7 @@ void main() {
     c = mix(c, vec3(0.97, 0.99, 1.0), foam * 0.85);
     c *= cloudShadow(vWorld.xz) * 0.25 + 0.75;
     c = mix(c, c * vec3(0.8, 0.85, 0.95), uWet * 0.4);
-    float alpha = mix(0.72, 0.95, smoothstep(0.0, 2.5, depth));
+    float alpha = uPaddy > 0.5 ? 0.55 : mix(0.72, 0.95, smoothstep(0.0, 2.5, depth));
     gl_FragColor = vec4(c, alpha);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

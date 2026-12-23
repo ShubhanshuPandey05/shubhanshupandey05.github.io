@@ -65,7 +65,7 @@ const VillageHome = () => {
     const [mapPlaces, setMapPlaces] = useState([]);
     const [muted, setMuted] = useState(false);
     const [settings, setSettings] = useState(readSettings);
-    const [touch] = useState(() => typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches);
+    const [touch] = useState(() => typeof window !== 'undefined' && (matchMedia('(pointer: coarse)').matches || /[?&]touch/.test(window.location.search)));
     const [input, setInput] = useState(null);
 
     const projects = useMemo(() => withKeys(unique(data.projects, (p) => p.title || '')).slice(0, MOST_PROJECTS), [data.projects]);
@@ -113,6 +113,7 @@ const VillageHome = () => {
             const { Game, webglAvailable } = await import('./game/Game');
             if (cancelled) return;
             if (!webglAvailable()) {
+                window.__villageError = 'WebGL 2 is not available';
                 setPhase('flat');
                 setOverlay({ kind: 'journal', tab: 'about' });
                 return;
@@ -145,11 +146,13 @@ const VillageHome = () => {
                 onLost: () => setPhase('failed'),
             });
             gameRef.current = game;
+            if (/[?&]debug/.test(window.location.search)) window.__village = game;
             projectsAtBuild.current = projects;
             try {
                 await game.init(projects);
             } catch (err) {
                 console.error('The valley could not be built:', err);
+                window.__villageError = `${err?.message || err}\n${err?.stack || ''}`;
                 if (!cancelled) {
                     setPhase('flat');
                     setOverlay({ kind: 'journal', tab: 'about' });
@@ -222,7 +225,7 @@ const VillageHome = () => {
     const start = () => {
         const g = gameRef.current;
         if (!g || phase !== 'ready') return;
-        g.start();
+        g.start(touch);
         setPhase('play');
         setOverlay(null);
         setTimeout(() => g.input && (g.input.enabled = true), 0);
@@ -254,8 +257,8 @@ const VillageHome = () => {
     };
 
     const openThing = (kind, tab) => setOverlay(kind === 'map' ? { kind: 'map' } : { kind: 'journal', tab: tab || 'about' });
-    const teleport = (x, z) => {
-        gameRef.current?.teleport(x, z);
+    const teleport = (x, z, face) => {
+        gameRef.current?.teleport(x, z, face);
         setOverlay(null);
     };
     const toggleMute = () => {
@@ -355,6 +358,7 @@ const VillageHome = () => {
                 onClose={() => setOverlay(null)}
                 say={say}
             />
+            {flat && typeof window !== 'undefined' && /[?&]debug/.test(window.location.search) && <pre className="vl-debug">{window.__villageError}</pre>}
             <MapView open={overlay?.kind === 'map'} image={mapImage} places={mapPlaces} onTeleport={teleport} onClose={() => setOverlay(null)} />
         </div>
     );
@@ -367,8 +371,11 @@ const placesForMap = (game) => {
     for (const p of game.places) {
         if (p.kind === 'vending') continue;
         const tone = p.kind === 'project' ? 'blue' : p.kind === 'summit' || p.kind === 'notes' ? 'red' : 'green';
-        out.push({ id: p.id, label: p.label, short: p.kind === 'project' ? p.label : short[p.id] || p.label, x: p.x, z: p.z, tone });
+        out.push({ id: p.id, label: p.label, short: short[p.id] || p.label, minor: p.kind === 'project' || ['home', 'board', 'post'].includes(p.id), x: p.x, z: p.z, tone, face: p.hx != null ? { x: p.hx, z: p.hz } : null });
     }
+    out.push({ id: 'square', label: 'Village square', short: 'Village', x: 0, z: 2, tone: 'green', label_only: true });
+    const shops = game.places.filter((p) => p.kind === 'project');
+    if (shops.length) out.push({ id: 'workshops', label: 'The workshops', short: 'Workshops', x: shops.reduce((a, p) => a + p.x, 0) / shops.length, z: shops.reduce((a, p) => a + p.z, 0) / shops.length - 8, tone: 'blue', label_only: true });
     const L = game.layoutInfo();
     out.push({ id: 'lake', label: 'Island in Mirror lake', short: 'Island', x: L.lake.island.x, z: L.lake.island.z, tone: 'plain' });
     out.push({ id: 'paddies', label: 'Rice paddies', short: 'Paddies', x: 78, z: 104, tone: 'plain' });

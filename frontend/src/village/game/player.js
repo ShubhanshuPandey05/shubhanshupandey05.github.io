@@ -79,6 +79,12 @@ export class Player {
     }
 
     update(dt, input, camYaw, camPitch) {
+        // Never let one bad number strand the player in nowhere: put them back on the ground.
+        if (![this.pos.x, this.pos.y, this.pos.z, this.vel.x, this.vel.y, this.vel.z, this.yaw].every(Number.isFinite)) {
+            this.yaw = 0;
+            this.teleport(4, 12);
+        }
+        if (!Number.isFinite(camYaw)) camYaw = this.yaw;
         const mv = input.move();
         const fwdX = Math.sin(camYaw);
         const fwdZ = Math.cos(camYaw);

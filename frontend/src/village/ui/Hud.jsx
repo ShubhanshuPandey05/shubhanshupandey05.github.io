@@ -66,8 +66,8 @@ export const Prompt = ({ onAct, touch }) => {
     );
 };
 
-const Tracker = ({ tasks, onOpen }) => {
-    const [open, setOpen] = useState(true);
+const Tracker = ({ tasks, onOpen, touch }) => {
+    const [open, setOpen] = useState(!touch);
     const next = tasks.filter((t) => !t.done).slice(0, 3);
     const done = tasks.filter((t) => t.done).length;
     return (
@@ -180,11 +180,11 @@ const Hud = ({ image, tasks, muted, onMute, onOpen, onView, onAct, touch, profil
                         <TbMap2 aria-hidden="true" />
                         <span>Map</span>
                     </button>
-                    <button type="button" onClick={() => onOpen('journal', 'tasks')} title="Tasks (T)">
+                    <button type="button" className="vl-wide" onClick={() => onOpen('journal', 'tasks')} title="Tasks (T)">
                         <TbListCheck aria-hidden="true" />
                         <span>Tasks</span>
                     </button>
-                    <button type="button" onClick={onView} title="Change view (V)" aria-label={view === 'first' ? 'Switch to third person' : 'Switch to first person'}>
+                    <button type="button" className="vl-wide" onClick={onView} title="Change view (V)" aria-label={view === 'first' ? 'Switch to third person' : 'Switch to first person'}>
                         {view === 'first' ? <TbView360 aria-hidden="true" /> : <TbUser aria-hidden="true" />}
                         <span>{view === 'first' ? 'Third person' : 'First person'}</span>
                     </button>
@@ -200,7 +200,7 @@ const Hud = ({ image, tasks, muted, onMute, onOpen, onView, onAct, touch, profil
                 <MiniMap image={image} />
                 <Status />
             </div>
-            <Tracker tasks={tasks} onOpen={() => onOpen('journal', 'tasks')} />
+            <Tracker tasks={tasks} touch={touch} onOpen={() => onOpen('journal', 'tasks')} />
             <Prompt onAct={onAct} touch={touch} />
             <Toasts />
             <Help touch={touch} />

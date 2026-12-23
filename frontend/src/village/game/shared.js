@@ -12,8 +12,8 @@ export const U = {
     uWind: { value: new THREE.Vector2(0.6, 0.25) }, // direction times strength (m/s / 10)
     uSunDir: { value: SUN_DIR.clone() },
     uSunCol: { value: new THREE.Color('#fff3d6') },
-    uSkyCol: { value: new THREE.Color('#a9d4ff') },
-    uGroundCol: { value: new THREE.Color('#6f8f4a') },
+    uSkyCol: { value: new THREE.Color('#d2e6ff') },
+    uGroundCol: { value: new THREE.Color('#a4b680') },
     uCloudOff: { value: new THREE.Vector2(0, 0) },
     uCloudCover: { value: 0.55 },
     uWet: { value: 0 }, // rain darkens and cools everything
@@ -100,7 +100,7 @@ vec3 paintLight(vec3 albedo, vec3 n, vec3 wp, float occlusion) {
     float ndl = dot(n, uSunDir);
     float lit = smoothstep(-0.05, 0.45, ndl) * cloudShadow(wp.xz);
     vec3 amb = mix(uGroundCol, uSkyCol, n.y * 0.5 + 0.5);
-    vec3 c = albedo * (amb * 0.62 * occlusion + uSunCol * lit * 0.78);
+    vec3 c = albedo * (amb * 0.55 * occlusion + uSunCol * lit * 0.72);
     c = mix(c, c * vec3(0.78, 0.84, 0.95), uWet * 0.45);
     return c;
 }

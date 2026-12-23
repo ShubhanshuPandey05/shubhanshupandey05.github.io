@@ -156,9 +156,9 @@ void main() {
     float slope = 1.0 - n.y;
     float h = vWorld.y;
     float g = texture2D(uNoise, vWorld.xz * 0.002).r;
-    vec3 green = mix(vec3(0.20, 0.42, 0.20), vec3(0.32, 0.52, 0.30), g);
-    vec3 rock = mix(vec3(0.42, 0.47, 0.53), vec3(0.52, 0.58, 0.66), g);
-    vec3 albedo = mix(green, rock, smoothstep(0.35, 0.7, slope + (g - 0.5) * 0.3) * smoothstep(80.0, 300.0, h));
+    vec3 green = mix(vec3(0.045, 0.19, 0.045), vec3(0.10, 0.27, 0.10), g);
+    vec3 rock = mix(vec3(0.20, 0.25, 0.32), vec3(0.30, 0.36, 0.46), g);
+    vec3 albedo = mix(green, rock, smoothstep(0.45, 0.8, slope + (g - 0.5) * 0.3) * smoothstep(120.0, 380.0, h) * 0.8);
     albedo = mix(albedo, vec3(0.94, 0.96, 0.99), smoothstep(520.0, 640.0, h + g * 80.0) * (1.0 - smoothstep(0.55, 0.8, slope)));
     vec3 c = paintLight(albedo, n, vWorld, 1.0);
     gl_FragColor = vec4(c, 1.0);

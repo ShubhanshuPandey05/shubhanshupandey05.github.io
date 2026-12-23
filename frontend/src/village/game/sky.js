@@ -47,61 +47,49 @@ const rand = (() => {
     };
 })();
 
-// One painted cumulus, as a transparent picture.
+// One painted cumulus, as a transparent picture: cel-shaded in three flat layers.
 const paintCloud = (w, h, tall) => {
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
     const g = c.getContext('2d');
     const puffs = [];
-    const base = h * 0.8;
-    const count = tall ? 46 : 30;
+    const base = h * 0.82;
+    const count = tall ? 120 : 80;
     for (let i = 0; i < count; i++) {
         const t = rand();
-        const x = w * (0.14 + 0.72 * t);
-        const dome = tall ? Math.pow(Math.sin(Math.PI * t), 0.7) : Math.sin(Math.PI * t);
-        const top = base - dome * h * (tall ? 0.72 : 0.5) * (0.6 + 0.4 * rand());
-        const y = top + rand() * (base - top) * 0.7;
-        const r = (tall ? h * 0.1 : h * 0.13) * (0.55 + rand() * 0.75) * (0.5 + dome * 0.6);
-        puffs.push({ x, y, r });
+        const x = w * (0.1 + 0.8 * t);
+        const dome = tall ? Math.pow(Math.sin(Math.PI * t), 0.6) : Math.pow(Math.sin(Math.PI * t), 1.3);
+        const top = base - dome * h * (tall ? 0.75 : 0.5) * (0.65 + 0.35 * rand());
+        const y = top + Math.pow(rand(), 1.6) * (base - top);
+        const r = h * (tall ? 0.055 : 0.075) * (0.5 + rand() * 0.9) * (0.6 + dome * 0.7);
+        puffs.push({ x, y, r, top: (base - y) / (base - top + 1) });
     }
     puffs.sort((a, b) => b.y - a.y);
+    const circle = (x, y, r) => {
+        g.beginPath();
+        g.arc(x, y, Math.max(1, r), 0, Math.PI * 2);
+        g.fill();
+    };
     g.save();
-    // Flat-ish bottom, the way cumulus sit on a layer of air.
     g.beginPath();
-    g.rect(0, 0, w, base + h * 0.03);
+    g.rect(0, 0, w, base + h * 0.02);
     g.clip();
-    // Shadow mass first.
-    for (const p of puffs) {
-        g.fillStyle = '#a9b4dc';
-        g.beginPath();
-        g.arc(p.x, p.y, p.r * 1.06, 0, Math.PI * 2);
-        g.fill();
-    }
-    // Then the lit body, shifted up towards the sun, then highlights.
-    for (const p of puffs) {
-        const grd = g.createRadialGradient(p.x - p.r * 0.35, p.y - p.r * 0.5, p.r * 0.1, p.x, p.y, p.r);
-        grd.addColorStop(0, '#ffffff');
-        grd.addColorStop(0.55, '#f6f7ff');
-        grd.addColorStop(0.85, '#d9def4');
-        grd.addColorStop(1, 'rgba(200,208,238,0)');
-        g.fillStyle = grd;
-        g.beginPath();
-        g.arc(p.x - p.r * 0.12, p.y - p.r * 0.22, p.r * 0.92, 0, Math.PI * 2);
-        g.fill();
-    }
-    // Lavender shade along the bottom.
-    const shade = g.createLinearGradient(0, base - h * 0.25, 0, base);
-    shade.addColorStop(0, 'rgba(150,160,215,0)');
-    shade.addColorStop(1, 'rgba(140,150,210,0.55)');
+    // Shadow body.
+    g.fillStyle = '#9ca8d9';
+    for (const p of puffs) circle(p.x, p.y + p.r * 0.1, p.r * 1.08);
+    // Mid tone, lifted towards the sun (up and left).
+    g.fillStyle = '#e4e8f8';
+    for (const p of puffs) circle(p.x - p.r * 0.14, p.y - p.r * 0.2, p.r * 0.92);
+    // Light, only on the upper side of each puff.
+    g.fillStyle = '#ffffff';
+    for (const p of puffs) if (p.top > 0.25 || rand() < 0.35) circle(p.x - p.r * 0.3, p.y - p.r * 0.38, p.r * 0.68);
+    // The flat underside, with a cool shadow line.
+    const shade = g.createLinearGradient(0, base - h * 0.12, 0, base);
+    shade.addColorStop(0, 'rgba(130,142,205,0)');
+    shade.addColorStop(1, 'rgba(120,132,200,0.55)');
     g.globalCompositeOperation = 'source-atop';
     g.fillStyle = shade;
-    g.fillRect(0, 0, w, h);
-    // A warm rim of sunlight on the tops.
-    const warm = g.createLinearGradient(0, 0, 0, base);
-    warm.addColorStop(0, 'rgba(255,244,230,0.35)');
-    warm.addColorStop(0.5, 'rgba(255,244,230,0)');
-    g.fillStyle = warm;
     g.fillRect(0, 0, w, h);
     g.restore();
     const tex = new THREE.CanvasTexture(c);
@@ -186,16 +174,16 @@ export class Sky {
             this.clouds.push(s);
         };
         // On the horizon.
-        const horizon = tier.low ? 18 : 30;
+        const horizon = tier.low ? 26 : 44;
         for (let i = 0; i < horizon; i++) {
-            const a = (i / horizon) * Math.PI * 2 + rand() * 0.2;
+            const a = (i / horizon) * Math.PI * 2 + rand() * 0.25;
             const r = 3000 + rand() * 900;
-            const tall = rand() < 0.28;
-            const size = tall ? 1500 + rand() * 900 : 1300 + rand() * 1400;
-            add(variants[tall ? 3 + (i % 2) : i % 3], size, tall ? 1 : 2, Math.cos(a) * r, 40 + rand() * 260, Math.sin(a) * r, true);
+            const tall = rand() < 0.3;
+            const size = tall ? 1800 + rand() * 1400 : 1600 + rand() * 1800;
+            add(variants[tall ? 3 + (i % 2) : i % 3], size, tall ? 1 : 2, Math.cos(a) * r, 160 + rand() * 520, Math.sin(a) * r, true);
         }
         // Over the valley, at flying height.
-        const over = tier.low ? 16 : 30;
+        const over = tier.low ? 22 : 40;
         for (let i = 0; i < over; i++) {
             const a = rand() * Math.PI * 2;
             const r = 150 + Math.sqrt(rand()) * 2200;

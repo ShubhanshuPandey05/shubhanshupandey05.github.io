@@ -245,6 +245,10 @@ export class Character {
     animate(dt, s) {
         const k = 1 - Math.exp(-10 * dt);
         const B = this.blend;
+        // A bad frame (a NaN speed, say) must not freeze the pose for good.
+        if (!Number.isFinite(this.phase)) this.phase = 0;
+        for (const key in B) if (!Number.isFinite(B[key])) B[key] = 0;
+        if (!Number.isFinite(s.speed)) s.speed = 0;
         const swim = s.mode === 'swim' ? 1 : 0;
         const fly = s.mode === 'fly' ? 1 : 0;
         const sit = s.mode === 'drive' ? 1 : 0;

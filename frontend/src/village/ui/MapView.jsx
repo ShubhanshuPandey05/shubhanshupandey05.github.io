@@ -75,11 +75,11 @@ const MapView = ({ open, image, places, onTeleport, onClose }) => {
                             <button
                                 key={p.id}
                                 type="button"
-                                className={`vl-map__pin vl-map__pin--${p.tone || 'plain'}`}
+                                className={`vl-map__pin vl-map__pin--${p.tone || 'plain'} ${p.minor ? 'vl-map__pin--minor' : ''}`}
                                 style={{ left: pct(p.x), top: pct(p.z) }}
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    onTeleport(p.x, p.z);
+                                    onTeleport(p.x, p.z, p.face);
                                 }}
                                 title={`Travel to ${p.label}`}
                             >
@@ -91,9 +91,9 @@ const MapView = ({ open, image, places, onTeleport, onClose }) => {
                     </div>
                     <nav className="vl-map__list" aria-label="Places">
                         <ul>
-                            {places.map((p) => (
+                            {places.filter((p) => !p.label_only).map((p) => (
                                 <li key={p.id}>
-                                    <button type="button" onClick={() => onTeleport(p.x, p.z)}>
+                                    <button type="button" onClick={() => onTeleport(p.x, p.z, p.face)}>
                                         <span className={`vl-dot vl-dot--${p.tone || 'plain'}`} aria-hidden="true" />
                                         {p.label}
                                     </button>

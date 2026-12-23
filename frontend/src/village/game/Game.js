@@ -27,7 +27,7 @@ import { toon } from './shared';
  * change view, quality, weather, volume.
  */
 export const TIERS = {
-    low: { name: 'low', dpr: 1, grass: 26000, grassRadius: 26, flowers: 1500, trees: 1500, bushes: 300, terrainSkip: 2, petals: 500, rain: 2500, antialias: false, low: true, colorRes: 1024 },
+    low: { name: 'low', dpr: 1, grass: 26000, grassRadius: 26, flowers: 1500, trees: 1500, bushes: 300, terrainSkip: 1, petals: 900, rain: 2500, antialias: false, low: true, colorRes: 1024 },
     medium: { name: 'medium', dpr: 1.25, grass: 70000, grassRadius: 38, flowers: 4000, trees: 3200, bushes: 700, terrainSkip: 1, petals: 1000, rain: 5000, antialias: true, colorRes: 2048 },
     high: { name: 'high', dpr: 1.75, grass: 150000, grassRadius: 52, flowers: 7000, trees: 6000, bushes: 1200, terrainSkip: 1, petals: 1600, rain: 8000, antialias: true, colorRes: 2048 },
 };
@@ -124,7 +124,7 @@ export class Game {
         this.vehicle = null;
         this.paused = false;
         this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        this.clock = new THREE.Clock(false);
+        this.last = 0;
         this.frameTimes = [];
         this.dprScale = 1;
         this.lastHud = 0;
@@ -134,7 +134,12 @@ export class Game {
     }
 
     async init(projects = []) {
-        const progress = (p, label) => this.hooks.onLoad?.(p, label);
+        this.timings = [];
+        const t0 = performance.now();
+        const progress = (p, label) => {
+            this.timings.push([label, Math.round(performance.now() - t0)]);
+            this.hooks.onLoad?.(p, label);
+        };
         progress(0.02, 'Raising the mountains');
         const renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: this.tier.antialias, powerPreference: 'high-performance' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.tier.dpr));
@@ -147,7 +152,7 @@ export class Game {
         });
 
         const scene = (this.scene = new THREE.Scene());
-        scene.fog = new THREE.FogExp2(new THREE.Color('#bcdcf4'), 0.00042);
+        scene.fog = new THREE.FogExp2(new THREE.Color('#b9d8f2'), 0.00062);
         const camera = (this.camera = new THREE.PerspectiveCamera(62, 1, 0.1, 9000));
         this.resize();
 
@@ -224,8 +229,8 @@ export class Game {
 
         progress(0.9, 'Waking everyone up');
         this.player = new Player(this);
-        const start = this.places.find((p) => p.id === 'home');
-        this.player.teleport(start ? start.x + 2 : 0, start ? start.z + 3 : 10);
+        this.player.teleport(4, 12);
+        this.player.yaw = Math.atan2(56, -52); // towards the workshops on the east road
         this.character = new Character('blazer');
         scene.add(this.character.root);
         this.shadow = new THREE.Mesh(
@@ -257,7 +262,9 @@ export class Game {
             return m;
         });
 
+        progress(0.86, 'Drawing the map');
         this.mapImage = this.makeMapImage();
+        progress(0.88, 'Drawing the map');
         this.weather.listeners.add((state) => {
             if (state === 'rain') this.say('A shower is passing over the valley');
             if (state === 'rainbow') this.say('The rain has stopped. Look for the rainbow');
@@ -268,7 +275,7 @@ export class Game {
         renderer.compile(scene, camera);
         progress(1, 'Ready');
         this.mode = 'attract';
-        this.clock.start();
+        this.last = performance.now();
         this.loop = this.loop.bind(this);
         this.raf = requestAnimationFrame(this.loop);
         this.onResize = () => this.resize();
@@ -305,7 +312,7 @@ export class Game {
                 }
                 const hx = world.heightAt(x + step, z) - world.heightAt(x - step, z);
                 const hz = world.heightAt(x, z + step) - world.heightAt(x, z - step);
-                const shade = Math.max(0.55, Math.min(1.25, 1 + (-hx * 0.5 - hz * 0.7) / step * 0.35));
+                const shade = Math.max(0.7, Math.min(1.18, 1 + (-hx * 0.5 - hz * 0.7) / step * 0.18));
                 d[p] = Math.min(255, d[p] * shade);
                 d[p + 1] = Math.min(255, d[p + 1] * shade);
                 d[p + 2] = Math.min(255, d[p + 2] * shade);
@@ -329,14 +336,14 @@ export class Game {
 
     // ------------------------------------------------------------ what the page asks for
 
-    start() {
+    start(touch = false) {
         if (this.mode === 'play') return;
         this.mode = 'play';
         this.input.enabled = true;
         this.audio.start();
         this.rig.yaw = this.player.yaw;
         this.rig.snap();
-        this.say('WASD or the arrow keys to walk. Click the world to look around with the mouse.');
+        this.say(touch ? 'Move with the stick on the left, drag on the right to look around.' : 'WASD or the arrow keys to walk. Click the world to look around with the mouse.');
     }
 
     setPaused(p) {
@@ -375,7 +382,7 @@ export class Game {
         this.character.setFirstPerson(this.view === 'first');
     }
 
-    teleport(x, z) {
+    teleport(x, z, face) {
         if (this.vehicle) this.exitVehicle();
         if (this.player.mode === 'fly') this.player.mode = 'walk';
         // Find clear ground near the spot.
@@ -387,6 +394,15 @@ export class Game {
             tz = z + Math.sin(a) * (2 + k * 0.6);
         }
         this.player.teleport(tx, tz);
+        if (typeof face === 'number' && Number.isFinite(face)) {
+            this.rig.yaw = face;
+            this.player.yaw = face;
+            this.rig.pitch = 0.15;
+        } else if (face && Number.isFinite(face.x) && Number.isFinite(face.z)) {
+            this.rig.yaw = Math.atan2(face.x - tx, face.z - tz);
+            this.player.yaw = this.rig.yaw;
+            this.rig.pitch = 0.15;
+        }
         this.rig.snap();
         this.audio.whoosh(1);
         this.fx.sparkle(tx, this.player.pos.y + 1, tz);
@@ -402,7 +418,9 @@ export class Game {
     loop() {
         if (this.disposed) return;
         this.raf = requestAnimationFrame(this.loop);
-        const dt = Math.min(0.05, this.clock.getDelta());
+        const now = performance.now();
+        const dt = Math.min(0.05, (now - this.last) / 1000);
+        this.last = now;
         if (this.paused) return;
         U.uTime.value += dt;
         this.weather.update(dt);
@@ -411,7 +429,7 @@ export class Game {
         U.uCloudCover.value = this.weather.cover;
         U.uCloudOff.value.x += this.weather.windVec.x * dt * 0.0035;
         U.uCloudOff.value.y += this.weather.windVec.y * dt * 0.0035;
-        this.scene.fog.color.set('#bcdcf4').lerp(new THREE.Color('#a9b4bf'), this.weather.wet * 0.8);
+        this.scene.fog.color.set('#b9d8f2').lerp(new THREE.Color('#a9b4bf'), this.weather.wet * 0.8);
         this.lights.sun.intensity = 2.45 * (1 - this.weather.wet * 0.5);
         this.lights.hemi.color.set('#c4e4ff').lerp(new THREE.Color('#aab4c0'), this.weather.wet);
 

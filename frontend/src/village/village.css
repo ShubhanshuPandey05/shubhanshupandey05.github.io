@@ -710,6 +710,11 @@
 .vl-tbtn svg {
     font-size: 1.4rem;
 }
+.vl-tbtn--small {
+    width: 46px;
+    height: 46px;
+    align-self: flex-start;
+}
 .vl-tbtn--big {
     width: 78px;
     height: 78px;
@@ -1051,7 +1056,7 @@
 .vl-map__img {
     position: relative;
     aspect-ratio: 1;
-    max-height: calc(94vh - 80px);
+    width: min(100%, calc(94vh - 90px));
     margin: 0 auto;
     cursor: crosshair;
     overflow: hidden;
@@ -1304,7 +1309,8 @@
     .vl-name {
         padding: 0.2rem;
     }
-    .vl-tools button span {
+    .vl-tools button span,
+    .vl-tools .vl-wide {
         display: none;
     }
     .vl-tools button {
@@ -1320,10 +1326,18 @@
         max-width: 140px;
     }
     .vl-tracker {
-        top: auto;
-        bottom: 170px;
+        top: 64px;
         width: 220px;
         font-size: 0.85rem;
+    }
+    .vl-tracker li button {
+        font-size: 0.8rem;
+    }
+    .vl-start__card .vl-title {
+        font-size: 2.2rem;
+    }
+    .vl-start__card .vl-pitch {
+        font-size: 0.95rem;
     }
     .vl-tracker.is-closed {
         width: auto;
@@ -1337,7 +1351,7 @@
         max-height: 30vh;
     }
     .vl-map__img {
-        max-height: 60vh;
+        width: min(100%, 58vh);
     }
     .vl-map__pin span {
         font-size: 0.6rem;
@@ -1347,7 +1361,7 @@
         max-width: none;
     }
     .vl-message {
-        top: 64px;
+        top: 112px;
         font-size: 0.9rem;
     }
 }
@@ -1362,4 +1376,32 @@
     .vl-toast {
         animation: none;
     }
+}
+.vl-debug {
+    position: fixed;
+    left: 8px;
+    bottom: 8px;
+    z-index: 50;
+    max-width: 90vw;
+    white-space: pre-wrap;
+    font: 11px/1.3 monospace;
+    background: #fff;
+    padding: 6px;
+}
+.vl-map__pin--minor span {
+    display: none;
+}
+.vl-map__pin--minor:hover span,
+.vl-map__pin--minor:focus-visible span {
+    display: block;
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+.vl-map__pin--minor::after {
+    background: #3a6fb0;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #fff;
 }

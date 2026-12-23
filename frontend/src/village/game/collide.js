@@ -131,6 +131,19 @@ export class Colliders {
         return hit;
     }
 
+    // True if the point is inside a wall (boxes only: trunks and posts don't block the camera).
+    insideWall(x, z, y) {
+        for (const c of this.near(x, z, this._buf2 || (this._buf2 = []))) {
+            if (c.kind !== 'box' || y < c.y0 || y > c.y1) continue;
+            const dx = x - c.x;
+            const dz = z - c.z;
+            const lx = dx * c.cos + dz * c.sin;
+            const lz = -dx * c.sin + dz * c.cos;
+            if (Math.abs(lx) < c.hw + 0.3 && Math.abs(lz) < c.hd + 0.3) return true;
+        }
+        return false;
+    }
+
     // True if the point is inside anything solid at this height (used to keep teleports clear).
     blocked(x, z, r = 0.5, y = 0) {
         const p = { x, z };

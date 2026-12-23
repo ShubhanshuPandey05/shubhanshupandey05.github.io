@@ -65,8 +65,8 @@ export const paintBase = (world, res) => {
             lerp3(c, C.meadowLight, smoothstep(0.55, 0.95, n1) * 0.8, c);
             lerp3(c, C.meadowSun, sun * 0.55, c);
             lerp3(c, C.slope, smoothstep(0.35, 0.8, slope), c);
-            lerp3(c, lerp3(C.alpine, C.forest, n2, tmp), smoothstep(60, 160, h) * 0.8, c);
-            const rocky = smoothstep(0.85, 1.25, slope + n2 * 0.25) * smoothstep(8, 40, h);
+            lerp3(c, lerp3(C.alpine, C.forest, n2, tmp), smoothstep(60, 180, h) * 0.6, c);
+            const rocky = smoothstep(1.05, 1.6, slope + n2 * 0.3) * smoothstep(20, 60, h);
             lerp3(c, lerp3(C.rock, C.rockBlue, smoothstep(120, 280, h), tmp), rocky, c);
             lerp3(c, C.snow, smoothstep(250, 300, h + n2 * 30) * (1 - smoothstep(1.1, 1.6, slope)), c);
             const shore = 1 - smoothstep(0.2, 1.3, h + n2 * 0.4);

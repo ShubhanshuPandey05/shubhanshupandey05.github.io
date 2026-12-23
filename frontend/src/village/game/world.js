@@ -10,9 +10,6 @@ export const HALF = 700; // the valley is 1.4 km across
 export const WATER = 0; // the river, ponds and lake all lie at this level
 export const EDGE = 600; // you can walk up to here; flying goes a little further
 
-const N = 512;
-const STEP = (HALF * 2) / N;
-const SIDE = N + 1;
 
 const { noise, fbm, ridged } = makeNoise(20261223);
 
@@ -126,8 +123,8 @@ const rawHeight = (x, z) => {
         const d2 = (x - hx) ** 2 + (z - hz) ** 2;
         h += a * Math.exp(-d2 / (2 * s * s)) * (0.85 + 0.15 * noise(x * 0.03, z * 0.03));
     }
-    const ring = smoothstep(340, 660, r);
-    h += Math.pow(ring, 1.35) * (70 + 260 * ridged(x * 0.0021 + 3.1, z * 0.0021 - 1.7, 5));
+    const ring = smoothstep(370, 680, r);
+    h += Math.pow(ring, 1.5) * (55 + 120 * ridged(x * 0.0017 + 3.1, z * 0.0017 - 1.7, 4) + 90 * (fbm(x * 0.0022 - 5.0, z * 0.0022 + 2.0, 3) * 0.5 + 0.5) + 18 * fbm(x * 0.006, z * 0.006, 2));
 
     // The plaza and the village are level.
     const pd = Math.hypot(x - plaza.x, z - plaza.z);
@@ -181,12 +178,16 @@ const rawHeight = (x, z) => {
 // ---------------------------------------------------------------- the world, built once
 
 export const buildWorld = async (tier, onProgress = () => {}) => {
+    // Phones get a grid half as fine (5.5 m instead of 2.7 m), which builds four times faster.
+    const N = tier.low ? 256 : 512;
+    const STEP = (HALF * 2) / N;
+    const SIDE = N + 1;
     const pause = () => new Promise((r) => setTimeout(r, 0));
     const heights = new Float32Array(SIDE * SIDE);
     for (let j = 0; j < SIDE; j++) {
         const z = -HALF + j * STEP;
         for (let i = 0; i < SIDE; i++) heights[j * SIDE + i] = rawHeight(-HALF + i * STEP, z);
-        if (j % 64 === 0) {
+        if (j % 48 === 0) {
             onProgress(0.05 + 0.4 * (j / SIDE));
             await pause();
         }
@@ -219,9 +220,9 @@ export const buildWorld = async (tier, onProgress = () => {}) => {
     // Far mountains, beyond the grid: the same land, continued, for the horizon.
     const farHeight = (x, z) => {
         const r = Math.hypot(x, z);
-        const ring = smoothstep(340, 660, r);
+        const ring = smoothstep(370, 680, r);
         const far = smoothstep(900, 2600, r);
-        let h = 4.5 + Math.pow(ring, 1.35) * (70 + 260 * ridged(x * 0.0021 + 3.1, z * 0.0021 - 1.7, 4));
+        let h = 4.5 + Math.pow(ring, 1.5) * (55 + 120 * ridged(x * 0.0017 + 3.1, z * 0.0017 - 1.7, 4) + 90 * (fbm(x * 0.0022 - 5.0, z * 0.0022 + 2.0, 3) * 0.5 + 0.5) + 18 * fbm(x * 0.006, z * 0.006, 2));
         h += far * (180 + 520 * ridged(x * 0.0008 - 7.0, z * 0.0008 + 2.0, 4));
         h *= 1 - smoothstep(3000, 3600, r) * 0.6;
         return h;

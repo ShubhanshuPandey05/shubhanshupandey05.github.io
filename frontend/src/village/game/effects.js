@@ -35,7 +35,7 @@ void main() {
     p.x += sin(age * 1.7 + aRand.w * 20.0) * 0.6;
     p.z += cos(age * 1.3 + aRand.x * 20.0) * 0.6;
     vec3 axis = normalize(vec3(aRand.x - 0.5, 0.6, aRand.w - 0.5));
-    vec3 local = rotAxis(axis, age * (2.0 + aRand.z * 3.0)) * vec3(position.xy * 0.07, 0.0);
+    vec3 local = rotAxis(axis, age * (2.0 + aRand.z * 3.0)) * vec3(position.xy * vec2(0.13, 0.11), 0.0);
     vec3 wp = p + local;
     vAlpha = smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.9, 1.0, t)) * step(0.01, aTree.w);
     vUv = position.xy + 0.5;
@@ -58,7 +58,7 @@ void main() {
     float notch = smoothstep(0.08, 0.0, length(q - vec2(0.0, 0.36)));
     float a = (1.0 - smoothstep(0.42, 0.48, d)) * (1.0 - notch);
     if (a * vAlpha < 0.3) discard;
-    vec3 c = mix(vec3(1.0, 0.72, 0.82), vec3(1.0, 0.9, 0.94), vUv.y);
+    vec3 c = mix(vec3(1.0, 0.38, 0.56), vec3(1.0, 0.65, 0.76), vUv.y);
     gl_FragColor = vec4(c * (0.8 + 0.25 * cloudShadow(vWorld.xz)), 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

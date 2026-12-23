@@ -27,17 +27,21 @@ export class CameraRig {
     }
 
     update(dt, input, mode) {
+        if (!Number.isFinite(this.yaw)) this.yaw = 0;
+        if (!Number.isFinite(this.pitch)) this.pitch = 0.15;
         const g = this.game;
         const cam = this.camera;
         if (mode === 'attract') {
             // Before starting: a slow circle over the village, looking at the valley.
-            this.attract += dt * 0.035;
-            const a = this.attract + 2.4;
-            const r = 70;
-            cam.position.set(Math.cos(a) * r + 10, 26 + Math.sin(this.attract * 0.7) * 4, Math.sin(a) * r + 30);
+            this.attract += dt * (g.reduced ? 0 : 0.03);
+            const a = this.attract + 0.9;
+            const r = 95;
+            cam.position.set(Math.cos(a) * r + 20, 0, Math.sin(a) * r + 40);
             const gy = g.world.heightAt(cam.position.x, cam.position.z);
-            cam.position.y = Math.max(cam.position.y, gy + 12);
-            cam.lookAt(Math.cos(a + 1.3) * 60, 18, Math.sin(a + 1.3) * 60 + 20);
+            cam.position.y = Math.max(gy + 9, 16) + Math.sin(this.attract * 0.7) * 2;
+            // Look out over the valley to the mountains, with plenty of sky.
+            const la = a + Math.PI + 0.55;
+            cam.lookAt(cam.position.x + Math.cos(la) * 400, cam.position.y + 30, cam.position.z + Math.sin(la) * 400);
             return;
         }
         const p = g.player;
@@ -77,6 +81,23 @@ export class CameraRig {
         let x = this.smoothTarget.x - Math.sin(this.yaw) * cp * dist;
         let z = this.smoothTarget.z - Math.cos(this.yaw) * cp * dist;
         let y = this.smoothTarget.y + Math.sin(this.pitch) * dist;
+        // Don't go through walls: pull in to the first solid thing between you and the camera.
+        if (!vehicle || vehicle.kind === 'truck') {
+            const probe = { x: 0, z: 0 };
+            for (let i = 1; i <= 8; i++) {
+                const t = i / 8;
+                probe.x = this.smoothTarget.x + (x - this.smoothTarget.x) * t;
+                probe.z = this.smoothTarget.z + (z - this.smoothTarget.z) * t;
+                const py = this.smoothTarget.y + (y - this.smoothTarget.y) * t;
+                if (t * dist > (vehicle ? 2.5 : 0.6) && g.colliders.insideWall(probe.x, probe.z, py)) {
+                    const k = Math.max(0.12, (i - 1) / 8);
+                    x = this.smoothTarget.x + (x - this.smoothTarget.x) * k;
+                    z = this.smoothTarget.z + (z - this.smoothTarget.z) * k;
+                    y = this.smoothTarget.y + (y - this.smoothTarget.y) * k;
+                    break;
+                }
+            }
+        }
         // Stay above the ground and out of the water.
         const ground = g.world.heightAt(x, z);
         const floor = Math.max(ground + 0.45, p.mode === 'swim' || vehicle?.kind === 'boat' ? WATER + 0.35 : -100);
