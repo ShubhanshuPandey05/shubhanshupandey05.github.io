@@ -51,7 +51,7 @@ export const palm = (c, { h = 2.4, lean = 0.12, leaves = 9, colour = 'green', pa
     for (let i = 0; i < leaves; i++) {
         const a = (i / leaves) * TAU + 0.3;
         const low = i % 2;
-        c.add(leaf(low ? 1.35 : 1.12, 0.17, low ? 0.62 : 0.4, notches), { color: low ? colour : 'lime', at: top, rot: [0, a, 0], sway: 0.8 });
+        c.add(leaf(low ? 1.35 : 1.12, 0.17, low ? 0.62 : 0.4, notches), { color: low ? colour : 'lime', at: top, rot: [0, a, 0], sway: 0.8, gloss: 0.12 });
     }
     [0, 1, 2].forEach((i) => c.add(ball(0.1, 12), { color: 'walnut', at: [x + Math.cos(i * 2.1) * 0.13, h - 0.1, Math.sin(i * 2.1) * 0.13], sway: 0.25 }));
 };
