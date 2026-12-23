@@ -3,10 +3,42 @@ import { FiArrowUpRight, FiDownload } from 'react-icons/fi';
 import api from '../../utils/api';
 import Page, { PageHead } from './Page';
 import { Block } from '../ui';
-import { useMedia, useTitle } from '../lib';
+import { ROLE, useMedia, useTitle } from '../lib';
+import { useSettings } from '../../context/SettingsContext';
+import { portraitUrl } from '../../ascii/portraits';
+import { profile } from '../../data/content';
 
 // The copy bundled with the site, for when the CMS can't be reached.
 const BUNDLED = '/Shubhanshu_Pandey_Resume.pdf';
+
+// The badge a driver wears on his shirt. It hangs here where a PDF cannot be shown.
+const Badge = () => {
+    const { portrait } = useSettings();
+    return (
+        <div className="rk-board rk-board--yellow rk-badge" data-rise>
+            <div className="rk-board__in">
+                <span className="rk-badge__photo">
+                    <img src={portraitUrl(portrait)} alt="" />
+                </span>
+                <h2>{profile.name}</h2>
+                <dl>
+                    <div>
+                        <dt>Drives as</dt>
+                        <dd>{ROLE}</dd>
+                    </div>
+                    <div>
+                        <dt>From</dt>
+                        <dd>{profile.location}</dd>
+                    </div>
+                    <div>
+                        <dt>For hire</dt>
+                        <dd>Software and forward-deployed engineering roles</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    );
+};
 
 const ResumeViewer = () => {
     const [url, setUrl] = useState('');
@@ -41,7 +73,9 @@ const ResumeViewer = () => {
                     </Block>
                 </div>
             </PageHead>
-            {!touch && (
+            {touch ? (
+                <Badge />
+            ) : (
                 <div className="rk-board rk-board--paper rk-board--pdf" data-rise>
                     <div className="rk-board__in">
                         {loading ? (

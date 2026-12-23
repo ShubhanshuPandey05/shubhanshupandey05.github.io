@@ -17,6 +17,13 @@ const reach = (el) => {
     return (Math.asin(clamp((w / 2 - (w < 700 ? 44 : 84)) / (el.offsetHeight / 2), 0, 1)) * 180) / Math.PI;
 };
 
+// Where something is on the page, also while the board it is on still swings.
+const topOf = (el) => {
+    let y = 0;
+    for (let n = el; n; n = n.offsetParent) y += n.offsetTop;
+    return y;
+};
+
 const Rim = ({ marks = null, progress = true, children }) => {
     const ball = useRef(null);
     const ride = useRef(null);
@@ -65,12 +72,15 @@ const Rim = ({ marks = null, progress = true, children }) => {
                 setStones([]);
                 return;
             }
-            setStones(
-                heads.map((h) => {
-                    const top = h.getBoundingClientRect().top + window.scrollY - 110;
-                    return { top, label: h.textContent, angle: (clamp(top / long) * 2 - 1) * max };
-                })
-            );
+            const list = heads.map((h) => {
+                const top = topOf(h) - 110;
+                return { top, label: h.textContent, angle: (clamp(top / long) * 2 - 1) * max };
+            });
+            // Short sections would stand on each other's toes: a stone's width between them.
+            const gap = ((document.documentElement.clientWidth < 700 ? 31 : 42) / (ball.current.offsetHeight / 2)) * (180 / Math.PI);
+            for (let i = 1; i < list.length; i++) list[i].angle = Math.max(list[i].angle, list[i - 1].angle + gap);
+            for (let i = list.length - 1, end = max; i >= 0; i--, end -= gap) list[i].angle = Math.min(list[i].angle, end);
+            setStones(list);
         };
         measure();
         const ro = new ResizeObserver(measure);

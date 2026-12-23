@@ -2443,6 +2443,7 @@ html:not(.rk-motion) .rk-sheet:not(.is-open) {
 
 .rk .rk-board__in {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     justify-items: start;
     padding: clamp(24px, 2.6vw, 40px) clamp(24px, 3vw, 46px) clamp(22px, 2.4vw, 36px);
@@ -2621,6 +2622,8 @@ html:not(.rk-motion) .rk-sheet:not(.is-open) {
 }
 
 .rk-prose {
+    width: 100%;
+    min-width: 0; /* a long line of code scrolls by itself */
     font-size: clamp(17.5px, 0.4vw + 13.5px, 20px);
     line-height: 1.66;
     font-weight: 480;
@@ -2963,6 +2966,73 @@ html:not(.light) .rk-rim__toy svg {
 
 .rk-rim__stones text {
     font-family: var(--rk-display);
+}
+
+/* ----- The driver's badge ----- */
+
+.rk-badge {
+    max-width: 440px;
+}
+
+.rk .rk-badge .rk-board__in {
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: 14px 18px;
+    align-items: center;
+    padding: 24px;
+}
+
+.rk-badge__photo {
+    display: block;
+    width: 116px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle, #ff9a62 0 58%, #cf2a14 59% 66%, #fff7ea 67%);
+}
+
+.rk-badge__photo img {
+    display: block;
+    width: 84%;
+    margin: 12% auto 0;
+    mix-blend-mode: multiply;
+}
+
+@media (max-width: 420px) {
+    .rk .rk-badge .rk-board__in {
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 12px 14px;
+        padding: 20px;
+    }
+    .rk-badge__photo {
+        width: 92px;
+    }
+    .rk-badge h2 {
+        font-size: 25px;
+    }
+}
+
+.rk-badge dl {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 6px;
+    width: 100%;
+}
+
+.rk-badge dl > div {
+    display: grid;
+    grid-template-columns: 5.4em 1fr;
+    gap: 10px;
+    padding-top: 7px;
+    line-height: 1.3;
+    border-top: 2px solid #2a0a1c2e;
+}
+
+.rk-badge dt {
+    font-weight: 560;
+}
+
+.rk-badge dd {
+    font-weight: 740;
 }
 
 /* ----- A cow on the road ----- */
