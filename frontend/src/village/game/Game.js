@@ -257,8 +257,9 @@ export class Game {
         this.vehicles = spawnVehicles(this, layout);
         this.ripples = new Ripples(this.tier);
         scene.add(this.ripples.mesh);
-        this.villagers = new Villagers(this);
         this.animals = new Animals(this);
+        // After the animals: Genji mends the fence round their pasture.
+        this.villagers = new Villagers(this);
         this.rig = new CameraRig(camera, this);
         this.input = new Input(this.canvas);
 
@@ -268,6 +269,7 @@ export class Game {
             this.hooks.onAchievement?.(task, n, total);
         });
         this.quests.setGoal('workshops', Math.max(1, Math.min(projects.length, 6)));
+        this.quests.setGoal('villagers', this.villagers.list.length);
         const craneGeo = craneGeometry();
         const craneMat = toon('#fffaf0', { side: THREE.DoubleSide, emissive: '#fff1c4', emissiveIntensity: 0.25 });
         this.cranes = CRANES().map(([x, y, z], i) => {
@@ -332,7 +334,7 @@ export class Game {
         // Let the page apply the saved character choice first.
         await new Promise((r) => setTimeout(r, 50));
         if (!this.wantSimple) await this.loadPlayer(this.playerKind || 'male');
-        if (!this.disposed) await this.villagers.load(this.tier.low ? 3 : 5);
+        if (!this.disposed) await this.villagers.load();
     }
 
     // Which model to load for each playable character. A character's own file is used
@@ -539,7 +541,7 @@ export class Game {
         this.rain.update(this.camera, this.weather.rain);
         this.fx.update(dt);
         this.critters.update(dt, focus);
-        this.villagers.update(dt, this.camera.position);
+        this.villagers.update(dt, this.camera);
         this.animals.update(dt, this.camera.position);
         this.ripples.update(dt);
         this.village.update(U.uTime.value, this.weather.windVec);
