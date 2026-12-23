@@ -14,6 +14,7 @@ import blogRoutes from './routes/blogs.js';
 import uploadRoutes from './routes/uploads.js';
 import settingsRoutes from './routes/settings.js';
 import experienceRoutes from './routes/experience.js';
+import visitRoutes from './routes/visits.js';
 import resumeRoutes from './routes/resume.js';
 import { runSiteUpdates } from './services/siteUpdates.js';
 
@@ -23,6 +24,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+
+// The host's proxy passes the visitor's address on; without this, req.ip is the proxy's own.
+app.set('trust proxy', 1);
 
 // Middleware
 app.use(cors());
@@ -40,6 +44,7 @@ app.use('/api/uploads', uploadRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/experience', experienceRoutes);
 app.use('/api/resume', resumeRoutes);
+app.use('/api/visits', visitRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

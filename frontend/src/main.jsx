@@ -9,6 +9,9 @@ import '@fontsource/inter-tight/900.css'
 import '@fontsource/anton/400.css'
 import './index.css'
 import App from './App.jsx'
+import countVisit from './utils/countVisit'
+
+countVisit()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
