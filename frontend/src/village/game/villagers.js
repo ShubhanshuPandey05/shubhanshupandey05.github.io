@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { Avatar, loadVrm } from './avatar';
+import { Avatar, STYLE, loadVrm } from './avatar';
 import { locomotion, newMotion, newPose } from './character';
+import { MASKS, blendPose, loadMotions } from './motion';
 import { layout, WATER } from './world';
 
 /*
@@ -10,7 +11,9 @@ import { layout, WATER } from './world';
  * turn to you, smile and say something, and go back to work when you leave.
  *
  * Their bodies are VRoid Hub characters whose creators allow this use (see
- * public/village/models/README.md); their work is posed in code.
+ * public/village/models/README.md). They stand, walk and talk with motion-library clips
+ * (see motion.js); the parts of their work no clip covers, like the hoe, the broom and
+ * the rod, are posed in code over the clips.
  */
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (x) => x * x * (3 - 2 * x);
@@ -248,6 +251,21 @@ const PEOPLE = (game) => {
     ].filter(Boolean);
 };
 
+/*
+ * How each job is moved when the motion library is loaded. clip: a library clip for the
+ * work itself; proc: which bones keep the pose made in code (over the standing and
+ * walking clips); procWithClip: the same when the clip is there; grip: hands closed on
+ * a handle.
+ */
+const JOBS = {
+    // With the clips, Mei kneels to plant a seedling, then walks on a little way along the row.
+    plant: { clip: 'plant', clipWeight: (v) => (v.planting ? 1 : 0), proc: 'all', procWithClip: 'leftArm', hold: 'leftArm', grip: { left: 0.6 } },
+    hoe: { proc: 'upper', grip: { left: 1.1, right: 1.1 } },
+    sweep: { proc: 'upper', grip: { left: 1.0, right: 1.1 } },
+    fish: { proc: 'arms', grip: { left: 0.9, right: 1.2 } },
+    walk: { proc: 'leftArm', hold: 'leftArm', grip: { left: 0.9 } },
+};
+
 class Villager {
     constructor(def, game) {
         this.def = def;
@@ -273,6 +291,12 @@ class Villager {
         this.jobPose = newPose();
         this.idle = newPose();
         this.frame = 0;
+        this.since = 0;
+        this.last = this.pos.clone();
+        this.speed = 0;
+        this.lastYaw = this.yaw;
+        this.turnRate = 0;
+        this.groundFn = (x, z, out) => game.groundAt(x, z, out, this.pos.y);
     }
 
     ground() {
@@ -281,9 +305,9 @@ class Villager {
         else this.pos.y = Math.max(g.world.heightAt(this.pos.x, this.pos.z), WATER - 0.4);
     }
 
-    attach(vrm) {
+    attach(vrm, motions) {
         const d = this.def;
-        const a = new Avatar(vrm, { height: 1.6 + (d.id === 'haru' ? 0.12 : 0) });
+        const a = new Avatar(vrm, { height: 1.6 + (d.id === 'haru' ? 0.12 : 0), motions, style: STYLE[d.id] });
         this.avatar = a;
         this.root.add(a.root);
         this.root.visible = true;
@@ -319,7 +343,42 @@ class Villager {
         const d = this.def;
         const P = this.jobPose;
         const g = this.game;
-        if (d.job === 'plant') {
+        const clips = this.avatar?.anim;
+        if (d.job === 'plant' && clips?.has('plant')) {
+            // Kneel and plant a seedling (the clip), then walk on along the row and plant again.
+            const len = clips.lib.clips.plant.duration;
+            idlePose(t, P);
+            // The bundle of seedlings stays in her left hand.
+            P.arms[1].sh = 0.75;
+            P.arms[1].el = -1.1;
+            P.arms[1].out = 0.25;
+            P.arms[1].grip = 0.6;
+            if (this.talk > 0) {
+                this.planting = false;
+            } else if (this.planting) {
+                const before = this.plantT;
+                this.plantT += dt;
+                // The hand is in the water about halfway through.
+                if (before < len * 0.5 && this.plantT >= len * 0.5 && this.near < 18) {
+                    g.audio.plop?.(0.4);
+                    g.ripples?.add(this.pos.x + Math.sin(this.yaw) * 0.45, this.pos.z + Math.cos(this.yaw) * 0.45, 0.4, this.pos.y + 0.12);
+                }
+                if (this.plantT >= len - 0.15) {
+                    this.planting = false;
+                    this.stepLeft = 0.55 + Math.random() * 0.3;
+                }
+            } else if (this.stepLeft > 0) {
+                const v = 0.85;
+                this.along += dt * v * this.dir;
+                this.stepLeft -= dt * v;
+            } else {
+                this.planting = true;
+                this.plantT = 0;
+                this.plantNew = true;
+            }
+            // Facing along the row, the way she is going.
+            this.rowMove(this.dir > 0 ? -Math.PI / 2 : Math.PI / 2);
+        } else if (d.job === 'plant') {
             // Bent double in the paddy: reach down, plant, step along the row.
             const cyc = (t % 2.4) / 2.4;
             const reach = cyc < 0.55 ? Math.sin((cyc / 0.55) * Math.PI) : 0;
@@ -545,8 +604,13 @@ class Villager {
         this.root.rotation.y = this.yaw;
         // Far away, move them less often.
         this.frame++;
+        this.since += dt;
         const every = camD > 70 ? 4 : camD > 35 ? 2 : 1;
-        if (this.frame % every === 0) this.avatar.pose(dt * every, this.pose, { smile: this.talkBlend * 0.7 });
+        if (this.frame % every === 0) {
+            if (this.avatar.anim) this.perform(this.since, job, camD);
+            else this.avatar.pose(this.since, this.pose, { smile: this.talkBlend * 0.7 });
+            this.since = 0;
+        }
 
         if (this.rod && this.line3) {
             const tip = this.rod.userData.tip.getWorldPosition(new THREE.Vector3());
@@ -558,8 +622,72 @@ class Villager {
         }
     }
 
+    /*
+     * Moves the body with clips: standing or walking as fast as they are actually going,
+     * talking when talked to (facing and looking at the player), and the job's own
+     * movement, from a clip where the library has one and otherwise posed in code over
+     * the standing clip.
+     */
+    perform(dt, job, camD) {
+        const a = this.avatar;
+        const A = a.anim;
+        const d = this.def;
+        const g = this.game;
+        // How fast they are really going, and turning.
+        const moved = Math.hypot(this.pos.x - this.last.x, this.pos.z - this.last.z);
+        this.last.copy(this.pos);
+        this.speed += (moved / Math.max(dt, 1e-3) - this.speed) * Math.min(1, dt * 6);
+        let dyaw = this.yaw - this.lastYaw;
+        dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+        this.lastYaw = this.yaw;
+        this.turnRate += (dyaw / Math.max(dt, 1e-3) - this.turnRate) * Math.min(1, dt * 5);
+        const talk = this.talkBlend;
+        const k = a.lib.hipsHeight / a.hipsRest;
+        A.gait.update(dt, this.speed * k);
+
+        // The job: its own clip if there is one, else posed in code over the clips.
+        const J = JOBS[d.job] || {};
+        const clip = J.clip && A.has(J.clip) ? J.clip : null;
+        const busy = 1 - talk;
+        if (clip) A.want('job', clip, busy * (J.clipWeight ? J.clipWeight(this) : 1), { fade: 0.4, rate: J.rate || 1, restart: !!this.plantNew });
+        this.plantNew = false;
+        A.setGait(clip ? Math.max(0.001, 1 - busy * (J.clipWeight ? J.clipWeight(this) : 1)) : 1, 0.4);
+        // Talking: a talking clip if there is one.
+        A.want('talk', A.has('talk') ? 'talk' : 'idle', talk, { fade: 0.6 });
+        if (this.waveNow) {
+            // A thumbs up on first meeting (the clip's is the left hand), with a hand that is free.
+            this.waveNow = false;
+            const mirror = !!J.hold;
+            A.want('greet', A.has('yes') ? 'yes' : 'wave', 1, { layer: 'over', mask: MASKS.upper, restart: true, once: true, fade: 0.3, mirror });
+        }
+        const P = A.update(dt);
+        const T = a.rig.fit(P);
+        const proc = clip ? J.procWithClip : J.proc;
+        if (proc) blendPose(T, a.procedural(job), busy * (J.procWeight ? J.procWeight(this) : 1), MASKS[proc]);
+        // A hand that holds something (the basket, the seedlings) keeps hold of it while they talk.
+        if (J.hold && talk > 0.001) blendPose(T, a.procedural(job), talk, MASKS[J.hold]);
+        a.carry(T, 1);
+        // Waiting about, they look around.
+        const gl = a.glance(dt, d.job === 'walk' && this.wait > 0 ? busy : 0);
+        a.lookBy(T, gl.yaw, gl.pitch);
+        // Face the player and look at them; the head turns further than the body.
+        if (talk > 0.01) {
+            const p = g.player.pos;
+            let want = Math.atan2(p.x - this.pos.x, p.z - this.pos.z) - this.yaw;
+            want = Math.atan2(Math.sin(want), Math.cos(want));
+            const pitch = Math.atan2((this.pos.y + 1.45) - (p.y + 1.5), Math.max(0.5, this.near)) * 0.6;
+            a.lookBy(T, Math.max(-0.9, Math.min(0.9, want)) * talk, pitch * talk);
+        }
+        // Lean a little into turns when walking.
+        const lean = Math.max(-0.2, Math.min(0.2, Math.atan2(this.speed * this.turnRate, 9.81) * 0.7));
+        a.leanBody(T, -lean, 0);
+        if (camD < 30 && d.from?.y == null) a.rig.plantFeet(T, this.groundFn, 1, dt, A.gait.planted, A.gait.moving);
+        a.finish(dt, T, { smile: talk * 0.7, grip: J.grip });
+    }
+
     say() {
         const d = this.def;
+        if (!this.talk && this.line === 0) this.waveNow = true;
         const text = d.lines[this.line % d.lines.length];
         this.line++;
         this.talk = 8;
@@ -583,10 +711,11 @@ export class Villagers {
         this.loading = true;
         const p = this.game.player.pos;
         const order = [...this.list].sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p)).slice(0, limit);
+        const motions = await loadMotions();
         for (const v of order) {
             try {
                 const vrm = await loadVrm(v.def.model);
-                v.attach(vrm);
+                v.attach(vrm, motions);
             } catch (e) {
                 console.warn('village: could not load', v.def.model, e);
             }
