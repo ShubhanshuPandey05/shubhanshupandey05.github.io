@@ -7,6 +7,13 @@ import Page from './Page';
 import { TLink } from '../Turn';
 import { NAME, noteDate, readTime, useTitle } from '../lib';
 
+// Long lines of code scroll inside their own block, so the keyboard has to be able to get there.
+const reachable = (text) => {
+    text?.querySelectorAll('pre').forEach((block) => {
+        block.tabIndex = 0;
+    });
+};
+
 const BlogPost = () => {
     const { slug } = useParams();
     // The note that was loaded, and for which address: another address means it is still coming.
@@ -58,7 +65,9 @@ const BlogPost = () => {
                                 <img src={post.coverImage} alt="" />
                             </figure>
                         )}
-                        <div className="post__text">{renderMarkdown(post.content)}</div>
+                        <div className="post__text" ref={reachable}>
+                            {renderMarkdown(post.content)}
+                        </div>
                         <p className="post__sign pw-pen" aria-label={NAME}>
                             Shubhanshu
                         </p>

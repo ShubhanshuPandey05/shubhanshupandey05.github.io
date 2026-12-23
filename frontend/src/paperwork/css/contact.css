@@ -43,7 +43,7 @@
 }
 .contact__field textarea::placeholder {
     color: var(--type-2);
-    opacity: 0.72;
+    opacity: 0.94;
 }
 .contact__field textarea:focus-visible {
     outline-offset: 4px;

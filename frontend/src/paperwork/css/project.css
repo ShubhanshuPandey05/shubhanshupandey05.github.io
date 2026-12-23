@@ -204,7 +204,7 @@
 }
 .topcopy input::placeholder {
     color: var(--type-2);
-    opacity: 0.75;
+    opacity: 0.85;
 }
 
 @media (max-width: 1020px) {

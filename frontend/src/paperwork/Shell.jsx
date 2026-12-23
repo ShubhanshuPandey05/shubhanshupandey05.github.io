@@ -108,7 +108,7 @@ const Tabs = ({ home }) => {
     };
     return (
         <header className="pw-tabs">
-            <TLink to="/" className="pw-tab pw-tab--brand" onClick={toTop} data-stock="white" aria-label={`${NAME}, home`}>
+            <TLink to="/" className="pw-tab pw-tab--brand" onClick={toTop} data-stock="white">
                 <span className="pw-tab__mark" aria-hidden="true">
                     <Kit sr={false} tight gap={0.26}>
                         sp
@@ -118,6 +118,7 @@ const Tabs = ({ home }) => {
                     {NAME}
                     <small>{ROLE}</small>
                 </span>
+                <span className="pw-sr">Home</span>
             </TLink>
             <nav className="pw-tabs__nav" aria-label="Sheets">
                 <ul>
@@ -234,12 +235,10 @@ const CardIndex = () => {
                 {CARDS.map((c, i) => (
                     <li key={c.id} className="pw-index__card" data-stock={c.stock} style={{ '--i': i }}>
                         <a href={typeof c.to === 'string' ? c.to : `/${c.to.hash}`} onClick={go(c.to)}>
-                            <span className="pw-index__tab">
+                            <span className="pw-index__tab" aria-hidden="true">
                                 {c.label} <span lang="hi">{c.hindi}</span>
                             </span>
-                            <Kit sr={false} tight>
-                                {c.label}
-                            </Kit>
+                            <Kit tight>{c.label}</Kit>
                         </a>
                     </li>
                 ))}
