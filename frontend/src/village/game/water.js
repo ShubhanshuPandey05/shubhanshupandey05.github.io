@@ -73,7 +73,11 @@ vec3 skyIn(vec3 r) {
     c = mix(c, vec3(0.97, 0.98, 1.0) * mix(1.0, 0.75, uWet), cl * 0.8 * smoothstep(0.0, 0.12, y));
     c = mix(c, vec3(0.6, 0.65, 0.7), uWet * 0.6);
     // The valley is ringed by wooded hills, so just above the horizon it mirrors land.
+    #ifdef LOW
+    float ridge = 0.075;
+    #else
     float ridge = 0.05 + 0.05 * textureLod(uNoise, vec2(atan(r.z, r.x) * 0.63662, 0.5), 2.0).r;
+    #endif
     vec3 land = mix(vec3(0.05, 0.15, 0.07), uSkyHorizon * 0.7, 0.25);
     return mix(land, c, smoothstep(ridge - 0.02, ridge + 0.02, y));
 }
@@ -96,7 +100,11 @@ void main() {
     // so they wrap round without a jump). The two smaller sets are turned so none line up.
     vec3 a = waves((xz - uAirA * 0.25) / 12.0);
     vec3 b = waves((xz.yx - uAirA.yx * 0.15) / 4.8 + 0.31);
+    #ifdef LOW
+    vec3 c = vec3(0.0); // phones skip the finest ripples (and with them the caustics)
+    #else
     vec3 c = waves((uAirB * 0.1 - xz) / 1.92 + 0.67);
+    #endif
     vec2 slope = a.xy * 0.22 * mix(0.4, 1.0, open) * clamp(ws * 2.0, 0.1, 1.3)
                + b.yx * 0.18 * rough
                - c.xy * 0.14 * rough * (0.5 + gf.x);
@@ -127,9 +135,11 @@ void main() {
     col = mix(col, deep, smoothstep(1.6, 6.0, depth));
     if (uPaddy > 0.5) col = vec3(0.10, 0.30, 0.22);
     float sun = cloudShadow(xz);
+    #ifndef LOW
     // Sunlight rippling over the bottom of the shallows.
     float caustic = 1.0 - smoothstep(0.0, 0.06, abs(b.z - c.z));
     col += vec3(0.9, 1.0, 0.85) * caustic * 0.16 * (1.0 - smoothstep(0.2, 1.8, depth)) * sun * (1.0 - uPaddy);
+    #endif
 
     // Mirror the sky, more at a glancing angle.
     vec3 view = normalize(cameraPosition - vWorld);
@@ -259,7 +269,7 @@ const makeFlowTexture = (world) => {
 };
 
 export class Water {
-    constructor(world, heightTex) {
+    constructor(world, heightTex, tier = {}) {
         this.uniforms = {
             ...U,
             ...fogUniforms(),
@@ -271,7 +281,15 @@ export class Water {
             uLevel: { value: WATER },
             uPaddy: { value: 0 },
         };
-        const mat = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, fog: true, transparent: true, depthWrite: false });
+        const mat = new THREE.ShaderMaterial({
+            uniforms: this.uniforms,
+            defines: tier.low ? { LOW: '' } : {},
+            vertexShader: VERT,
+            fragmentShader: FRAG,
+            fog: true,
+            transparent: true,
+            depthWrite: false,
+        });
         const geo = new THREE.PlaneGeometry(HALF * 2, HALF * 2, 200, 200);
         geo.rotateX(-Math.PI / 2);
         this.mesh = new THREE.Mesh(geo, mat);

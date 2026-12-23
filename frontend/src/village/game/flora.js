@@ -49,17 +49,19 @@ void main() {
     vec2 across = vec2(-wdir.y, wdir.x);
     float near = 1.0 - smoothstep(45.0, 110.0, distance(cameraPosition, root));
 
-    // Branches: each clump swings about its branch, mostly along the wind.
+    // Branches: each clump swings about its branch, mostly along the wind, and leans
+    // further while a gust is on it.
     float flex = aPart.y * uTree.w;
     float bph = (uTime * uTree.y * (2.3 + aPart.x * 1.4) / size + aPart.x + seed) * 6.2831;
-    float bamp = flex * (0.02 + ws * (0.08 + 0.14 * gf.x)) * size;
-    wp.xz += wdir * (sin(bph) + gf.x * 0.8) * bamp + across * sin(bph * 1.31 + 1.7) * bamp * 0.6;
+    float bamp = flex * (0.01 + ws * (0.03 + 0.06 * gf.x)) * size;
+    wp.xz += wdir * (sin(bph) + gf.x) * bamp + across * sin(bph * 1.31 + 1.7) * bamp * 0.6;
     wp.y += sin(bph * 0.87 + 0.4) * bamp * 0.35;
-    // Leaves: a quick, small tremble, each spot on the crown at its own pace.
+    // Leaves: a quick tremble of a centimetre or two, each spot on the crown at its own pace.
     float lh = fract(sin(dot(position, vec3(12.9898, 78.233, 37.719)) + seed * 91.7) * 43758.5453);
     float leaf = sin(uTime * (3.0 + lh * 3.0) * 6.2831 + lh * 6.2831);
-    wp += nW * leaf * flex * (0.008 + 0.05 * ws * (0.3 + gf.x)) * size * near;
-    vFlutter = flex * clamp(ws * (0.5 + gf.x) * 1.3, 0.0, 1.0) * near;
+    wp += nW * leaf * flex * (0.004 + 0.015 * ws * (0.3 + gf.x)) * size * near;
+    // In a gust the leaves turn over and show their paler undersides, so the crown lightens.
+    vFlutter = flex * smoothstep(0.25, 0.9, ws * (0.4 + gf.x));
 
     // Trunk: the steady lean, the gust, and the sway at the tree's own pace. The bend grows
     // with the square of the height, and each point keeps its distance from the roots, so
@@ -67,7 +69,7 @@ void main() {
     float f0 = uTree.y / size;
     float tph = (uTime * f0 + seed) * 6.2831;
     float lean = uTree.z * (ws * ws * 0.09 + ws * gf.x * 0.05);
-    float osc = uTree.z * (0.006 + ws * (0.012 + 0.02 * gf.x));
+    float osc = uTree.z * (0.004 + ws * (0.008 + 0.014 * gf.x));
     vec2 bend = wdir * (lean + sin(tph) * osc) + across * sin(tph * 0.83 + 1.3) * osc * 0.5;
     float H = uTree.x * size;
     vec3 rel = wp - root;
@@ -101,10 +103,8 @@ void main() {
     vec3 n = normalize(vNormalW);
     float grain = texture2D(uNoise, vWorld.xz * 0.35 + vWorld.y * 0.21).b;
     vec3 albedo = vColor * (0.88 + grain * 0.24);
-    // In a stiff breeze, leaves here and there flip over and show their paler undersides.
-    float spot = texture2D(uNoise, vWorld.xz * 0.6 + vWorld.y * 0.45).r;
-    float flip = smoothstep(0.55, 1.0, sin(uTime * 5.0 + spot * 60.0)) * vFlutter;
-    albedo = mix(albedo, albedo * 1.12 + vec3(0.05, 0.06, 0.04), flip * 0.55);
+    // Leaves turned over by a gust show their paler, greyer undersides.
+    albedo = mix(albedo, albedo * 1.1 + vec3(0.035, 0.045, 0.035), vFlutter * 0.45);
     vec3 c = paintLight(albedo, n, vWorld, mix(0.75, 1.0, vOpen));
     // Light through the leaves at the edges.
     vec3 view = normalize(cameraPosition - vWorld);

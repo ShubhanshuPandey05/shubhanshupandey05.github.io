@@ -6,7 +6,8 @@ import { U, GLSL_COMMON, fogUniforms } from './shared';
  * The ground: one mesh for the valley, read from the height grid and painted with the
  * colour map, and a ring of far mountains around it for the horizon. A noise texture
  * adds brush grain up close, and cloud shadows drift over both. Out past the grass
- * blades, the wind's gusts still show on the meadows and fields as moving waves of light.
+ * blades, the wind's gusts still show on the meadows and fields as moving waves of light
+ * (left out on the lowest quality, to spare phones).
  */
 const VERT = /* glsl */ `
 varying vec3 vWorld;
@@ -37,13 +38,16 @@ ${GLSL_COMMON}
 void main() {
     vec2 uv = (vWorld.xz + uHalf) / (2.0 * uHalf);
     vec3 albedo = texture2D(uColorMap, uv).rgb;
+    #ifndef LOW
     // Beyond where the blades reach, the gusts still run over far meadows and fields as
-    // waves of lighter colour, the way they do when you look across a valley.
+    // waves of lighter colour, the way they do when you look across a valley. (The gust
+    // picture has no smaller copies, so reading it only where it shows is safe.)
     vec4 m = texture2D(uGrassMask, uv);
     float far = smoothstep(uGrassReach * 0.5, uGrassReach * 0.95, distance(vWorld.xz, cameraPosition.xz));
     float wheat = step(0.51, m.g) * step(m.g, 0.745);
     float sway = m.r * far * min(1.0, length(uWind) * 2.0) * (0.16 + wheat * 0.08);
-    albedo *= 1.0 + (gustField(vWorld.xz).x - 0.45) * sway;
+    if (sway > 0.002) albedo *= 1.0 + (gustField(vWorld.xz).x - 0.45) * sway;
+    #endif
     // Brush grain: two scales of noise nudge the paint lighter and darker.
     float g1 = texture2D(uNoise, vWorld.xz * 0.045).b;
     float g2 = texture2D(uNoise, vWorld.xz * 0.0065).r;
@@ -131,6 +135,7 @@ export const makeTerrain = (world, colorTexture, tier) => {
 
     const mat = new THREE.ShaderMaterial({
         uniforms: { ...U, ...fogUniforms(), uColorMap: { value: colorTexture }, uHalf: { value: HALF } },
+        defines: tier.low ? { LOW: '' } : {},
         vertexShader: VERT,
         fragmentShader: FRAG,
         fog: true,

@@ -103,12 +103,6 @@ export class Weather {
         return gustAt(x, z);
     }
 
-    // The wind speed at (x, z), in m/s, gusts and all.
-    speedAt(x, z) {
-        const g = gustAt(x, z);
-        return this.windSpeed * mix(1, 0.35 + 1.3 * g, this.gusty);
-    }
-
     label() {
         return { rain: 'Passing shower', rainbow: 'Clearing, with a rainbow', breezy: 'Breezy', clear: 'Fair' }[this.state];
     }
