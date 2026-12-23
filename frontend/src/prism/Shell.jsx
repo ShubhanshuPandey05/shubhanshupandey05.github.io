@@ -286,7 +286,7 @@ const TopBar = ({ home }) => {
                 <PrismMark />
                 <span className="pr-top__name">
                     Shubhanshu Pandey
-                    <small>Backend engineer</small>
+                    <small>{content.role}</small>
                 </span>
             </TLink>
             <LiquidNav home={home} />

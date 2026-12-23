@@ -25,8 +25,8 @@ const Hero = ({ profile, count }) => {
                     <span>{profile.lastName}</span>
                 </h1>
                 <p className="ax-hero__lede">
-                    I build the quiet parts of software: <strong>APIs, queues, scrapers and real-time pipes</strong>, and the
-                    servers they run on.
+                    I take software from idea to production: <strong>web and mobile apps, the APIs behind them</strong>, and AI
+                    that answers the phone.
                 </p>
                 <p className="ax-sr">Next to this introduction, a portrait of Shubhanshu drawn entirely in ASCII characters.</p>
                 <div className="ax-ctas">

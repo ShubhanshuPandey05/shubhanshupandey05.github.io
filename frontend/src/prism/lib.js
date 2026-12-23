@@ -1,4 +1,5 @@
 import { createElement, useEffect, useState, useSyncExternalStore } from 'react';
+import { siteTitle } from '../data/content';
 
 /* Small, dependency-free helpers shared by every Prism page. */
 
@@ -38,7 +39,7 @@ export const useStage = () => {
 
 export const useTitle = (title) => {
     useEffect(() => {
-        document.title = title ? `${title} · Shubhanshu Pandey` : 'Shubhanshu Pandey · Backend Engineer';
+        document.title = title ? `${title} · Shubhanshu Pandey` : siteTitle;
     }, [title]);
 };
 

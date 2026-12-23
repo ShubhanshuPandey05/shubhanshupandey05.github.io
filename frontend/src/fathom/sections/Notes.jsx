@@ -17,7 +17,7 @@ const Notes = ({ blogs, n }) => {
             <Isobath zone={{ ...ZONES[4], to: 8000 }} />
             <div className={`fx-wrap fx-reveal ${seen ? 'is-seen' : ''}`} ref={ref}>
                 <SectionHead id="notes" n={n} label="Notes" title="Field notes">
-                    <p>Write-ups from the work: queues, scrapers, real-time systems and the occasional production fire.</p>
+                    <p>Write-ups from the work: apps, APIs, voice AI and the occasional production fire.</p>
                 </SectionHead>
                 <ol className="fx-entries">
                     {blogs.slice(0, 3).map((post) => (

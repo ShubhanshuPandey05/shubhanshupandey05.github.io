@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiArrowRight, FiCpu, FiEdit3, FiExternalLink, FiFileText, FiFolder, FiLayout, FiLink, FiPlus, FiUser } from 'react-icons/fi';
+import { FiArrowRight, FiCpu, FiEdit3, FiExternalLink, FiFileText, FiFolder, FiLayout, FiLink, FiPlus, FiUser, FiUsers } from 'react-icons/fi';
 import api from '../../utils/api';
+import { TIME_ZONE, summarise } from '../../utils/visitors';
 import { useSettings } from '../../context/SettingsContext';
 import { PORTRAITS } from '../../ascii/portraits';
 import PortraitPreview from '../../components/admin/PortraitPreview';
@@ -11,6 +12,7 @@ import fathomThumb from './assets/design-fathom.webp';
 import mosaicThumb from './assets/design-mosaic.webp';
 import kineticThumb from './assets/design-kinetic.webp';
 import prismThumb from './assets/design-prism.webp';
+import mainframeThumb from './assets/design-mainframe.webp';
 import rickshawThumb from './assets/design-rickshaw.webp';
 
 const DESIGNS = {
@@ -20,6 +22,7 @@ const DESIGNS = {
     mosaic: { badge: 'Mosaic design', line: 'The Mosaic design is live: a bento profile, a project index with trailing previews and a ⌘K menu.' },
     kinetic: { badge: 'Kinetic design', line: 'The Kinetic design is live: a scroll-driven title sequence with flying type, a 3D project reel and a physics box of tools.' },
     prism: { badge: 'Prism design', line: 'The Prism design is live: real glass over your name, a reeded-glass portrait, projects as one glass shape that morphs, and light you can stir.' },
+    mainframe: { badge: 'Mainframe design', line: 'The Mainframe design is live: a rack of equipment to operate, with your name on a split-flap board, projects on tapes and a panel that opens.' },
     rickshaw: { badge: 'Rickshaw design', line: 'The Rickshaw design is live: a toy planet to ride around in your auto-rickshaw, with a building for every project and a kite for every skill.' },
 };
 
@@ -48,8 +51,15 @@ const Dashboard = () => {
     useEffect(() => {
         document.title = 'Dashboard · Studio';
         let alive = true;
-        Promise.allSettled([api.get('/projects'), api.get('/skills'), api.get('/social-links'), api.get('/blogs/all'), api.get('/about')]).then(
-            ([projects, skills, socials, blogs, about]) => {
+        Promise.allSettled([
+            api.get('/projects'),
+            api.get('/skills'),
+            api.get('/social-links'),
+            api.get('/blogs/all'),
+            api.get('/about'),
+            api.get('/visits', { params: { tz: TIME_ZONE } }),
+        ]).then(
+            ([projects, skills, socials, blogs, about, visits]) => {
                 if (!alive) return;
                 const list = (r) => (r.status === 'fulfilled' && Array.isArray(r.value.data) ? r.value.data : null);
                 setData({
@@ -58,6 +68,7 @@ const Dashboard = () => {
                     socials: list(socials),
                     blogs: list(blogs),
                     about: about.status === 'fulfilled' ? about.value.data : null,
+                    visitors: list(visits) && summarise(list(visits), 30).visitors,
                 });
             }
         );
@@ -69,9 +80,9 @@ const Dashboard = () => {
     const blogs = data?.blogs || [];
     const published = blogs.filter((b) => b.published).length;
     const title = data?.about?.title || '';
-    const suggested = title.replace(/developer/gi, (m) => (m[0] === 'D' ? 'Engineer' : 'engineer'));
+    const suggested = 'Software Engineer';
 
-    // One click to switch the profile title from "Developer" to "Engineer".
+    // One click to bring an older profile title in line with the rest of the site.
     const fixTitle = async () => {
         setFixing(true);
         try {
@@ -102,7 +113,7 @@ const Dashboard = () => {
                 }
             />
 
-            {/developer/i.test(title) && (
+            {/developer|back[\s-]?end/i.test(title) && (
                 <div className="cms-alert" role="status">
                     <FiUser />
                     <div style={{ flex: 1 }}>
@@ -122,7 +133,7 @@ const Dashboard = () => {
                     <p>{live.line}</p>
                     <div className="cms-hero__live">
                         <span className="cms-badge cms-badge--live">{live.badge}</span>
-                        {['ascii', 'mosaic', 'kinetic', 'prism', 'rickshaw'].includes(design) && <span className="cms-badge">{portrait.label} portrait</span>}
+                        {['ascii', 'mosaic', 'kinetic', 'prism', 'mainframe', 'rickshaw'].includes(design) && <span className="cms-badge">{portrait.label} portrait</span>}
                         {!settings.available && <span className="cms-badge cms-badge--warn">Settings API not deployed</span>}
                     </div>
                     <Link to="/admin/appearance" className="cms-btn cms-btn--primary">
@@ -134,7 +145,7 @@ const Dashboard = () => {
                         <PortraitPreview url={portrait.url} rows={64} />
                     ) : (
                         <img
-                            src={{ fathom: fathomThumb, mosaic: mosaicThumb, kinetic: kineticThumb, prism: prismThumb, rickshaw: rickshawThumb }[design] || classicThumb}
+                            src={{ fathom: fathomThumb, mosaic: mosaicThumb, kinetic: kineticThumb, prism: prismThumb, mainframe: mainframeThumb, rickshaw: rickshawThumb }[design] || classicThumb}
                             alt=""
                             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                         />
@@ -142,8 +153,9 @@ const Dashboard = () => {
                 </div>
             </section>
 
-            <div className="cms-grid cms-grid--4" style={{ marginBottom: 18 }}>
-                <Stat to="/admin/projects" icon={FiFolder} label="Projects" value={data?.projects?.length} note="Shown in the Work section" />
+            <div className="cms-grid cms-grid--5" style={{ marginBottom: 18 }}>
+                <Stat to="/admin/visitors" icon={FiUsers} label="Visitors" value={data?.visitors?.toLocaleString()} note="In the last 30 days" />
+                <Stat to="/admin/projects" icon={FiFolder} label="Projects" value={data?.projects?.length} note="In the Work section" />
                 <Stat to="/admin/skills" icon={FiCpu} label="Skills" value={data?.skills?.length} note="Grouped into the stack" />
                 <Stat to="/admin/socials" icon={FiLink} label="Social links" value={data?.socials?.length} note="In the contact section" />
                 <Stat
@@ -178,7 +190,7 @@ const Dashboard = () => {
                     <Link to="/admin/appearance">
                         <FiLayout />
                         <span>
-                            Switch design<small>ASCII, Classic, Fathom, Mosaic, Kinetic, Prism or Rickshaw</small>
+                            Switch design<small>Eight to choose from</small>
                         </span>
                     </Link>
                     <Link to="/admin/about">

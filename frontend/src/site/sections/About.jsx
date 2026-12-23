@@ -103,7 +103,7 @@ const About = ({ copy, stats, education }) => (
             </div>
             <dl className="sp-stats">
                 <div>
-                    <dt>Years building backends</dt>
+                    <dt>Years building software</dt>
                     <dd>
                         <CountUp to={Number(stats.yearsOfExperience) || 0} decimals={1} suffix="+" />
                     </dd>

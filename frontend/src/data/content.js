@@ -6,7 +6,7 @@ export const profile = {
     name: 'Shubhanshu Pandey',
     firstName: 'Shubhanshu',
     lastName: 'Pandey',
-    title: 'Backend Engineer',
+    title: 'Software Engineer',
     location: 'Surat, India',
     email: 'shubhanshu855@gmail.com',
     resumeUrl: '/resume',
@@ -18,12 +18,16 @@ export const profile = {
     },
 };
 
+// How the site introduces him where the CMS title isn't at hand: navigation, footers, the browser tab.
+export const role = 'Software engineer';
+export const siteTitle = `${profile.name} · ${profile.title}`;
+
 export const preface = {
     statement:
-        'I build the backends nobody sees: *APIs,* *queues,* *scrapers* and *real-time* *pipes,* so the product on top can feel effortless.',
+        'I build software end to end: *web* *apps,* *mobile* *apps,* *APIs* and *voice* *AI* *agents,* and I look after it once it’s live.',
     paragraphs: [
-        'I’m a backend engineer who ships production systems end to end, from multi-tenant SaaS to real-time voice AI agents. Right now I’m building an AI voice receptionist for UK dental practices at Digital Back Office, and running the production, QC and purchasing platform for a PET recycling plant as a freelancer.',
-        'I work in Python (FastAPI) and Node.js, PostgreSQL and MongoDB, WebSockets and LLM tool-calling, on AWS and GCP. I own the architecture, the deployment and the iteration after launch, and I like working directly with the people who use what I build. I’m looking for backend and forward-deployed engineering roles.',
+        'I’m a software engineer who ships production systems end to end, from multi-tenant SaaS to real-time voice AI agents. Right now I’m building an AI voice receptionist for UK dental practices at Digital Back Office, and running the production, QC and purchasing platform for a PET recycling plant as a freelancer.',
+        'I work across the stack: Python (FastAPI) and Node.js, React and Flutter, PostgreSQL and MongoDB, WebSockets and LLM tool-calling, on AWS and GCP. I own the architecture, the deployment and the iteration after launch, and I like working directly with the people who use what I build. I’m looking for software and forward-deployed engineering roles.',
     ],
 };
 
@@ -217,11 +221,11 @@ export const skills = [
 
 export const skillGroups = [
     { key: 'Backend', label: 'Backend', note: 'Languages, runtimes, queues' },
+    { key: 'Frontend', label: 'Frontend & mobile', note: 'Web, mobile and admin apps' },
     { key: 'Database', label: 'Data', note: 'Where the data sleeps' },
     { key: 'DevOps', label: 'Infra', note: 'Deploys, servers, pipelines' },
-    { key: 'Tools', label: 'Workbench', note: 'Everyday instruments' },
-    { key: 'Frontend', label: 'Frontend', note: 'When the UI needs me' },
     { key: 'Other', label: 'AI & Integrations', note: 'Models, voice and the APIs in between' },
+    { key: 'Tools', label: 'Workbench', note: 'Everyday instruments' },
 ];
 
 export const education = [

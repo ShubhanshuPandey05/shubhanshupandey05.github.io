@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import api from '../utils/api';
 import * as content from './content';
-import { curate, experienceFrom, prefaceFrom } from './live';
+import { byOrder, experienceFrom, prefaceFrom, projectsFrom, skillsFrom } from './live';
 
 const EMPTY = { about: null, socials: [], blogs: [], projects: [], skills: [], experience: [] };
-const byOrder = (list) => [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
 /*
  * The home page’s content for the Fathom and Mosaic designs: the curated copy renders straight away, and live
@@ -49,8 +48,8 @@ export const useHomeData = () => {
             location: about.location || content.profile.location,
             stats: { ...content.profile.stats, ...(about.stats || {}) },
         };
-        const projects = remote.projects.length ? byOrder(remote.projects).map(curate) : content.projects;
-        const skills = remote.skills.length ? byOrder(remote.skills) : content.skills;
+        const projects = projectsFrom(remote.projects);
+        const skills = skillsFrom(remote.skills);
         const socials = remote.socials.length ? byOrder(remote.socials) : content.socials;
         const blogs = remote.blogs.filter((b) => b.published !== false);
         const github = socials.find((s) => /github/i.test(s.platform))?.url || content.socials[0].url;

@@ -69,7 +69,7 @@ const Credits = ({ email, socials, n }) => {
                     </div>
                     <div className="kn-contact__lines" data-rv="kids">
                         <p className="kn-contact__lede">
-                            I’m looking for backend and forward-deployed engineering roles. Tell me what you’re building and I’ll get back to you.
+                            I’m looking for software and forward-deployed engineering roles. Tell me what you’re building and I’ll get back to you.
                         </p>
                         <button type="button" className="kn-contact__mail kn-roll-host" onClick={copy}>
                             <Roll>{email}</Roll>

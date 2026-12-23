@@ -164,7 +164,7 @@ const Hero = ({ profile, statement }) => {
                 </div>
                 <span className="fx-ice-label fx-ice-label--air">What people see</span>
                 <span className="fx-ice-label fx-ice-label--sea">
-                    What I build <small>about 90% of it</small>
+                    What it takes <small>about 90% of it</small>
                 </span>
             </div>
 

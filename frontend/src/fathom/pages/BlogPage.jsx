@@ -28,7 +28,7 @@ const BlogPage = () => {
                 <p className="fx-head__label">Notes</p>
                 <h1 className="fx-head__title">Field notes</h1>
                 <div className="fx-head__lede">
-                    <p>Write-ups from the work: queues, scrapers, real-time systems and the occasional production fire.</p>
+                    <p>Write-ups from the work: apps, APIs, voice AI and the occasional production fire.</p>
                 </div>
             </header>
 

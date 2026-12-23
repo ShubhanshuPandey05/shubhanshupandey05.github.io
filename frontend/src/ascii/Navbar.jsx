@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
+import { role } from '../data/content';
 // The design's stylesheet loads with its navigation, which every page of this design renders.
 import './ascii.css';
 
@@ -99,7 +100,7 @@ const Navbar = () => {
                     SP<span className="ax-caret" aria-hidden="true" />
                 </Link>
                 <span className="ax-bar__who">
-                    Shubhanshu Pandey <i aria-hidden="true">/</i> backend engineer
+                    Shubhanshu Pandey <i aria-hidden="true">/</i> {role.toLowerCase()}
                 </span>
                 <nav className="ax-bar__nav" aria-label="Sections">
                     {CHAPTERS.map((c) => (

@@ -6,7 +6,7 @@ import { SettingsProvider, useSettings } from './context/SettingsContext';
 import Designed, { BootScreen, PreviewBadge } from './components/Designed';
 import WorkPage from './pages/WorkPage';
 
-// Seven designs for the public site; the CMS picks one (Appearance page). Each loads only when used.
+// Every design for the public site; the CMS picks one (Appearance page). Each loads only when used.
 const AsciiHome = lazy(() => import('./ascii/AsciiHome'));
 const AsciiBlog = lazy(() => import('./ascii/pages/BlogPage'));
 const AsciiPost = lazy(() => import('./ascii/pages/BlogPost'));
@@ -40,6 +40,12 @@ const PrismPost = lazy(() => import('./prism/pages/BlogPost'));
 const PrismResume = lazy(() => import('./prism/pages/ResumeViewer'));
 const PrismNotFound = lazy(() => import('./prism/pages/NotFound'));
 const PrismChrome = lazy(() => import('./prism/PrismChrome'));
+const MainframeHome = lazy(() => import('./mainframe/MainframeHome'));
+const MainframeBlog = lazy(() => import('./mainframe/pages/BlogPage'));
+const MainframePost = lazy(() => import('./mainframe/pages/BlogPost'));
+const MainframeResume = lazy(() => import('./mainframe/pages/ResumeViewer'));
+const MainframeNotFound = lazy(() => import('./mainframe/pages/NotFound'));
+const MainframeChrome = lazy(() => import('./mainframe/MainframeChrome'));
 const RickshawHome = lazy(() => import('./rickshaw/RickshawHome'));
 const RickshawBlog = lazy(() => import('./rickshaw/pages/BlogPage'));
 const RickshawPost = lazy(() => import('./rickshaw/pages/BlogPost'));
@@ -51,6 +57,7 @@ const RickshawChrome = lazy(() => import('./rickshaw/RickshawChrome'));
 const Login = lazy(() => import('./pages/admin/Login'));
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
+const Visitors = lazy(() => import('./pages/admin/Visitors'));
 const Appearance = lazy(() => import('./pages/admin/Appearance'));
 const ManageAbout = lazy(() => import('./pages/admin/ManageAbout'));
 const ManageProjects = lazy(() => import('./pages/admin/ManageProjects'));
@@ -60,9 +67,9 @@ const ManageBlogs = lazy(() => import('./pages/admin/ManageBlogs'));
 
 // Site-wide extras that outlive a page: the classic design's cursor and music, Kinetic's
 // smooth scrolling, cursor and page cuts, Prism's smooth scrolling and glass page wipes,
-// Rickshaw's page changes.
+// Mainframe's page shutter, Rickshaw's page changes.
 // Never in the CMS.
-const CHROME = { classic: ClassicChrome, kinetic: KineticChrome, prism: PrismChrome, rickshaw: RickshawChrome };
+const CHROME = { classic: ClassicChrome, kinetic: KineticChrome, prism: PrismChrome, mainframe: MainframeChrome, rickshaw: RickshawChrome };
 
 const PublicChrome = () => {
     const { pathname } = useLocation();
@@ -87,16 +94,17 @@ function App() {
                         <Suspense fallback={<BootScreen />}>
                             <Routes>
                                 {/* Public portfolio */}
-                                <Route path="/" element={<Designed ascii={AsciiHome} classic={ClassicHome} fathom={FathomHome} mosaic={MosaicHome} kinetic={KineticHome} prism={PrismHome} rickshaw={RickshawHome} />} />
+                                <Route path="/" element={<Designed ascii={AsciiHome} classic={ClassicHome} fathom={FathomHome} mosaic={MosaicHome} kinetic={KineticHome} prism={PrismHome} mainframe={MainframeHome} rickshaw={RickshawHome} />} />
                                 <Route path="/work" element={<WorkPage />} />
-                                <Route path="/blog" element={<Designed ascii={AsciiBlog} classic={ClassicBlog} fathom={FathomBlog} mosaic={MosaicBlog} kinetic={KineticBlog} prism={PrismBlog} rickshaw={RickshawBlog} />} />
-                                <Route path="/blog/:slug" element={<Designed ascii={AsciiPost} classic={ClassicPost} fathom={FathomPost} mosaic={MosaicPost} kinetic={KineticPost} prism={PrismPost} rickshaw={RickshawPost} />} />
-                                <Route path="/resume" element={<Designed ascii={AsciiResume} classic={ClassicResume} fathom={FathomResume} mosaic={MosaicResume} kinetic={KineticResume} prism={PrismResume} rickshaw={RickshawResume} />} />
+                                <Route path="/blog" element={<Designed ascii={AsciiBlog} classic={ClassicBlog} fathom={FathomBlog} mosaic={MosaicBlog} kinetic={KineticBlog} prism={PrismBlog} mainframe={MainframeBlog} rickshaw={RickshawBlog} />} />
+                                <Route path="/blog/:slug" element={<Designed ascii={AsciiPost} classic={ClassicPost} fathom={FathomPost} mosaic={MosaicPost} kinetic={KineticPost} prism={PrismPost} mainframe={MainframePost} rickshaw={RickshawPost} />} />
+                                <Route path="/resume" element={<Designed ascii={AsciiResume} classic={ClassicResume} fathom={FathomResume} mosaic={MosaicResume} kinetic={KineticResume} prism={PrismResume} mainframe={MainframeResume} rickshaw={RickshawResume} />} />
 
                                 {/* CMS */}
                                 <Route path="/admin/login" element={<Login />} />
                                 <Route path="/admin" element={<AdminLayout />}>
                                     <Route index element={<Dashboard />} />
+                                    <Route path="visitors" element={<Visitors />} />
                                     <Route path="appearance" element={<Appearance />} />
                                     <Route path="about" element={<ManageAbout />} />
                                     <Route path="projects" element={<ManageProjects />} />
@@ -105,7 +113,7 @@ function App() {
                                     <Route path="blogs" element={<ManageBlogs />} />
                                 </Route>
 
-                                <Route path="*" element={<Designed ascii={AsciiNotFound} classic={ClassicNotFound} fathom={FathomNotFound} mosaic={MosaicNotFound} kinetic={KineticNotFound} prism={PrismNotFound} rickshaw={RickshawNotFound} />} />
+                                <Route path="*" element={<Designed ascii={AsciiNotFound} classic={ClassicNotFound} fathom={FathomNotFound} mosaic={MosaicNotFound} kinetic={KineticNotFound} prism={PrismNotFound} mainframe={MainframeNotFound} rickshaw={RickshawNotFound} />} />
                             </Routes>
                         </Suspense>
                     </Router>

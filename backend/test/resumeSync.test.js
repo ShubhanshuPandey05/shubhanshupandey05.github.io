@@ -134,3 +134,8 @@ test('the bundled résumé applies cleanly and matches GeoJobs by its repo', asy
     assert.equal(node.source, 'resume', 'Node.js on the résumé took over the existing NodeJS skill');
     assert.ok(result.summary.includes('\n\n'), 'the summary keeps its two paragraphs');
 });
+
+test('a summary that says backend engineer reaches the site as software engineer', async () => {
+    const { summary } = await applyResume({ ...parsed, summary: 'Backend engineer targeting backend and forward-deployed engineering roles.' });
+    assert.equal(summary, 'Software engineer targeting software and forward-deployed engineering roles.');
+});

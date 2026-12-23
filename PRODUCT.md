@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Primary: hiring managers and engineering leads filling backend roles. They scan fast, want proof of shipped systems, and need the resume one click away.
+Primary: hiring managers and engineering leads filling software engineering roles. They scan fast, want proof of shipped systems, and need the resume one click away.
 
 Secondary: freelance and contract clients (founders who need something built) who want to see live products and an easy way to reach the owner.
 
@@ -16,7 +16,7 @@ Confirmed by the owner on 2026-10-08: "Both, hiring first".
 
 ## Product Purpose
 
-The personal portfolio of Shubhanshu Pandey, a backend developer. It shows his deployed projects, the tools he works with, a journal, and his resume, in order to win interviews first and contract work second.
+The personal portfolio of Shubhanshu Pandey, a software engineer. He asked on 2026-12-22 not to be presented as a backend developer. The site shows his deployed projects, the tools he works with, a journal, and his resume, in order to win interviews first and contract work second.
 
 Success: a visitor leaves remembering that he ships live products (owner's chosen takeaway), and reaches the resume or his email within seconds.
 
