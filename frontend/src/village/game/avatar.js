@@ -188,7 +188,11 @@ export class Avatar {
             this.rig = new MotionRig(vrm, this.scaler, this.hipsRest / scale);
             this.anim = new Animator(this.lib, opts.clips);
             this.style = { ...STYLE.plain, ...(opts.style || {}) };
-            this.anim.gait.idleRate = this.style.idleRate;
+            const gait = this.anim.gait;
+            gait.idleRate = this.style.idleRate;
+            gait.cadence = this.style.cadence;
+            if (this.style.mirrorIdle && gait.idle) gait.idle = gait.idle.mirrored();
+            this.glanceState = { yaw: 0, pitch: 0, toYaw: 0, toPitch: 0, wait: 1 + Math.random() * 3 };
             this.state = { air: false, fall: 0, procW: 0, lean: 0, pitch: 0, ik: 0, lastSpeed: 0, accel: 0, look: 0, lookYaw: 0 };
         }
     }
@@ -302,9 +306,12 @@ export class Avatar {
         const pitch = clamp(st.accel / g, -0.25, 0.3) * 0.5 * ground * smooth(0.5, 2.5, s.speed + Math.abs(st.accel) * 0.3);
         st.pitch += (pitch - st.pitch) * Math.min(1, dt * 5);
         this.leanBody(T, -st.lean, st.pitch);
-        // Into a turn the head leads, and looks where the camera looks.
+        // Into a turn the head leads, and looks where the camera looks; standing, it looks about.
         const look = (s.look || 0) * (1 - st.procW);
-        this.lookBy(T, clamp(turnRate * 0.12, -0.35, 0.35) * ground, look * 0.4);
+        const still = (1 - A.gait.moving) * ground;
+        const gl = this.glance(dt, still);
+        this.lookBy(T, clamp(turnRate * 0.12, -0.35, 0.35) * ground + gl.yaw, look * 0.4 + gl.pitch);
+        this.carry(T, 1 - st.procW);
 
         // Feet on the ground.
         st.ik += ((grounded && s.ground ? 1 : 0) - st.ik) * Math.min(1, dt * 8);
@@ -325,6 +332,30 @@ export class Avatar {
         T.hips[1] += (Math.cos(roll) * Math.cos(pitch) - 1) * h;
         // The head stays a little more level than the body.
         turnBy(T, BONE.neck, -pitch * 0.3, 0, -roll * 0.35);
+    }
+
+    // Now and then a look somewhere else, while standing (w: how much).
+    glance(dt, w) {
+        const G = this.glanceState;
+        G.wait -= dt;
+        if (G.wait < 0) {
+            const away = Math.random() < 0.55;
+            G.toYaw = away ? (Math.random() * 2 - 1) * 0.55 : 0;
+            G.toPitch = away ? (Math.random() * 2 - 1) * 0.12 : 0;
+            G.wait = 1.5 + Math.random() * 4;
+        }
+        const k = Math.min(1, dt * 3);
+        G.yaw += (G.toYaw * w - G.yaw) * k;
+        G.pitch += (G.toPitch * w - G.pitch) * k;
+        return G;
+    }
+
+    // How this person holds themselves: a slight slouch, or very upright, a tilt of the head.
+    carry(T, w) {
+        const p = this.style.posture;
+        if (!p || w <= 0) return;
+        if (p.chest) turnBy(T, BONE.chest, p.chest[0] * w, p.chest[1] * w, p.chest[2] * w);
+        if (p.head) turnBy(T, BONE.head, p.head[0] * w, p.head[1] * w, p.head[2] * w);
     }
 
     // Turns the head (yaw left positive, pitch down positive), shared by neck and head.
@@ -432,7 +463,16 @@ export class Avatar {
 
 // How different people carry themselves: small, steady differences so no two move alike.
 export const STYLE = {
-    plain: { idleRate: 1 },
+    plain: { idleRate: 1, cadence: 1, mirrorIdle: false, posture: null },
+    // The playable two: the woman stands on the other foot and carries her head a little tilted.
+    man: { idleRate: 1, cadence: 1 },
+    woman: { idleRate: 0.94, cadence: 1.03, mirrorIdle: true, posture: { head: [0.02, 0, -0.05] } },
+    // The villagers.
+    mei: { idleRate: 1.08, cadence: 1.04, posture: { head: [0.04, 0, 0.04] } },
+    rin: { idleRate: 0.92, mirrorIdle: true, posture: { chest: [0.04, 0, 0] } },
+    shino: { idleRate: 0.88, posture: { chest: [-0.03, 0, 0], head: [-0.02, 0, 0] } },
+    haru: { idleRate: 1, mirrorIdle: true, cadence: 0.96, posture: { chest: [0.07, 0, 0], head: [0.06, 0, 0] } },
+    aiko: { idleRate: 1.05, cadence: 1.05, posture: { chest: [-0.02, 0, 0], head: [0, 0, 0.05] } },
 };
 
 export { getBone, setBone, turnBy, preTurn };

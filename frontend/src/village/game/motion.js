@@ -464,6 +464,7 @@ export class Gait {
         this.phase = 0;
         this.idleT = Math.random() * (this.idle?.duration || 1);
         this.idleRate = 1;
+        this.cadence = 1;
         this.footfalls = [];
         this.planted = [1, 1];
     }
@@ -493,7 +494,8 @@ export class Gait {
         let tw = 0;
         let heavy = S[0];
         for (const s of S) {
-            const rate = Math.max(0.55, Math.min(1.45, speed / s.speed));
+            // A quicker cadence is a shorter stride at the same speed.
+            const rate = Math.max(0.55, Math.min(1.45, speed / s.speed)) * this.cadence;
             f += (s.w * rate) / s.clip.duration;
             tw += s.w;
             if (s.w > heavy.w) heavy = s;

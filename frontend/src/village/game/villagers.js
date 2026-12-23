@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Avatar, loadVrm } from './avatar';
+import { Avatar, STYLE, loadVrm } from './avatar';
 import { locomotion, newMotion, newPose } from './character';
 import { MASKS, blendPose, loadMotions } from './motion';
 import { layout, WATER } from './world';
@@ -306,7 +306,7 @@ class Villager {
 
     attach(vrm, motions) {
         const d = this.def;
-        const a = new Avatar(vrm, { height: 1.6 + (d.id === 'haru' ? 0.12 : 0), motions, style: d.style });
+        const a = new Avatar(vrm, { height: 1.6 + (d.id === 'haru' ? 0.12 : 0), motions, style: STYLE[d.id] });
         this.avatar = a;
         this.root.add(a.root);
         this.root.visible = true;
@@ -625,6 +625,10 @@ class Villager {
         const T = a.rig.fit(P);
         const proc = clip ? J.procWithClip : J.proc;
         if (proc) blendPose(T, a.procedural(job), busy * (J.procWeight ? J.procWeight(this) : 1), MASKS[proc]);
+        a.carry(T, 1);
+        // Waiting about, they look around.
+        const gl = a.glance(dt, d.job === 'walk' && this.wait > 0 ? busy : 0);
+        a.lookBy(T, gl.yaw, gl.pitch);
         // Face the player and look at them; the head turns further than the body.
         if (talk > 0.01) {
             const p = g.player.pos;

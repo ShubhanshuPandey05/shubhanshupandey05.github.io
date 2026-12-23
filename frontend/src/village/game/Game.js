@@ -10,7 +10,7 @@ import { placeFlora, makeFlora } from './flora';
 import { buildVillage, setSignFont } from './village';
 import { Colliders } from './collide';
 import { Character, LOOK } from './character';
-import { Avatar, loadVrm } from './avatar';
+import { Avatar, STYLE, loadVrm } from './avatar';
 import { loadMotions } from './motion';
 import { Villagers } from './villagers';
 import { Animals } from './animals';
@@ -119,8 +119,8 @@ const craneGeometry = () => {
 
 // The playable characters. Each lists the model files to try, in order.
 export const PLAYABLE = {
-    male: { label: 'Man', models: ['player-male'], height: LOOK.height, glasses: false },
-    female: { label: 'Woman', models: ['player-female'], height: LOOK.height * 0.94, glasses: false },
+    male: { label: 'Man', models: ['player-male'], height: LOOK.height, glasses: false, style: STYLE.man },
+    female: { label: 'Woman', models: ['player-female'], height: LOOK.height * 0.94, glasses: false, style: STYLE.woman },
 };
 
 export class Game {
