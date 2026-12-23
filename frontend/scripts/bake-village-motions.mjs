@@ -318,7 +318,11 @@ const loadSource = (file) => {
     const ground = Math.min(rest.leftFoot.p.y, rest.rightFoot.p.y, rest.leftToes?.p.y ?? 1e9, rest.rightToes?.p.y ?? 1e9);
     const hipsHeight = rest.hips.p.y - Math.min(0, ground);
     const reference = referencePose(rest);
-    const clips = (g.json.animations || []).map((a, i) => ({ name: a.name || `clip${i}`, index: i }));
+    // Exporters may write "Armature|Walk_Loop" or "Walk_Loop.001"; match on the plain name.
+    const clips = (g.json.animations || []).map((a, i) => ({
+        name: (a.name || `clip${i}`).replace(/^.*\|/, '').replace(/\.\d{3}$/, '').trim(),
+        index: i,
+    }));
     return { g, nodes, root, map, has, world, rest, reference, hipsHeight, clips, file };
 };
 
@@ -565,9 +569,10 @@ const main = () => {
     const list = args.includes('--list');
     const outAt = args.indexOf('--out');
     const out = outAt >= 0 ? args[outAt + 1] : path.join(path.dirname(new URL(import.meta.url).pathname), '../public/village/anim/motions.glb');
-    const files = args.filter((a, i) => !a.startsWith('--') && i !== outAt + 1);
+    const valueAt = new Set([outAt + 1, args.indexOf('--credit') + 1].filter((i) => i > 0));
+    const files = args.filter((a, i) => !a.startsWith('--') && !valueAt.has(i));
     if (!files.length) {
-        console.error('usage: node scripts/bake-village-motions.mjs <library .glb> [...] [--out file] [--list]');
+        console.error('usage: node scripts/bake-village-motions.mjs <library .glb> [...] [--out file] [--credit text] [--list] [--all]');
         process.exit(1);
     }
     const sources = files.map(loadSource);
@@ -603,7 +608,11 @@ const main = () => {
         console.log(`+ ${want.name} <- ${i.from} (${i.duration.toFixed(2)} s${i.speed ? `, ${i.speed.toFixed(2)} m/s` : ''}${i.rootSpeed ? `, root ${i.rootSpeed.toFixed(2)} m/s` : ''})`);
     }
     const first = sources[0];
-    const credits = 'Universal Animation Library and Universal Animation Library 2 (Standard), by Quaternius, CC0 1.0: https://quaternius.com';
+    // Credit the packs the clips came from: --credit "..." overrides the guess from the file names.
+    const creditAt = args.indexOf('--credit');
+    const packs = [...new Set(baked.map((c) => (/(ual|library)[\s_-]*2/i.test(c.info.from.split(':')[0]) ? 'Universal Animation Library 2' : 'Universal Animation Library')))].sort();
+    const credits = creditAt >= 0 ? args[creditAt + 1] : `${packs.join(' and ')} (Standard), by Quaternius, CC0 1.0: https://quaternius.com`;
+    console.log(`credit: ${credits}`);
     writeGlb(out, baked, first.rest, first.hipsHeight, credits);
     console.log(`\nwrote ${out} (${(fs.statSync(out).size / 1024).toFixed(0)} KB, ${baked.length} clips)`);
 };
