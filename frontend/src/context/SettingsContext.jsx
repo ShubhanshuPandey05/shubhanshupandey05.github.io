@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import api from '../utils/api';
 
 // Choices made in the CMS (Appearance page). Must match backend/models/Settings.js.
-export const DESIGNS = ['ascii', 'classic', 'fathom', 'mosaic', 'kinetic', 'prism', 'mainframe', 'paperwork', 'rickshaw', 'village'];
+export const DESIGNS = ['ascii', 'classic', 'fathom', 'mosaic', 'kinetic', 'prism', 'mainframe', 'paperwork', 'rickshaw', 'village', 'glance'];
 export const PORTRAITS = ['sunset', 'blazer'];
 export const DEFAULT_SETTINGS = { design: 'ascii', portrait: 'sunset' };
 

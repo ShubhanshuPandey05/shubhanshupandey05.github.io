@@ -63,6 +63,11 @@ const VillageBlog = lazy(() => import('./village/pages/BlogPage'));
 const VillagePost = lazy(() => import('./village/pages/BlogPost'));
 const VillageResume = lazy(() => import('./village/pages/ResumeViewer'));
 const VillageNotFound = lazy(() => import('./village/pages/NotFound'));
+const GlanceHome = lazy(() => import('./glance/GlanceHome'));
+const GlanceBlog = lazy(() => import('./glance/pages/BlogPage'));
+const GlancePost = lazy(() => import('./glance/pages/BlogPost'));
+const GlanceResume = lazy(() => import('./glance/pages/ResumeViewer'));
+const GlanceNotFound = lazy(() => import('./glance/pages/NotFound'));
 
 // The CMS.
 const Login = lazy(() => import('./pages/admin/Login'));
@@ -105,11 +110,11 @@ function App() {
                         <Suspense fallback={<BootScreen />}>
                             <Routes>
                                 {/* Public portfolio */}
-                                <Route path="/" element={<Designed ascii={AsciiHome} classic={ClassicHome} fathom={FathomHome} mosaic={MosaicHome} kinetic={KineticHome} prism={PrismHome} mainframe={MainframeHome} paperwork={PaperworkHome} rickshaw={RickshawHome} village={VillageHome} />} />
+                                <Route path="/" element={<Designed ascii={AsciiHome} classic={ClassicHome} fathom={FathomHome} mosaic={MosaicHome} kinetic={KineticHome} prism={PrismHome} mainframe={MainframeHome} paperwork={PaperworkHome} rickshaw={RickshawHome} village={VillageHome} glance={GlanceHome} />} />
                                 <Route path="/work" element={<WorkPage />} />
-                                <Route path="/blog" element={<Designed ascii={AsciiBlog} classic={ClassicBlog} fathom={FathomBlog} mosaic={MosaicBlog} kinetic={KineticBlog} prism={PrismBlog} mainframe={MainframeBlog} paperwork={PaperworkBlog} rickshaw={RickshawBlog} village={VillageBlog} />} />
-                                <Route path="/blog/:slug" element={<Designed ascii={AsciiPost} classic={ClassicPost} fathom={FathomPost} mosaic={MosaicPost} kinetic={KineticPost} prism={PrismPost} mainframe={MainframePost} paperwork={PaperworkPost} rickshaw={RickshawPost} village={VillagePost} />} />
-                                <Route path="/resume" element={<Designed ascii={AsciiResume} classic={ClassicResume} fathom={FathomResume} mosaic={MosaicResume} kinetic={KineticResume} prism={PrismResume} mainframe={MainframeResume} paperwork={PaperworkResume} rickshaw={RickshawResume} village={VillageResume} />} />
+                                <Route path="/blog" element={<Designed ascii={AsciiBlog} classic={ClassicBlog} fathom={FathomBlog} mosaic={MosaicBlog} kinetic={KineticBlog} prism={PrismBlog} mainframe={MainframeBlog} paperwork={PaperworkBlog} rickshaw={RickshawBlog} village={VillageBlog} glance={GlanceBlog} />} />
+                                <Route path="/blog/:slug" element={<Designed ascii={AsciiPost} classic={ClassicPost} fathom={FathomPost} mosaic={MosaicPost} kinetic={KineticPost} prism={PrismPost} mainframe={MainframePost} paperwork={PaperworkPost} rickshaw={RickshawPost} village={VillagePost} glance={GlancePost} />} />
+                                <Route path="/resume" element={<Designed ascii={AsciiResume} classic={ClassicResume} fathom={FathomResume} mosaic={MosaicResume} kinetic={KineticResume} prism={PrismResume} mainframe={MainframeResume} paperwork={PaperworkResume} rickshaw={RickshawResume} village={VillageResume} glance={GlanceResume} />} />
 
                                 {/* CMS */}
                                 <Route path="/admin/login" element={<Login />} />
@@ -124,7 +129,7 @@ function App() {
                                     <Route path="blogs" element={<ManageBlogs />} />
                                 </Route>
 
-                                <Route path="*" element={<Designed ascii={AsciiNotFound} classic={ClassicNotFound} fathom={FathomNotFound} mosaic={MosaicNotFound} kinetic={KineticNotFound} prism={PrismNotFound} mainframe={MainframeNotFound} paperwork={PaperworkNotFound} rickshaw={RickshawNotFound} village={VillageNotFound} />} />
+                                <Route path="*" element={<Designed ascii={AsciiNotFound} classic={ClassicNotFound} fathom={FathomNotFound} mosaic={MosaicNotFound} kinetic={KineticNotFound} prism={PrismNotFound} mainframe={MainframeNotFound} paperwork={PaperworkNotFound} rickshaw={RickshawNotFound} village={VillageNotFound} glance={GlanceNotFound} />} />
                             </Routes>
                         </Suspense>
                     </Router>
