@@ -36,16 +36,18 @@ jobs:
           git config --global user.name "github-actions"
           git config --global user.email "actions@github.com"
           
+          # Only the built site goes on the branch. GitHub Pages fails on a branch that also
+          # holds node_modules.
+          mv frontend/dist "$RUNNER_TEMP/site"
           git checkout --orphan build-temp
-          git rm -rf .
-          
-          cp -r frontend/dist/* .
+          git rm -rfq .
+          git clean -fdxq
+          cp -r "$RUNNER_TEMP/site/." .
+          # Has Pages publish the files as they are, without Jekyll.
+          touch .nojekyll
           
           git add .
           git commit -m "Auto build from main"
           
           git branch -M build
           git push -f origin build
-
-
-# delete the nodemodule file after the build 

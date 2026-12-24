@@ -7,7 +7,7 @@ import Experience from '../models/Experience.js';
 import Project from '../models/Project.js';
 import SiteUpdate from '../models/SiteUpdate.js';
 import Skill from '../models/Skill.js';
-import { resume, version } from '../data/resume.js';
+import { resume, resumeUrl, version } from '../data/resume.js';
 import { skillKey } from '../services/resumeSync.js';
 import { runSiteUpdates } from '../services/siteUpdates.js';
 import { asSoftwareEngineer } from '../services/wording.js';
@@ -15,6 +15,11 @@ import { asSoftwareEngineer } from '../services/wording.js';
 // Every call takes a moment, as it does over a network, so that instances starting
 // together really do run in between each other's calls.
 const stores = new Map();
+let trips = 0;
+const trip = () => {
+    trips++;
+    return wait(1);
+};
 const matches = (doc, filter) =>
     Object.entries(filter).every(([field, want]) => {
         const value = doc[field] ?? null;
@@ -25,32 +30,46 @@ const matches = (doc, filter) =>
     });
 for (const Model of [About, Experience, Project, SiteUpdate, Skill]) {
     const rows = () => stores.get(Model.modelName);
-    Model.find = async (filter = {}) => {
-        await wait(1);
-        return rows().filter((doc) => matches(doc, filter));
-    };
-    Model.findOne = async (filter = {}) => (await Model.find(filter))[0] || null;
-    Model.create = async (data) => {
-        await wait(1);
-        const doc = new Model(data);
+    // Stored rows come back the way MongoDB returns them: not new, and unchanged.
+    const store = (data) => {
+        const doc = Model.hydrate(new Model(data).toObject());
         if (rows().some((row) => String(row._id) === String(doc._id))) throw Object.assign(new Error('E11000'), { code: 11000 });
         rows().push(doc);
         return doc;
     };
-    Model.insertMany = async (list) => Promise.all(list.map((data) => Model.create(data)));
+    Model.find = async (filter = {}) => {
+        await trip();
+        return rows().filter((doc) => matches(doc, filter));
+    };
+    Model.findOne = async (filter = {}) => (await Model.find(filter))[0] || null;
+    Model.create = async (data) => {
+        await trip();
+        return store(data);
+    };
+    Model.insertMany = async (list) => {
+        await trip();
+        return list.map(store);
+    };
+    Model.bulkSave = async (docs) => {
+        await trip();
+        await Promise.all(docs.map((doc) => doc.validate()));
+        const ids = docs.map((doc) => String(doc._id));
+        stores.set(Model.modelName, rows().filter((row) => !ids.includes(String(row._id))));
+        docs.forEach(store);
+    };
     Model.deleteMany = async (filter = {}) => {
-        await wait(1);
+        await trip();
         stores.set(Model.modelName, rows().filter((doc) => !matches(doc, filter)));
     };
     Model.findOneAndUpdate = async (filter, changes) => {
-        await wait(1);
+        await trip();
         const doc = rows().find((row) => matches(row, filter)) || null;
         doc?.set(changes);
         return doc;
     };
     Model.updateOne = Model.findOneAndUpdate;
     Model.prototype.save = async function save() {
-        await wait(1);
+        await trip();
         await this.validate();
         return this;
     };
@@ -101,6 +120,58 @@ test('instances that start together add the résumé’s skills once, not once e
     assert.equal(about.bundledResume, version);
 
     assert.deepEqual(await runSiteUpdates(), [], 'nothing is left for the next start');
+});
+
+// Requests wait for the updates, and each trip to the live database takes about 0.2 seconds.
+test('the updates take few trips to the database', async () => {
+    trips = 0;
+    await runSiteUpdates();
+    const all = trips;
+    assert.ok(all <= 25, `${all} trips`);
+
+    // An instance that takes over doesn't write again what the stopped one already had.
+    await seed(SiteUpdate, []);
+    await seed(About, [{ title: 'Backend Engineer' }]);
+    trips = 0;
+    await runSiteUpdates();
+    assert.equal(trips, all - 2, 'the projects and the skills are both in place');
+});
+
+test('a résumé uploaded in the CMS since the bundled one is kept', async () => {
+    const upload = 'https://res.cloudinary.com/me/resume.pdf';
+    const uploaded = (status, attemptedAt) => ({
+        title: 'Backend Engineer',
+        bio: 'Old bio.',
+        resumeUrl: upload,
+        resumeSync: { status, resumeUrl: upload, attemptedAt },
+    });
+
+    // The sync couldn't read it, so the site gets the bundled content and keeps the file.
+    await seed(About, [uploaded('failed', new Date('2026-11-29'))]);
+    await runSiteUpdates();
+    let [about] = await About.find();
+    assert.equal(about.resumeUrl, upload);
+    assert.equal(about.resumeSync.status, 'failed', 'the CMS still says that the upload wasn’t read');
+    assert.equal(about.bio, resume.summary);
+    assert.equal((await Experience.find()).length, resume.experience.length);
+    const [{ before }] = await SiteUpdate.find({ _id: `bundled-resume-${version}` });
+    assert.equal(before.bio, 'Old bio.');
+
+    // The sync read it, so the site already shows a newer résumé than the bundled one.
+    await seed(SiteUpdate, []);
+    await seed(Experience, [{ company: 'New Co', role: 'Software Engineer' }]);
+    await seed(About, [uploaded('synced', new Date('2026-12-01'))]);
+    await runSiteUpdates();
+    [about] = await About.find();
+    assert.equal(about.bio, 'Old bio.');
+    assert.deepEqual((await Experience.find()).map((job) => job.company), ['New Co']);
+
+    // One from before the bundled résumé gives way to it.
+    await seed(SiteUpdate, []);
+    await seed(About, [uploaded('synced', new Date('2026-11-20'))]);
+    await runSiteUpdates();
+    [about] = await About.find();
+    assert.equal(about.resumeUrl, resumeUrl);
 });
 
 test('repeats already stored are removed: the copy edited last stays, the others are kept on record', async () => {
