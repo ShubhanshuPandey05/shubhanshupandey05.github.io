@@ -335,15 +335,16 @@ export class Audio {
         if (!this.ctx) return;
         const t = this.ctx.currentTime;
         const windLevel = Math.min(1, 0.08 + s.wind * 0.07 + (s.flying ? 0.25 + Math.min(0.5, s.speed / 60) : 0) + s.altitude / 900);
-        // Gusts: the wind rises and falls on its own, more so when it's strong.
+        // Gusts: the wind rises as a gust reaches you (the same gust you see coming over the
+        // grass) and drops in the lull behind it. Without that, it rises and falls on its own.
         this.gustT += dt;
-        const gust = 0.7 + 0.3 * Math.sin(this.gustT * 0.43) * Math.sin(this.gustT * 0.17 + 1.3) + 0.15 * Math.sin(this.gustT * 1.1);
+        const gust = s.gust !== undefined ? 0.5 + 0.8 * s.gust : 0.7 + 0.3 * Math.sin(this.gustT * 0.43) * Math.sin(this.gustT * 0.17 + 1.3) + 0.15 * Math.sin(this.gustT * 1.1);
         this.wind.g.gain.setTargetAtTime(windLevel * 0.22 * gust, t, 0.4);
-        this.wind.f.frequency.setTargetAtTime(380 + s.wind * 60 + (s.flying ? s.speed * 12 : 0), t, 0.5);
+        this.wind.f.frequency.setTargetAtTime(380 + s.wind * 60 * (0.7 + 0.4 * gust) + (s.flying ? s.speed * 12 : 0), t, 0.5);
         this.water.g.gain.setTargetAtTime(s.water * 0.05, t, 0.5);
         this.amb?.level('brook', s.water * 0.34, t);
         const ground = Math.max(0, 1 - s.altitude / 60);
-        this.amb?.level('leaves', (0.05 + Math.min(1, s.wind / 8) * 0.12) * ground * (s.vehicle ? 0.5 : 1), t, 1);
+        this.amb?.level('leaves', (0.05 + Math.min(1, s.wind / 8) * 0.12) * (0.5 + 0.6 * gust) * ground * (s.vehicle ? 0.5 : 1), t, 1);
         this.rain.g.gain.setTargetAtTime(s.rain * 0.12, t, 0.8);
         // Engine.
         const e = this.engine;

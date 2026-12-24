@@ -7,8 +7,11 @@ import { U, GLSL_COMMON, fogUniforms } from './shared';
  * you, each wrapped back in front when you walk past it, so the grass never runs out
  * and costs the processor nothing per frame. Each blade reads the height grid for the
  * ground under it and the grass mask for whether it grows there and what it is
- * (meadow, wheat, vegetables, rice). Wind gusts roll across as waves, and blades lean
- * away from you, the truck and the boat.
+ * (meadow, wheat, vegetables, rice). The wind presses each blade over by the square of
+ * its speed, and a blade bows along its own length rather than stretching. Gusts run
+ * across the field with the wind and show as brighter waves, because pressed blades turn
+ * their faces up to the sky. Blades also shiver at their own pace (wheat heads slowly,
+ * short grass quickly), and they lean away from you, the truck and the boat.
  */
 const VERT = /* glsl */ `
 attribute vec2 aOffset;
@@ -27,6 +30,8 @@ varying vec3 vColor;
 varying float vY;
 varying vec3 vWorld;
 varying float vKind;
+varying float vLay;
+varying float vToSun;
 ${GLSL_COMMON}
 #include <fog_pars_vertex>
 
@@ -105,13 +110,26 @@ void main() {
     float y = position.y;
     float ang = aRand.w * 6.2831;
     vec2 side = vec2(cos(ang), sin(ang));
-    vec2 lean = vec2(-side.y, side.x) * (aRand.y - 0.5) * 0.5;
+    // Bends are angles, in radians, at the tip. Each blade grows with a lean of its own.
+    vec2 bend = vec2(-side.y, side.x) * (aRand.y - 0.5) * 0.5;
 
-    float ws = length(uWind);
-    vec2 wdir = uWind / max(ws, 0.0001);
-    float wave = texture2D(uNoise, wp * 0.018 - uWind * uTime * 0.045).r;
-    float sway = (0.12 + ws * 0.75) * (0.25 + wave * 1.5) + sin(uTime * (2.2 + aRand.z) + aRand.x * 6.2831 + dot(wp, wdir) * 0.35) * 0.07 * (0.4 + ws);
-    vec2 bend = wdir * sway * stiff + lean;
+    // The wind on this blade: the mean wind, the gust passing over it, and the eddies in it.
+    vec2 gf = gustField(wp);
+    vec2 wind = windAt(gf);
+    float ws = length(wind);
+    vec2 wdir = wind / max(ws, 0.0001);
+    // The push of the wind grows with the square of its speed, and a blade can only lie so flat.
+    float press = 1.4 * (1.0 - exp(-ws * ws * 3.2));
+    // Each blade swings at its own pace: heavy heads of wheat and rice slowly, short grass
+    // quickly. Small eddies carried on the wind keep neighbours roughly in step, so the
+    // shivering runs through the meadow in patches instead of every blade on its own.
+    float hz = (vKind == 1.0 ? 0.9 : vKind == 3.0 ? 1.5 : 2.4) * (0.85 + aRand.z * 0.3);
+    float eddy = eddyAt(wp);
+    float ph = uTime * hz * 6.2831 + aRand.x * 1.5 + eddy * 14.0;
+    float shiver = 0.04 + ws * (0.12 + 0.26 * gf.x);
+    if (vKind == 1.0) shiver *= 1.35;
+    bend += wdir * (press + sin(ph) * shiver) * stiff;
+    bend += vec2(-wdir.y, wdir.x) * sin(ph * 0.71 + aRand.y * 6.2831) * shiver * 0.45 * stiff;
     for (int i = 0; i < 3; i++) {
         vec2 d = wp - uPush[i].xy;
         float l = length(d);
@@ -124,17 +142,27 @@ void main() {
     float trod = tr.b * stiff;
     bend += (tr.rg * 2.0 - 1.0) * trod * 1.6;
     hBlade *= 1.0 - trod * 0.35;
-    float curve = y * y;
     float width = wBlade * (1.0 - y * 0.85);
     if (vKind == 1.0) width = wBlade * (y > 0.72 ? 1.6 : 1.0 - y * 0.6);
     if (vKind == 2.0) width = wBlade * sin(3.1416 * clamp(y * 1.1, 0.0, 1.0)) * 1.4;
-    float b2 = dot(bend, bend);
+    // The blade bows along an arc of its own length, so it bends over instead of stretching.
+    float bl = length(bend);
+    float th = clamp(bl, 0.001, 1.45);
+    vec2 bdir = bend / max(bl, 0.0001);
+    float a = th * y;
+    float reach = hBlade * scale / th;
+    float sh = sin(a * 0.5);
     vec3 p = vec3(wp.x, ground, wp.y);
     p.xz += side * position.x * width * scale;
-    p.xz += bend * curve * hBlade * scale;
-    p.y += y * hBlade * scale * (1.0 - 0.3 * min(b2, 1.0) * curve);
+    p.xz += bdir * (2.0 * sh * sh * reach);
+    p.y += sin(a) * reach;
 
     vY = y;
+    // How far the blade lies over here, and whether it leans towards the sun or away:
+    // pressed blades turn their faces up to the light, so a gust runs over the meadow as a
+    // brighter wave.
+    vLay = sin(a) * smoothstep(0.0, 0.4, y);
+    vToSun = dot(bdir, normalize(uSunDir.xz)) * vLay;
     vWorld = p;
     vColor = mix(root, tip, smoothstep(0.0, 1.0, y));
     // A few blades go yellow, a few go dark.
@@ -149,6 +177,8 @@ varying vec3 vColor;
 varying float vY;
 varying vec3 vWorld;
 varying float vKind;
+varying float vLay;
+varying float vToSun;
 ${GLSL_COMMON}
 #include <fog_pars_fragment>
 void main() {
@@ -158,6 +188,11 @@ void main() {
     vec3 c = paintLight(vColor, n, vWorld, occ);
     c *= mix(0.72, 1.0, smoothstep(0.0, 0.45, vY));
     c += vColor * 0.12 * smoothstep(0.6, 1.0, vY) * cloudShadow(vWorld.xz);
+    // Standing blades show the light their edges; pressed ones turn their faces up to the
+    // sky and the sun, so the field brightens where a gust lays it over.
+    float shade = cloudShadow(vWorld.xz);
+    c *= 0.76 + vLay * 0.36 + vToSun * 0.12 * shade;
+    c = mix(c, c * 1.08 + uSkyCol * 0.1 * shade, vLay * vLay * 0.7);
     gl_FragColor = vec4(c, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -309,6 +344,10 @@ export class Grass {
         this.mesh = new THREE.Mesh(geo, mat);
         this.mesh.frustumCulled = false;
         this.full = count;
+        if (!near) {
+            U.uGrassMask.value = maskTex;
+            U.uGrassReach.value = this.radius;
+        }
     }
 
     setDensity(f) {
@@ -356,13 +395,25 @@ void main() {
     float ground = heightAt(wp);
     float alive = step(aRand.x, m.b) * step(m.g * 255.0, 60.0) * step(0.3, ground) * fade;
     float sz = (0.16 + aRand.y * 0.12) * alive;
-    float stem = 0.28 + aRand.z * 0.45;
-    float ws = length(uWind);
-    vec2 sway = uWind * (0.3 + 0.4 * sin(uTime * 2.0 + aRand.w * 30.0)) * 0.35;
+    float stem = (0.28 + aRand.z * 0.45) * alive;
+    // The stem bows with the same wind and gusts as the grass round it, and the head nods.
+    vec2 gf = gustField(wp);
+    vec2 wind = windAt(gf);
+    float ws = length(wind);
+    vec2 wdir = wind / max(ws, 0.0001);
+    float ph = uTime * (1.5 + aRand.z * 0.8) * 6.2831 + aRand.w * 30.0 + gf.y * 5.0;
+    float nod = 0.04 + ws * (0.1 + 0.16 * gf.x);
+    vec2 bend = wdir * (0.85 * (1.0 - exp(-ws * ws * 2.4)) + sin(ph) * nod);
+    bend += vec2(-wdir.y, wdir.x) * sin(ph * 0.77 + aRand.x * 6.2831) * nod * 0.5;
+    float bl = length(bend);
+    float th = clamp(bl, 0.001, 1.2);
+    vec2 bdir = bend / max(bl, 0.0001);
+    float reach = stem / th;
+    float sh = sin(th * 0.5);
     // Each flower head is a small card that turns to face you.
     vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
     vec3 up = vec3(0.0, 1.0, 0.0);
-    vec3 head = vec3(wp.x + sway.x, ground + stem * alive, wp.y + sway.y);
+    vec3 head = vec3(wp.x, ground, wp.y) + vec3(bdir.x * 2.0 * sh * sh * reach, sin(th) * reach, bdir.y * 2.0 * sh * sh * reach);
     vec3 p = head + camRight * position.x * sz + up * position.y * sz;
     vUv = position.xy + 0.5;
     vType = floor(aRand.w * 4.0);

@@ -5,7 +5,8 @@ import { WATER } from './world';
 /*
  * Rings on the water: where you wade, swim, splash down or row, where a villager plants
  * rice or a fish takes the bait, and where raindrops land near you. Each ring spreads
- * and fades like a real one, slower and wider for a big disturbance.
+ * and fades like a real one, slower and wider for a big disturbance: a short train of
+ * light crests and darker troughs rather than a painted line.
  */
 const VERT = /* glsl */ `
 attribute vec4 aRing; // x, z, born, size
@@ -31,14 +32,15 @@ varying float vAge;
 varying float vSize;
 void main() {
     float d = length(vUv);
-    // Two rings, the second following the first.
-    float w = 0.07;
-    float ring = smoothstep(0.8 - w, 0.8, d) * (1.0 - smoothstep(0.8, 0.8 + w, d));
-    float ring2 = smoothstep(0.55 - w, 0.55, d) * (1.0 - smoothstep(0.55, 0.55 + w, d)) * 0.55;
+    // A ring on water is a little train of waves: a few crests that catch the light and
+    // troughs that look darker, the leading one strongest, all fading as they spread.
+    float behind = 0.85 - d;
+    float wave = sin(behind * 26.0 + 1.2) * exp(-max(behind, 0.0) * 3.5) * smoothstep(0.85, 0.78, d) * smoothstep(0.0, 0.25, d);
     float life = 1.0 - smoothstep(0.0, 2.6 + vSize, vAge);
-    float a = (ring + ring2) * life * (0.22 + 0.33 * min(1.0, vSize)) * step(d, 1.0);
+    float a = abs(wave) * life * (0.3 + 0.35 * min(1.0, vSize));
     if (a < 0.01) discard;
-    gl_FragColor = vec4(vec3(0.93, 0.97, 1.0), a);
+    vec3 c = wave > 0.0 ? vec3(0.93, 0.97, 1.0) : vec3(0.02, 0.1, 0.22);
+    gl_FragColor = vec4(c, a * (wave > 0.0 ? 1.0 : 0.6));
 }`;
 
 export class Ripples {

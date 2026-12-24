@@ -7,35 +7,86 @@ import { U, GLSL_COMMON, fogUniforms } from './shared';
  * Trees, bushes and rocks. Round broadleaf trees in the valley, tall cedars up the
  * mountains, cherry trees in blossom by the village, the ponds, the river and the shrine.
  * Each kind is one instanced mesh. Foliage is made of soft blobs whose normals point out
- * from each blob's centre, which gives the rounded, painted look, and it sways with the wind.
+ * from each blob's centre, which gives the rounded, painted look.
+ *
+ * The wind moves a tree the way it moves a real one, in three layers. The trunk leans
+ * with the push of the wind (which grows with the square of its speed), leans further
+ * when a gust reaches it, and sways at its own natural pace: big trees slowly, small ones
+ * quicker. Each clump of leaves swings about its branch a few times faster, every clump
+ * at its own phase. And the leaves themselves tremble, quickly and only a little, turning
+ * their paler undersides up here and there when it blows hard. Every tree feels the gust
+ * at its own spot, so a gust visibly travels through a wood.
  */
 const { fbm, noise } = makeNoise(5150);
 
 const FOLIAGE_VERT = /* glsl */ `
-attribute float aSway;
+attribute float aOpen;
+attribute vec2 aPart;
 attribute vec3 color;
+// x: the tree's height before scaling; y: its natural sway, in swings a second;
+// z: how far its trunk bends; w: how freely its branches and leaves move.
+uniform vec4 uTree;
 varying vec3 vColor;
 varying vec3 vNormalW;
 varying vec3 vWorld;
-varying float vSway;
+varying float vOpen;
+varying float vFlutter;
 ${GLSL_COMMON}
 #include <fog_pars_vertex>
 void main() {
-    vec4 local = vec4(position, 1.0);
-    vec4 wp = modelMatrix * instanceMatrix * local;
-    float phase = instanceMatrix[3].x * 0.13 + instanceMatrix[3].z * 0.11;
-    float ws = length(uWind);
-    vec2 gust = uWind * (0.5 + 0.5 * texture2D(uNoise, wp.xz * 0.004 - uWind * uTime * 0.02).r);
-    float s = aSway * aSway;
-    wp.xz += (gust * 0.9 + vec2(sin(uTime * 1.7 + phase), cos(uTime * 1.3 + phase)) * 0.12 * (0.3 + ws)) * s;
-    vWorld = wp.xyz;
-    vNormalW = normalize(mat3(modelMatrix * instanceMatrix) * normal);
+    mat4 im = modelMatrix * instanceMatrix;
+    vec3 root = im[3].xyz;
+    float size = length(im[1].xyz);
+    float seed = fract(root.x * 0.1313 + root.z * 0.0717);
+    vec3 wp = (im * vec4(position, 1.0)).xyz;
+    vec3 nW = normalize(mat3(im) * normal);
+
+    // The wind where this tree stands.
+    vec2 gf = gustField(root.xz);
+    vec2 wind = windAt(gf);
+    float ws = length(wind);
+    vec2 wdir = wind / max(ws, 0.0001);
+    vec2 across = vec2(-wdir.y, wdir.x);
+    float near = 1.0 - smoothstep(45.0, 110.0, distance(cameraPosition, root));
+
+    // Branches: each clump swings about its branch, mostly along the wind, and leans
+    // further while a gust is on it.
+    float flex = aPart.y * uTree.w;
+    float bph = (uTime * uTree.y * (2.3 + aPart.x * 1.4) / size + aPart.x + seed) * 6.2831;
+    float bamp = flex * (0.01 + ws * (0.03 + 0.06 * gf.x)) * size;
+    wp.xz += wdir * (sin(bph) + gf.x) * bamp + across * sin(bph * 1.31 + 1.7) * bamp * 0.6;
+    wp.y += sin(bph * 0.87 + 0.4) * bamp * 0.35;
+    // Leaves: a quick tremble of a centimetre or two, each spot on the crown at its own pace.
+    float lh = fract(sin(dot(position, vec3(12.9898, 78.233, 37.719)) + seed * 91.7) * 43758.5453);
+    float leaf = sin(uTime * (3.0 + lh * 3.0) * 6.2831 + lh * 6.2831);
+    wp += nW * leaf * flex * (0.004 + 0.015 * ws * (0.3 + gf.x)) * size * near;
+    // In a gust the leaves turn over and show their paler undersides, so the crown lightens.
+    vFlutter = flex * smoothstep(0.25, 0.9, ws * (0.4 + gf.x));
+
+    // Trunk: the steady lean, the gust, and the sway at the tree's own pace. The bend grows
+    // with the square of the height, and each point keeps its distance from the roots, so
+    // the crown dips a little as it leans instead of stretching.
+    float f0 = uTree.y / size;
+    float tph = (uTime * f0 + seed) * 6.2831;
+    float lean = uTree.z * (ws * ws * 0.09 + ws * gf.x * 0.05);
+    float osc = uTree.z * (0.004 + ws * (0.008 + 0.014 * gf.x));
+    vec2 bend = wdir * (lean + sin(tph) * osc) + across * sin(tph * 0.83 + 1.3) * osc * 0.5;
+    float H = uTree.x * size;
+    vec3 rel = wp - root;
+    float len = length(rel);
+    float hb = clamp(rel.y / H, 0.0, 1.5);
+    rel.xz += bend * H * hb * hb;
+    rel *= len / max(length(rel), 0.0001);
+    wp = root + rel;
+
+    vWorld = wp;
+    vNormalW = nW;
     vColor = color;
     #ifdef USE_INSTANCING_COLOR
         vColor *= instanceColor;
     #endif
-    vSway = aSway;
-    vec4 mvPosition = viewMatrix * wp;
+    vOpen = aOpen;
+    vec4 mvPosition = viewMatrix * vec4(wp, 1.0);
     gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
 }`;
@@ -44,14 +95,17 @@ const FOLIAGE_FRAG = /* glsl */ `
 varying vec3 vColor;
 varying vec3 vNormalW;
 varying vec3 vWorld;
-varying float vSway;
+varying float vOpen;
+varying float vFlutter;
 ${GLSL_COMMON}
 #include <fog_pars_fragment>
 void main() {
     vec3 n = normalize(vNormalW);
     float grain = texture2D(uNoise, vWorld.xz * 0.35 + vWorld.y * 0.21).b;
     vec3 albedo = vColor * (0.88 + grain * 0.24);
-    vec3 c = paintLight(albedo, n, vWorld, mix(0.75, 1.0, vSway));
+    // Leaves turned over by a gust show their paler, greyer undersides.
+    albedo = mix(albedo, albedo * 1.1 + vec3(0.035, 0.045, 0.035), vFlutter * 0.45);
+    vec3 c = paintLight(albedo, n, vWorld, mix(0.75, 1.0, vOpen));
     // Light through the leaves at the edges.
     vec3 view = normalize(cameraPosition - vWorld);
     float rim = pow(1.0 - max(dot(view, n), 0.0), 2.5);
@@ -62,33 +116,52 @@ void main() {
     #include <fog_fragment>
 }`;
 
-let foliageMat = null;
-const foliageMaterial = () => {
-    if (!foliageMat) {
-        foliageMat = new THREE.ShaderMaterial({ uniforms: { ...U, ...fogUniforms() }, vertexShader: FOLIAGE_VERT, fragmentShader: FOLIAGE_FRAG, fog: true });
+// One material per kind of tree (they share the shader), each with its own size, pace and give.
+const TREE = {
+    broad: [7.8, 0.45, 1, 1],
+    cedar: [10.5, 0.32, 0.8, 0.5],
+    cherry: [6.5, 0.5, 0.8, 0.9],
+    bush: [1.6, 0.9, 0.5, 0.6],
+    rock: [1, 0, 0, 0],
+};
+const materials = {};
+const foliageMaterial = (kind) => {
+    if (!materials[kind]) {
+        materials[kind] = new THREE.ShaderMaterial({
+            uniforms: { ...U, ...fogUniforms(), uTree: { value: new THREE.Vector4(...TREE[kind]) } },
+            vertexShader: FOLIAGE_VERT,
+            fragmentShader: FOLIAGE_FRAG,
+            fog: true,
+        });
     }
-    return foliageMat;
+    return materials[kind];
 };
 
-// Builds a geometry from parts, each with a colour and a sway amount.
-const assemble = (parts) => {
+// Builds a geometry from parts. Each part has a colour, how open it is to the sky (for
+// shading), and how freely it swings and trembles on its own (0 for wood); every part
+// gets a phase of its own, so the clumps of a crown don't swing in step.
+const assemble = (parts, seed = 1) => {
+    const R = rng(seed * 31 + 7);
     const pos = [];
     const nor = [];
     const col = [];
-    const sway = [];
+    const open = [];
+    const part = [];
     const index = [];
     let base = 0;
-    for (const { geo, color, swayOf } of parts) {
-        const g = geo.index ? geo : geo;
+    for (const { geo, color, openOf, flex = 0 } of parts) {
+        const g = geo;
         const p = g.attributes.position;
         const n = g.attributes.normal;
         const c = new THREE.Color(color);
+        const phase = R();
         for (let i = 0; i < p.count; i++) {
             pos.push(p.getX(i), p.getY(i), p.getZ(i));
             nor.push(n.getX(i), n.getY(i), n.getZ(i));
             const shade = 0.9 + Math.random() * 0.2;
             col.push(c.r * shade, c.g * shade, c.b * shade);
-            sway.push(swayOf(p.getY(i)));
+            open.push(openOf(p.getY(i)));
+            part.push(phase, flex);
         }
         const idx = g.index ? g.index.array : [...Array(p.count).keys()];
         for (const i of idx) index.push(i + base);
@@ -98,7 +171,8 @@ const assemble = (parts) => {
     out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    out.setAttribute('aSway', new THREE.Float32BufferAttribute(sway, 1));
+    out.setAttribute('aOpen', new THREE.Float32BufferAttribute(open, 1));
+    out.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 2));
     out.setIndex(index);
     out.computeBoundingSphere();
     return out;
@@ -141,7 +215,7 @@ const trunk = (h, r0, r1, bend = 0) => {
 const broadleafGeometry = (seed, leaf) => {
     const R = rng(seed);
     const h = 3.2;
-    const parts = [{ geo: trunk(h + 0.6, 0.32, 0.18, 0.2), color: '#6b4a2f', swayOf: (y) => Math.min(1, y / 6) * 0.3 }];
+    const parts = [{ geo: trunk(h + 0.6, 0.32, 0.18, 0.2), color: '#6b4a2f', openOf: (y) => Math.min(1, y / 6) * 0.3 }];
     const blobs = [
         [0, h + 1.6, 0, 2.3],
         [1.3, h + 1.0, 0.4, 1.6],
@@ -150,14 +224,15 @@ const broadleafGeometry = (seed, leaf) => {
         [-0.3, h + 0.9, 1.2, 1.4],
     ];
     blobs.forEach(([x, y, z, r], i) => {
-        parts.push({ geo: blob(r * (0.85 + R() * 0.3), x, y, z, seed * 10 + i), color: leaf, swayOf: (yy) => Math.min(1, yy / 7) });
+        // The middle of the crown sits on the trunk; the clumps round it hang on branches.
+        parts.push({ geo: blob(r * (0.85 + R() * 0.3), x, y, z, seed * 10 + i), color: leaf, openOf: (yy) => Math.min(1, yy / 7), flex: i ? 1 : 0.5 });
     });
-    return assemble(parts);
+    return assemble(parts, seed);
 };
 
 const cedarGeometry = (seed) => {
     const R = rng(seed);
-    const parts = [{ geo: trunk(2.2, 0.28, 0.2), color: '#5a3d28', swayOf: () => 0 }];
+    const parts = [{ geo: trunk(2.2, 0.28, 0.2), color: '#5a3d28', openOf: () => 0 }];
     for (let i = 0; i < 4; i++) {
         const r = 2.3 - i * 0.48 + R() * 0.2;
         const g = new THREE.ConeGeometry(r, 3.2, 7, 2);
@@ -170,37 +245,41 @@ const cedarGeometry = (seed) => {
             p.setZ(k, p.getZ(k) * w);
         }
         g.computeVertexNormals();
-        parts.push({ geo: g, color: i % 2 ? '#2d6a3a' : '#2a5f35', swayOf: (y) => Math.min(1, y / 10) });
+        // The lower tiers of branches are stiff; the top ones whip about more.
+        parts.push({ geo: g, color: i % 2 ? '#2d6a3a' : '#2a5f35', openOf: (y) => Math.min(1, y / 10), flex: 0.4 + i * 0.2 });
     }
-    return assemble(parts);
+    return assemble(parts, seed);
 };
 
 const cherryGeometry = (seed) => {
     const R = rng(seed);
     const parts = [
-        { geo: trunk(2.6, 0.34, 0.22, 0.6), color: '#4d3326', swayOf: () => 0 },
-        { geo: trunk(2.0, 0.16, 0.1, -0.8).translate(0.3, 2.2, 0), color: '#4d3326', swayOf: () => 0.1 },
+        { geo: trunk(2.6, 0.34, 0.22, 0.6), color: '#4d3326', openOf: () => 0 },
+        { geo: trunk(2.0, 0.16, 0.1, -0.8).translate(0.3, 2.2, 0), color: '#4d3326', openOf: () => 0.1, flex: 0.1 },
     ];
     // A cloud of blossom: many small clumps over a wide, flattened dome.
     const pinks = ['#ff9ec0', '#ffb0cc', '#ffc4d8', '#f78fb5', '#ffd6e4'];
-    parts.push({ geo: blob(2.1, 0, 4.1, 0, seed * 7, 2), color: pinks[0], swayOf: (yy) => Math.min(1, yy / 6) });
+    parts.push({ geo: blob(2.1, 0, 4.1, 0, seed * 7, 2), color: pinks[0], openOf: (yy) => Math.min(1, yy / 6), flex: 0.4 });
     for (let i = 0; i < 16; i++) {
         const a = R() * Math.PI * 2;
         const rr = 1.2 + R() * 1.9;
         const x = Math.cos(a) * rr;
         const z = Math.sin(a) * rr;
         const y = 3.4 + (1 - rr / 3.2) * 1.8 + R() * 0.7;
-        parts.push({ geo: blob(0.75 + R() * 0.6, x, y, z, seed * 7 + i + 1, 2), color: pinks[i % pinks.length], swayOf: (yy) => Math.min(1, yy / 6) });
+        parts.push({ geo: blob(0.75 + R() * 0.6, x, y, z, seed * 7 + i + 1, 2), color: pinks[i % pinks.length], openOf: (yy) => Math.min(1, yy / 6), flex: 0.6 + (rr / 3.1) * 0.5 });
     }
-    return assemble(parts);
+    return assemble(parts, seed);
 };
 
 const bushGeometry = (seed) =>
-    assemble([
-        { geo: blob(0.9, 0, 0.6, 0, seed), color: '#3f8a2f', swayOf: (y) => Math.min(1, y) * 0.4 },
-        { geo: blob(0.7, 0.7, 0.45, 0.2, seed + 1), color: '#4b9a35', swayOf: (y) => Math.min(1, y) * 0.4 },
-        { geo: blob(0.6, -0.6, 0.4, -0.2, seed + 2), color: '#367d2a', swayOf: (y) => Math.min(1, y) * 0.4 },
-    ]);
+    assemble(
+        [
+            { geo: blob(0.9, 0, 0.6, 0, seed), color: '#3f8a2f', openOf: (y) => Math.min(1, y) * 0.4, flex: 0.6 },
+            { geo: blob(0.7, 0.7, 0.45, 0.2, seed + 1), color: '#4b9a35', openOf: (y) => Math.min(1, y) * 0.4, flex: 1 },
+            { geo: blob(0.6, -0.6, 0.4, -0.2, seed + 2), color: '#367d2a', openOf: (y) => Math.min(1, y) * 0.4, flex: 1 },
+        ],
+        seed
+    );
 
 const rockGeometry = (seed) => {
     const g = new THREE.IcosahedronGeometry(1, 1);
@@ -211,7 +290,7 @@ const rockGeometry = (seed) => {
         p.setXYZ(i, p.getX(i) * k * 1.2, Math.max(-0.3, p.getY(i)) * k * 0.75, p.getZ(i) * k);
     }
     g.computeVertexNormals();
-    return assemble([{ geo: g, color: '#8d9497', swayOf: () => 0 }]);
+    return assemble([{ geo: g, color: '#8d9497', openOf: () => 0 }], seed);
 };
 
 // ------------------------------------------------------------------ where everything grows
@@ -324,12 +403,11 @@ export const placeFlora = (world, maskAt, colliders, tier) => {
 
 export const makeFlora = (placed) => {
     const group = new THREE.Group();
-    const mat = foliageMaterial();
     const dummy = new THREE.Object3D();
     const leafColors = ['#4f9e34', '#3f8f30', '#5aa83a'];
-    const make = (geo, list, colorOf) => {
+    const make = (geo, list, colorOf, kind) => {
         if (!list.length) return null;
-        const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+        const mesh = new THREE.InstancedMesh(geo, foliageMaterial(kind), list.length);
         const c = new THREE.Color();
         list.forEach((t, i) => {
             dummy.position.set(t.x, t.y - 0.15, t.z);
@@ -347,11 +425,11 @@ export const makeFlora = (placed) => {
     };
     const tint = (t, c) => c.setHSL(0, 0, 0.88 + ((Math.sin(t.x * 3.1 + t.z) + 1) / 2) * 0.24);
     for (let v = 0; v < 3; v++) {
-        make(broadleafGeometry(11 + v, leafColors[v]), placed.trees.filter((t) => t.kind === 'broad' && t.variant === v), tint);
+        make(broadleafGeometry(11 + v, leafColors[v]), placed.trees.filter((t) => t.kind === 'broad' && t.variant === v), tint, 'broad');
     }
-    make(cedarGeometry(31), placed.trees.filter((t) => t.kind === 'cedar'), tint);
-    make(cherryGeometry(51), placed.trees.filter((t) => t.kind === 'cherry'), tint);
-    make(bushGeometry(71), placed.bushes, tint);
-    make(rockGeometry(91), placed.rocks, null);
+    make(cedarGeometry(31), placed.trees.filter((t) => t.kind === 'cedar'), tint, 'cedar');
+    make(cherryGeometry(51), placed.trees.filter((t) => t.kind === 'cherry'), tint, 'cherry');
+    make(bushGeometry(71), placed.bushes, tint, 'bush');
+    make(rockGeometry(91), placed.rocks, null, 'rock');
     return group;
 };
