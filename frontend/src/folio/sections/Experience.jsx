@@ -45,7 +45,7 @@ const Job = ({ job }) => {
             {points.length > 0 && (
                 <ul className="fo-points">
                     {points.map((point, i) => (
-                        <li key={point.slice(0, 48)} hidden={!open && i >= limit}>
+                        <li key={point.slice(0, 48)} className={!open && i >= limit ? 'fo-folded' : undefined}>
                             {point}
                         </li>
                     ))}

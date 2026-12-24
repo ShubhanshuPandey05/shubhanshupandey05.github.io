@@ -88,7 +88,7 @@ const Facts = ({ profile, experience, skills, education, time }) => {
                                     ·
                                 </span>
                                 <span className="fo-sr">, </span>
-                                {grade}
+                                <span className="fo-nowrap">{grade}</span>
                             </>
                         )}
                     </dd>
@@ -123,7 +123,7 @@ const Facts = ({ profile, experience, skills, education, time }) => {
 
 /*
  * The first screen answers the questions a visitor arrives with, in plain words:
- * who he is, what he does, whether he is available, how to reach him, and the
+ * who this is, what the work is, whether they can hire, how to get in touch, and the
  * handful of facts a recruiter would otherwise dig through a résumé for.
  */
 const Intro = ({ profile, statement, lookingFor, experience, skills, education, socials, portrait, time }) => {

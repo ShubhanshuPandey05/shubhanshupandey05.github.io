@@ -120,6 +120,11 @@ html.fo-on ::selection {
     display: none !important;
 }
 
+/* Points and write-ups one tap away. A class, not [hidden], so print can bring them back. */
+.fo-folded {
+    display: none !important;
+}
+
 .fo-main {
     flex: 1;
 }
@@ -489,7 +494,7 @@ html.fo-on ::selection {
 /* ------------------------------------------------------------------ the first screen */
 
 .fo-intro {
-    padding-block: clamp(2.5rem, 7vw, 6rem) 0;
+    padding-block: clamp(2rem, 5.5vw, 5rem) 0;
 }
 
 .fo-intro__grid {
@@ -558,7 +563,7 @@ html.fo-on:not(.light) .fo-portrait img {
     margin-top: 1rem;
     color: var(--fo-ink);
     font-family: var(--fo-serif);
-    font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem);
+    font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5.25rem);
     font-weight: 500;
     line-height: 1;
     letter-spacing: -0.025em;
@@ -591,8 +596,13 @@ html.fo-on:not(.light) .fo-portrait img {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.75rem 1rem;
     margin-top: 2rem;
+}
+
+/* The copy button has no box, so its icon lines up with the text above when it wraps onto a line of its own. */
+.fo-actions .fo-btn--quiet {
+    margin-inline-start: -0.6rem;
 }
 
 .fo-profiles {
@@ -607,7 +617,7 @@ html.fo-on:not(.light) .fo-portrait img {
 .fo-facts {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    margin-top: clamp(2.5rem, 5vw, 3.75rem);
+    margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
     border-top: 1px solid var(--fo-line-strong);
 }
 
@@ -640,6 +650,10 @@ html.fo-on:not(.light) .fo-portrait img {
 .fo-fact .fo-fact__sub {
     color: var(--fo-muted);
     font-size: 0.9375rem;
+}
+
+.fo-nowrap {
+    white-space: nowrap;
 }
 
 @media (min-width: 36rem) {
@@ -1396,17 +1410,64 @@ html.fo-on:not(.light) .fo-portrait img {
         display: none !important;
     }
 
-    .fo-points li[hidden],
-    .fo-project__body[hidden] {
-        display: revert !important;
-    }
-
-    .fo-points li[hidden] {
+    .fo-points li.fo-folded {
         display: list-item !important;
     }
 
-    .fo-project__body[hidden] {
+    .fo-project__body.fo-folded {
         display: grid !important;
+    }
+
+    .fo-link svg,
+    .fo-badge {
+        display: none !important;
+    }
+
+    /* Two columns on paper too, a little tighter. */
+    .fo-row {
+        grid-template-columns: 8.5rem minmax(0, 1fr);
+        column-gap: 1.5rem;
+        padding-block: 0.9rem;
+    }
+
+    .fo-row__side:empty {
+        display: block;
+    }
+
+    .fo-facts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 1.5rem;
+        margin-top: 1.25rem;
+    }
+
+    .fo-fact {
+        padding-block: 0.7rem;
+        border-bottom: 0;
+    }
+
+    .fo-name {
+        font-size: 2.6rem;
+    }
+
+    .fo-lede {
+        margin-top: 0.9rem;
+        font-size: 1.15rem;
+    }
+
+    .fo-profiles {
+        margin-top: 0.75rem;
+    }
+
+    .fo-sec__title {
+        font-size: 1.5rem;
+    }
+
+    .fo-project__title {
+        font-size: 1.25rem;
+    }
+
+    .fo-contact__ask {
+        font-size: 1.4rem;
     }
 
     .fo-in {
@@ -1422,11 +1483,22 @@ html.fo-on:not(.light) .fo-portrait img {
     }
 
     .fo-row,
-    .fo-fact {
+    .fo-fact,
+    .fo-points li,
+    .fo-project__body p {
         break-inside: avoid;
     }
 
-    .fo-sec__head {
+    /* Long entries may run onto the next page between points, never in the middle of one. */
+    .fo-job,
+    .fo-project {
+        break-inside: auto;
+    }
+
+    .fo-sec__head,
+    .fo-item__title,
+    .fo-item__meta,
+    .fo-project__title {
         break-after: avoid;
     }
 
@@ -1438,8 +1510,8 @@ html.fo-on:not(.light) .fo-portrait img {
         content: ',';
     }
 
-    .fo-project__links a[href^='http']::after,
-    .fo-directory a[href^='http']::after {
+    /* The links whose words don't already say where they go print their address. */
+    .fo-link--source::after {
         content: ' (' attr(href) ')';
         color: #555;
         font-weight: 400;

@@ -34,7 +34,7 @@ const Project = ({ project }) => {
                     </a>
                 )}
                 {project.githubUrl && (
-                    <a href={project.githubUrl} target="_blank" rel="noreferrer" className="fo-link">
+                    <a href={project.githubUrl} target="_blank" rel="noreferrer" className="fo-link fo-link--source">
                         Source on GitHub
                         <FiArrowUpRight aria-hidden="true" />
                     </a>
@@ -48,7 +48,7 @@ const Project = ({ project }) => {
             <Tags items={project.techStack} label="Built with" />
             {body.length > 0 && (
                 <>
-                    <div id={`${id}-more`} className="fo-project__body" hidden={!open}>
+                    <div id={`${id}-more`} className={`fo-project__body ${open ? '' : 'fo-folded'}`}>
                         {body.map((p) => (
                             <p key={p.slice(0, 40)}>{p}</p>
                         ))}

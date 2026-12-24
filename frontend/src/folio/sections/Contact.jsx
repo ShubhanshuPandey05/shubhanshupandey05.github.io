@@ -14,7 +14,7 @@ const Entry = ({ label, children, className = '' }) => (
 );
 
 /*
- * The last section is a plain directory: every way to reach him, written out in
+ * The last section is a plain directory: every way to get in touch, written out in
  * full, so nobody has to hover a link to find out where it goes.
  */
 const Contact = ({ email, socials, lookingFor, time }) => {

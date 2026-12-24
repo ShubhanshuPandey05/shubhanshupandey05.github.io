@@ -15,7 +15,7 @@ import { openTo, useHashScroll, useLocalTime, useTitle } from './lib';
 
 /*
  * Folio: the portfolio as one calm, well-set page that reads top to bottom like a
- * good profile. Who he is and how to reach him on the first screen, then about,
+ * good profile. Who Shubhanshu is and how to get in touch on the first screen, then about,
  * experience, projects, skills, education and contact, each in plain words on the
  * same two columns. No tricks to learn and nothing to play: see README.md.
  */

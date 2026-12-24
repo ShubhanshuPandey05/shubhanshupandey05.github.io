@@ -74,7 +74,7 @@ export const useActiveSection = (ids) => {
     return active;
 };
 
-// The time where he is (Surat, India), refreshed every half minute.
+// The local time in Surat, India, refreshed every half minute.
 const timeIn = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
 export const useLocalTime = () => {
     const [time, setTime] = useState(() => timeIn.format(new Date()));
@@ -109,7 +109,7 @@ export const slug = (s = '') =>
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
 
-// "*web* *apps,*" -> the words in bold: the curated copy marks what he builds this way.
+// "*web* *apps,*" -> the words in bold: the curated copy marks its key words this way.
 export const emphasize = (text = '') =>
     text
         .split(/(\*[^*]+\*)/g)
@@ -169,7 +169,7 @@ export const firstStart = (jobs) => {
     return best?.text || '';
 };
 
-// "I’m looking for software and forward-deployed engineering roles." -> what he is open to.
+// "I’m looking for software and forward-deployed engineering roles." -> the kind of role wanted.
 export const openTo = (paragraphs = []) => {
     const text = paragraphs.join(' ');
     const match = text.match(/I[’']m looking for ([^.]+)\./i);

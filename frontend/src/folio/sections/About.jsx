@@ -1,6 +1,6 @@
 import Section, { Row } from './Section';
 
-// The bio in his own words: the résumé's summary once a sync has run, the curated paragraphs until then.
+// The bio, in the first person: the résumé's summary once a sync has run, the curated paragraphs until then.
 const About = ({ paragraphs }) => {
     if (!paragraphs?.length) return null;
     const [lead, ...rest] = paragraphs;

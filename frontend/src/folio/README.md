@@ -1,15 +1,15 @@
 # Folio
 
 A design for the public site that is the opposite of a showpiece: one calm page that reads top to bottom like a
-well-set profile, so a visitor knows who Shubhanshu is, what he does and how to reach him within a few seconds. It is
+well-set profile, so a visitor knows who Shubhanshu is, what the work is and how to get in touch within a few seconds. It is
 picked in the CMS (Appearance), or previewed with `/?design=folio`.
 
 ## What a visitor sees, in order
 
 1. **The first screen.** Availability ("Open to software and forward-deployed engineering roles"), the name, the title
-   and location from the CMS, one sentence on what he builds, three actions (email, résumé, copy email), the profiles,
-   the portrait the CMS picks, and six facts a recruiter would otherwise dig through a résumé for: what he does now,
-   years and roles, education, main stack, where he is (with his local time) and his email.
+   and location from the CMS, one sentence on what Shubhanshu builds, three actions (email, résumé, copy email), the profiles,
+   the portrait the CMS picks, and six facts a recruiter would otherwise dig through a résumé for: the current work,
+   years and roles, education, main stack, location (with the local time there) and email.
 2. **About**: the bio, first paragraph set larger in the serif.
 3. **Experience**: every role with its dates and length down the left (computed: "Jul 2026 – Present, 6 mos"), the
    summary, the first two points (the rest one tap away) and the tools.
@@ -48,4 +48,4 @@ Every section uses the same two columns under its title, so the page only has to
   with reduced motion there is no movement at all.
 - Skip link, one `h1`, a heading per section and per item, real lists, and visible focus everywhere.
 - **Print** (or Save as PDF) gives a clean black-on-white résumé: the bar, buttons and photo drop out, every hidden point
-  and project write-up is printed, and links print their addresses.
+  and project write-up is printed, and the source links print their addresses (the others already show theirs).
