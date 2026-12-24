@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Avatar, STYLE, loadVrm } from './avatar';
+import { dress } from './dress';
 import { locomotion, newMotion, newPose } from './character';
 import { MASKS, blendPose, loadMotions } from './motion';
 import { layout, WATER } from './world';
@@ -16,6 +17,10 @@ import { layout, WATER } from './world';
  * the rod, are posed in code over the clips.
  */
 const lerp = (a, b, t) => a + (b - a) * t;
+const _tip = new THREE.Vector3();
+const _sphere = new THREE.Sphere(new THREE.Vector3(), 1.3);
+const _view = new THREE.Frustum();
+const _m4 = new THREE.Matrix4();
 const ease = (x) => x * x * (3 - 2 * x);
 
 const lerpPose = (a, b, t, out = newPose()) => {
@@ -124,6 +129,80 @@ const props = {
         }
         return g;
     },
+    // A tin watering can: the spout runs out along the arm, so it points ahead when the arm does.
+    can() {
+        const g = new THREE.Group();
+        const tin = toonMat('#6f8f96');
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.2, 12), tin);
+        body.position.set(-0.02, -0.17, 0);
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.011, 4, 12, Math.PI), tin);
+        handle.rotation.x = Math.PI / 2;
+        handle.position.set(-0.02, -0.07, 0);
+        handle.rotation.z = Math.PI;
+        const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.3, 6), tin);
+        spout.rotation.z = Math.PI / 2 - 0.55;
+        spout.position.set(-0.2, -0.12, 0);
+        const rose = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.02, 0.04, 8), toonMat('#5c787e'));
+        rose.rotation.z = Math.PI / 2 - 0.55;
+        rose.position.set(-0.33, -0.04, 0);
+        g.add(body, handle, spout, rose);
+        g.userData.tip = new THREE.Object3D();
+        g.userData.tip.position.set(-0.36, -0.03, 0);
+        g.add(g.userData.tip);
+        return g;
+    },
+    hammer() {
+        const g = new THREE.Group();
+        const s = stick(0.32, 0.013, '#a5814f');
+        s.rotation.x = Math.PI / 2;
+        s.position.z = 0.08;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.12, 0.04), toonMat('#55595e'));
+        head.position.z = 0.22;
+        g.add(s, head);
+        return g;
+    },
+    phone() {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.012, 0.15), toonMat('#26282d'));
+        const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.065, 0.135).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#9fc4e8' }));
+        screen.position.y = -0.007;
+        g.add(body, screen);
+        return g;
+    },
+    crate() {
+        const g = new THREE.Group();
+        const wood = toonMat('#b98b55');
+        const dark = toonMat('#8d6638');
+        for (const [w, h, d, x, y, z, m] of [
+            [0.46, 0.03, 0.32, 0, -0.12, 0, dark],
+            [0.46, 0.2, 0.02, 0, 0, 0.15, wood],
+            [0.46, 0.2, 0.02, 0, 0, -0.15, wood],
+            [0.02, 0.2, 0.3, 0.22, 0, 0, wood],
+            [0.02, 0.2, 0.3, -0.22, 0, 0, wood],
+        ]) {
+            const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+            b.position.set(x, y, z);
+            g.add(b);
+        }
+        const cols = ['#d9572b', '#e8b04a', '#5f9c3a', '#c33a3a'];
+        for (let i = 0; i < 8; i++) {
+            const v = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), toonMat(cols[i % 4]));
+            v.position.set(-0.15 + (i % 4) * 0.1, 0.08 + Math.floor(i / 4) * 0.03, -0.07 + Math.floor(i / 4) * 0.13);
+            g.add(v);
+        }
+        return g;
+    },
+    satchel() {
+        const g = new THREE.Group();
+        const leather = toonMat('#7a4f2c');
+        const bag = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.3), leather);
+        const flap = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.1, 0.31), toonMat('#5e3b1f'));
+        flap.position.y = 0.08;
+        const mail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.22), toonMat('#f2ede0'));
+        mail.position.y = 0.13;
+        g.add(bag, flap, mail);
+        return g;
+    },
 };
 
 // Puts a prop in a hand bone (raw bone, so it follows the skinned mesh), given how it sits in a T-pose.
@@ -173,6 +252,43 @@ const PEOPLE = (game) => {
         const dz = (bell.z - shrine.z) / 4.6;
         shrineFront = { x: shrine.x + dx * 8 + dz * 2.5, z: shrine.z + dz * 8 - dx * 2.5 };
     }
+    // Taro waters one furrow of the vegetable plots, the row on one side and then the other.
+    const veg = layout.farms.find((f) => f.name === 'Vegetable plots');
+    const furrowX = veg.x0 + 6 * 2.2 + 2.0;
+    const furrow = [];
+    for (let i = 0; i < 7; i++) furrow.push({ x: furrowX, z: veg.z0 + 12 + i * 4.5, yaw: i % 2 ? -Math.PI / 2 : Math.PI / 2 });
+    // Yui brings in the wheat along the field's edge by the road, facing into it.
+    const wheat = layout.farms.find((f) => f.kind === 'wheat');
+    const wheatEdge = [];
+    for (let i = 0; i < 6; i++) wheatEdge.push({ x: wheat.x0 + 1.4, z: wheat.z0 + 24 + i * 6, yaw: Math.PI / 2 });
+    // Genji kneels at the pasture fence, on the side facing the village.
+    const P = game.animals?.pasture;
+    let fence = null;
+    if (P) {
+        const a0 = Math.atan2(150 - P.z, 150 - P.x);
+        fence = [-0.32, -0.1, 0.12, 0.34].map((k) => {
+            const a = a0 + k;
+            const x = P.x + Math.cos(a) * (P.r + 0.6);
+            const z = P.z + Math.sin(a) * (P.r + 0.6);
+            return { x, z, yaw: Math.atan2(P.x - x, P.z - z) };
+        });
+    }
+    // Hana walks about by the bench on the square while she talks.
+    const phoneSpots = [
+        { x: -4.8, z: 14.6, yaw: 0.4 },
+        { x: -0.8, z: 12.6, yaw: -2.2 },
+        { x: -6.8, z: 11.2, yaw: 1.4 },
+    ];
+    // Kenji's rounds: the post box, Shubhanshu's door, the notice board and two workshops.
+    const at = (id, wait) => {
+        const p = game.places.find((q) => q.id === id || (id === 'workshop' && q.kind === 'project' && !q.taken));
+        if (!p) return null;
+        if (id === 'workshop') p.taken = true;
+        return { x: p.x, z: p.z, yaw: Math.atan2(p.hx - p.x, p.hz - p.z), wait };
+    };
+    // (The corners in between keep him off the well, the bench and the board.)
+    const rounds = [at('post', 3), { x: 3, z: 5, wait: 0 }, at('home', 3), { x: -4, z: -3, wait: 0 }, at('board', 3), { x: 10.8, z: -5, wait: 0 }, at('workshop', 2.5), at('workshop', 2.5)].filter(Boolean);
+    for (const p of game.places) delete p.taken;
     return [
         {
             id: 'mei',
@@ -248,6 +364,135 @@ const PEOPLE = (game) => {
                 'The little trucks are free to borrow. Just bring them back in one piece.',
             ],
         },
+        // The people below are copies of the models above, each dressed in their own colours.
+        {
+            id: 'taro',
+            name: 'Taro',
+            role: 'waters the vegetable plots',
+            model: 'gakuran',
+            look: { hair: '#3a2618', top: '#5e6b34', bottoms: '#5b4330', shoes: '#3b2a1e', skin: { s: 1.2, v: 0.94 } },
+            height: 1.7,
+            hat: true,
+            job: 'water',
+            stops: furrow,
+            from: furrow[0],
+            lines: [
+                'Every row gets a drink, morning and evening. The ones nearest Willow pond drink the most.',
+                'The vegetables Aiko takes to the square come from right here.',
+                'If a shower comes over, don’t run. They pass in a few minutes, and there’s often a rainbow after.',
+            ],
+        },
+        {
+            id: 'yui',
+            name: 'Yui',
+            role: 'bringing in the wheat',
+            model: 'maid',
+            look: { dress: '#2f3a66', sleeves: '#2f3a66', hair: '#6a3f25', eyes: '#6b4a2b', hide: ['headdress'] },
+            height: 1.55,
+            hat: true,
+            job: 'harvest',
+            stops: wheatEdge,
+            from: wheatEdge[0],
+            lines: [
+                'I bring a little in every day, so it never all ripens at once.',
+                'The cows past the wheat are Genji’s. He’s always mending that fence.',
+                'Jump twice and you fly. From up there the fields look like a patchwork quilt.',
+            ],
+        },
+        fence && {
+            id: 'genji',
+            name: 'Genji',
+            role: 'mending the pasture fence',
+            model: 'infosec',
+            look: { top: '#4d6a99', bottoms: '#4a3a2c', shoes: '#3a2c22', skin: { s: 1.15, v: 0.95 }, hide: ['tie'] },
+            height: 1.64,
+            job: 'mend',
+            speed: 0.85,
+            stops: fence,
+            from: fence[0],
+            lines: [
+                'Forty years I’ve mended this fence, and the cows still find the loose post.',
+                'Walk up to a cow and press E. They like a scratch behind the ears.',
+                'The goats live up on the shrine hill. They climb better than I ever did.',
+            ],
+        },
+        {
+            id: 'hana',
+            name: 'Hana',
+            role: 'on the phone',
+            model: 'maid',
+            look: { dress: '#6e2433', sleeves: '#6e2433', hair: '#7a3b22' },
+            height: 1.6,
+            job: 'phone',
+            speed: 0.7,
+            stops: phoneSpots,
+            from: phoneSpots[0],
+            lines: [
+                'Sorry, that’s my sister. She wants to know if the vending machine still has peach soda. It does.',
+                'Have you met Pochi? Pet him once and he’ll follow you all over the valley.',
+                'Press M for the map. You can go anywhere in the valley from it, even the summit.',
+            ],
+        },
+        rounds.length > 1 && {
+            id: 'kenji',
+            name: 'Kenji',
+            role: 'the village postman',
+            model: 'gakuran',
+            look: { top: '#2f5597', bottoms: '#1f2d4d' },
+            height: 1.74,
+            job: 'post',
+            speed: 1.3,
+            stops: rounds,
+            from: rounds[0],
+            lines: [
+                'Letters for Shubhanshu go in the red post box on the square. I take them to him myself.',
+                'Round the square, past his house, along the workshops and back. Every day, rain or shine.',
+                'The notice board on the square lists everywhere he has worked. I pin up the new notices.',
+            ],
+        },
+        {
+            id: 'daichi',
+            name: 'Daichi',
+            role: 'carries the farm’s crates',
+            model: 'infosec',
+            look: { hair: '#1e1b1a', top: '#2c3e66', bottoms: '#a88f62', shoes: '#2b2b2b', hide: ['tie', 'glasses'] },
+            height: 1.75,
+            job: 'carry',
+            speed: 1.05,
+            path: [
+                [skills.x0 - 3, skills.z0 + 14.5],
+                [33, 17.5],
+                [20, 13],
+                [6, 6],
+            ],
+            lines: [
+                'Everything from the skills farm goes to the square in this crate. Rin grows it, I carry it.',
+                'Lift with your legs, not your back. Genji taught me that.',
+                'There’s a kei truck parked by the square. I could drive, but the walk keeps me fit.',
+            ],
+        },
+        {
+            id: 'sora',
+            name: 'Sora',
+            role: 'out for a run',
+            model: 'neo',
+            look: { dress: '#2a2f45', hair: '#d4708a', shoes: '#8a8f99' },
+            height: 1.62,
+            job: 'jog',
+            speed: 2.7,
+            // Along the west road from the square, to where it drops down to the river.
+            path: [
+                [-16, -6.6],
+                [-34, -14.5],
+                [-70, -26.5],
+                [-80, -29.1],
+            ],
+            lines: [
+                'Out along the west road to where it drops down to the river, and back. Three times. Then breakfast.',
+                'Swim out to the island in Mirror lake if you want a real workout.',
+                'I passed a paper crane on my run. I’m not telling you where.',
+            ],
+        },
     ].filter(Boolean);
 };
 
@@ -264,6 +509,16 @@ const JOBS = {
     sweep: { proc: 'upper', grip: { left: 1.0, right: 1.1 } },
     fish: { proc: 'arms', grip: { left: 0.9, right: 1.2 } },
     walk: { proc: 'leftArm', hold: 'leftArm', grip: { left: 0.9 } },
+    // Going from stop to stop (def.stops) and doing the clip at each, `times` over.
+    water: { rounds: true, clip: 'water', times: 1, grip: { right: 1.0 } },
+    harvest: { rounds: true, clip: 'harvest', times: 2 },
+    mend: { rounds: true, clip: 'kneel', times: 1, grip: { right: 1.1 } },
+    // On the phone at each spot, and still holding it to her ear as she walks between them.
+    phone: { rounds: true, clip: 'phone', times: 2, over: { clip: 'phone', mask: 'arms' }, grip: { right: 0.8 } },
+    post: { rounds: true },
+    // Back and forth along def.path: with the crate towards the square, without it back.
+    carry: { over: { clip: 'carryWalk', mask: 'upper', when: (v) => v.carrying }, grip: { left: 0.35, right: 0.35 } },
+    jog: {},
 };
 
 class Villager {
@@ -284,6 +539,12 @@ class Villager {
         this.dir = 1;
         this.leg = 0;
         this.wait = 0;
+        this.stop = 0; // which of def.stops they are at or going to
+        this.stopDir = 1;
+        this.doing = null; // the clip (or 'wait') they are doing at a stop
+        this.doT = 0;
+        this.doLen = 0;
+        this.carrying = false;
         this.ground();
         if (def.from?.yaw != null) this.yaw = def.from.yaw;
         else if (def.to) this.yaw = Math.atan2(def.to.x - def.from.x, def.to.z - def.from.z) + Math.PI / 2;
@@ -307,10 +568,19 @@ class Villager {
 
     attach(vrm, motions) {
         const d = this.def;
-        const a = new Avatar(vrm, { height: 1.6 + (d.id === 'haru' ? 0.12 : 0), motions, style: STYLE[d.id] });
+        if (d.look) dress(vrm, d.model, d.look);
+        const a = new Avatar(vrm, { height: d.height || 1.6 + (d.id === 'haru' ? 0.12 : 0), motions, style: STYLE[d.id] });
         this.avatar = a;
         this.root.add(a.root);
         this.root.visible = true;
+        this.fresh = true;
+        // The ink outlines, which are left out far off.
+        const outlines = new Set();
+        a.root.traverse((o) => {
+            if (o.isMesh) for (const m of [].concat(o.material)) if (m?.isOutline) outlines.add(m);
+        });
+        this.outlines = [...outlines];
+        this.outlined = true;
         if (d.hat) wearHat(a, props.hat());
         // Props sit in the right hand, made for a fist in the T-pose (arm along -X, palm down).
         if (d.job === 'hoe') holdIn(a, 'rightHand', props.hoe(), { offset: new THREE.Vector3(-0.05, -0.03, 0), rot: [Math.PI / 2, 0, 0] });
@@ -319,10 +589,46 @@ class Villager {
             const rod = props.rod();
             holdIn(a, 'rightHand', rod, { offset: new THREE.Vector3(-0.05, -0.03, 0), rot: [Math.PI / 2 + 0.75, 0, 0] });
             this.rod = rod;
-            this.makeLine();
+            if (!this.line3) this.makeLine();
+            this.line3.visible = this.bobber.visible = true;
         }
         if (d.job === 'walk') holdIn(a, 'leftHand', props.basket(), { offset: new THREE.Vector3(0.07, -0.17, 0) });
         if (d.job === 'plant') holdIn(a, 'leftHand', props.bundle(), { offset: new THREE.Vector3(0.06, -0.03, 0), rot: [Math.PI / 2, 0, 0] });
+        if (d.job === 'water') {
+            this.can = props.can();
+            holdIn(a, 'rightHand', this.can, { offset: new THREE.Vector3(-0.06, -0.02, 0) });
+        }
+        if (d.job === 'mend') holdIn(a, 'rightHand', props.hammer(), { offset: new THREE.Vector3(-0.06, -0.025, -0.05) });
+        if (d.job === 'phone') holdIn(a, 'rightHand', props.phone(), { offset: new THREE.Vector3(-0.07, -0.035, 0.01) });
+        if (d.job === 'post') {
+            const bag = props.satchel();
+            holdIn(a, 'hips', bag, { offset: new THREE.Vector3(0.2 * a.scale, -0.06, 0.02) });
+        }
+        if (d.job === 'carry') {
+            this.crate = props.crate();
+            holdIn(a, 'spine', this.crate, { offset: new THREE.Vector3(0, 0.02, 0.3) });
+            this.crate.visible = false;
+        }
+    }
+
+    // Takes the body away again (when far, on a phone), keeping the model's shared textures.
+    detach() {
+        const a = this.avatar;
+        if (!a) return;
+        this.root.remove(a.root);
+        a.root.traverse((o) => {
+            if (!o.isMesh) return;
+            o.geometry?.dispose();
+            o.skeleton?.dispose();
+            for (const m of Array.isArray(o.material) ? o.material : [o.material]) m?.dispose();
+        });
+        this.avatar = null;
+        this.outlines = null;
+        this.can = null;
+        this.crate = null;
+        this.rod = null;
+        if (this.line3) this.line3.visible = this.bobber.visible = false;
+        this.root.visible = false;
     }
 
     makeLine() {
@@ -344,6 +650,14 @@ class Villager {
         const P = this.jobPose;
         const g = this.game;
         const clips = this.avatar?.anim;
+        if (JOBS[d.job]?.rounds) {
+            this.rounds(dt, t, P);
+            return P;
+        }
+        if (d.job === 'carry' || d.job === 'jog') {
+            this.travel(dt, t, P);
+            return P;
+        }
         if (d.job === 'plant' && clips?.has('plant')) {
             // Kneel and plant a seedling (the clip), then walk on along the row and plant again.
             const len = clips.lib.clips.plant.duration;
@@ -374,7 +688,7 @@ class Villager {
             } else {
                 this.planting = true;
                 this.plantT = 0;
-                this.plantNew = true;
+                this.clipNew = true;
             }
             // Facing along the row, the way she is going.
             this.rowMove(this.dir > 0 ? -Math.PI / 2 : Math.PI / 2);
@@ -502,48 +816,7 @@ class Villager {
             this.dip = jerk;
             if (this.talk <= 0) this.yaw += Math.atan2(Math.sin(d.from.yaw - this.yaw), Math.cos(d.from.yaw - this.yaw)) * Math.min(1, dt * 2);
         } else if (d.job === 'walk') {
-            this.walkSpeed = 0;
-            if (this.talk > 0) {
-                idlePose(t, P);
-            } else if (this.wait > 0) {
-                this.wait -= dt;
-                idlePose(t, P);
-                P.neckY = Math.sin(t * 0.6) * 0.5;
-            } else {
-                const path = d.path;
-                const ni = this.leg + this.dir;
-                const [tx, tz] = path[ni];
-                const dx = tx - this.pos.x;
-                const dz = tz - this.pos.z;
-                const dist = Math.hypot(dx, dz);
-                // Wait for the player if they are standing right in the way.
-                const pdx = g.player.pos.x - this.pos.x;
-                const pdz = g.player.pos.z - this.pos.z;
-                const blocked = Math.hypot(pdx, pdz) < 1.4 && pdx * dx + pdz * dz > 0;
-                const speed = blocked ? 0 : 1.25;
-                if (dist < 0.4) {
-                    this.leg = ni;
-                    if (ni === 0 || ni === path.length - 1) {
-                        this.dir = -this.dir;
-                        this.wait = 3 + Math.random() * 3;
-                    }
-                } else {
-                    this.pos.x += (dx / dist) * speed * dt;
-                    this.pos.z += (dz / dist) * speed * dt;
-                    const want = Math.atan2(dx, dz);
-                    let dy = want - this.yaw;
-                    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-                    this.yaw += dy * Math.min(1, dt * 4);
-                    this.ground();
-                }
-                locomotion(this.motion, dt, { mode: 'walk', speed, grounded: true, seed: 3 }, P);
-                this.walkSpeed = speed;
-                this.stepT = (this.stepT || 0) + speed * dt;
-                if (this.stepT > 0.75) {
-                    this.stepT = 0;
-                    if (this.near < 12) g.audio.step(g.player.surface(this.pos.x, this.pos.z), Math.max(0.05, 0.35 - this.near / 40), true);
-                }
-            }
+            this.travel(dt, t, P);
             // The basket rides in the crook of her left arm.
             P.arms[1].sh = 0.35;
             P.arms[1].el = -1.55;
@@ -551,6 +824,144 @@ class Villager {
             P.arms[1].grip = 0.9;
         }
         return P;
+    }
+
+    /*
+     * Rounds: walk to each of def.stops ({ x, z, yaw }) in turn and do the job's clip
+     * there, `times` over, facing yaw. A stop with `wait` is stood at for that many seconds
+     * instead (0: only a corner to turn). Back and forth through the stops, or round them
+     * if def.loop.
+     */
+    rounds(dt, t, P) {
+        const d = this.def;
+        const J = JOBS[d.job];
+        const S = d.stops;
+        idlePose(t, P);
+        this.walkSpeed = 0;
+        if (this.talk > 0) {
+            this.doing = null;
+            return;
+        }
+        const s = S[this.stop];
+        if (this.doing) {
+            this.doT += dt;
+            if (s.yaw != null) this.turnTo(s.yaw, dt);
+            this.jobEffects(dt);
+            if (this.doT >= this.doLen) {
+                this.doing = null;
+                this.nextStop();
+            }
+            return;
+        }
+        if (!this.stepToward(s.x, s.z, d.speed || 1.1, dt, P)) return;
+        if (s.wait === 0) {
+            // Only a corner to turn.
+            this.nextStop();
+            return;
+        }
+        const A = this.avatar?.anim;
+        const clip = J.clip && A?.has(J.clip) ? J.clip : null;
+        this.doing = clip || 'wait';
+        this.doLen = s.wait ?? (clip ? A.lib.clips[clip].duration * (J.times || 1) - 0.12 : 2.5 + Math.random() * 2);
+        this.doT = 0;
+        this.clipNew = true;
+    }
+
+    nextStop() {
+        const n = this.def.stops.length;
+        if (this.def.loop) {
+            this.stop = (this.stop + 1) % n;
+            return;
+        }
+        if (this.stop + this.stopDir < 0 || this.stop + this.stopDir >= n) this.stopDir = -this.stopDir;
+        this.stop += this.stopDir;
+    }
+
+    // Back and forth along def.path, stopping a while at each end.
+    travel(dt, t, P) {
+        const d = this.def;
+        idlePose(t, P);
+        this.walkSpeed = 0;
+        if (this.talk > 0) return;
+        if (this.wait > 0) {
+            this.wait -= dt;
+            P.neckY = Math.sin(t * 0.6) * 0.5;
+            // The crate is picked up at the far end, and put down on the square.
+            if (d.job === 'carry' && this.wait <= 0) this.carrying = this.dir > 0;
+            return;
+        }
+        const path = d.path;
+        const ni = this.leg + this.dir;
+        const [tx, tz] = path[ni];
+        if (d.job === 'carry') this.carrying = this.dir > 0;
+        if (!this.stepToward(tx, tz, d.speed || 1.25, dt, P)) return;
+        this.leg = ni;
+        if (ni === 0 || ni === path.length - 1) {
+            this.dir = -this.dir;
+            this.wait = d.job === 'jog' ? 3 + Math.random() * 2 : 3 + Math.random() * 3;
+            if (d.job === 'carry') this.carrying = false;
+        }
+    }
+
+    // A step towards a point; true once there. They wait if the player is in the way.
+    stepToward(tx, tz, speed, dt, P) {
+        const g = this.game;
+        const dx = tx - this.pos.x;
+        const dz = tz - this.pos.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 0.35) return true;
+        const pdx = g.player.pos.x - this.pos.x;
+        const pdz = g.player.pos.z - this.pos.z;
+        const blocked = Math.hypot(pdx, pdz) < 1.4 && pdx * dx + pdz * dz > 0;
+        const v = blocked ? 0 : Math.min(speed, dist / Math.max(dt, 1e-3));
+        this.pos.x += (dx / dist) * v * dt;
+        this.pos.z += (dz / dist) * v * dt;
+        this.turnTo(Math.atan2(dx, dz), dt, 4);
+        this.ground();
+        locomotion(this.motion, dt, { mode: 'walk', speed: v, grounded: true, seed: 3 }, P);
+        this.walkSpeed = v;
+        this.stepT = (this.stepT || 0) + v * dt;
+        if (this.stepT > (v > 2 ? 1.25 : 0.75)) {
+            this.stepT = 0;
+            if (this.near < 12) g.audio.step(g.player.surface(this.pos.x, this.pos.z), Math.max(0.05, (v > 2 ? 0.45 : 0.35) - this.near / 40), true);
+        }
+        return false;
+    }
+
+    turnTo(yaw, dt, rate = 3) {
+        const dy = Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw));
+        this.yaw += dy * Math.min(1, dt * rate);
+    }
+
+    // What the work looks and sounds like: water from the can, the hammer, the wheat.
+    jobEffects(dt) {
+        const g = this.game;
+        const d = this.def;
+        if (this.near > 40 || !this.root.visible) return;
+        const T = this.doT;
+        if (d.job === 'water' && this.can && T > 0.7 && T < this.doLen - 0.6) {
+            const tip = this.can.userData.tip.getWorldPosition(_tip);
+            this._drip = (this._drip || 0) + dt * 40;
+            while (this._drip > 1) {
+                this._drip--;
+                const f = 0.6 + Math.random() * 0.5;
+                g.fx.emit(tip.x, tip.y, tip.z, Math.sin(this.yaw) * f + (Math.random() - 0.5) * 0.3, -0.3 - Math.random() * 0.4, Math.cos(this.yaw) * f + (Math.random() - 0.5) * 0.3, 0.45, 0.035 + Math.random() * 0.02, 0.78, 0.88, 1.0);
+            }
+        } else if (d.job === 'mend' && T > 2.2 && T < this.doLen - 0.4) {
+            this._knock = (this._knock ?? 0.5) - dt;
+            if (this._knock <= 0) {
+                this._knock = 0.55 + Math.random() * 0.25;
+                if (this.near < 25) g.audio.thunk?.(Math.max(0.08, 0.7 - this.near / 30));
+            }
+        } else if (d.job === 'harvest') {
+            const len = this.avatar?.anim?.lib.clips.harvest?.duration || 2.5;
+            const ph = T % len;
+            if (ph > 0.85 && ph < 0.95 && !this._pulled) {
+                this._pulled = true;
+                if (this.near < 16) g.audio.swish?.(Math.max(0.08, 0.5 - this.near / 30));
+            }
+            if (ph < 0.5) this._pulled = false;
+        }
     }
 
     // Back and forth along a row (the paddy and the farm).
@@ -573,15 +984,23 @@ class Villager {
         this.ground();
     }
 
-    update(dt, cam) {
-        if (!this.avatar) return;
+    update(dt, cam, view, far = 170) {
         const g = this.game;
-        this.t += dt;
         const p = g.player.pos;
         this.near = Math.hypot(p.x - this.pos.x, p.z - this.pos.z);
-        const camD = cam.distanceTo(this.pos);
-        this.root.visible = camD < 170;
-        if (!this.root.visible) return;
+        if (!this.avatar) return;
+        this.t += dt;
+        const camD = cam.position.distanceTo(this.pos);
+        // Drawn and moved only when in view and near enough to see; their work goes on regardless.
+        _sphere.center.set(this.pos.x, this.pos.y + 0.9, this.pos.z);
+        const seen = camD < far && (!view || view.intersectsSphere(_sphere));
+        this.root.visible = seen;
+        // Past 25 m the outline is under a pixel wide: not drawing it saves a quarter of the draw calls.
+        const outline = camD < 25;
+        if (seen && outline !== this.outlined) {
+            this.outlined = outline;
+            for (const m of this.outlines) m.visible = outline;
+        }
         this.talk = Math.max(0, this.talk - dt);
         if (this.near > 6) this.talk = 0;
         this.talkBlend += ((this.talk > 0 ? 1 : 0) - this.talkBlend) * Math.min(1, dt * 3);
@@ -602,14 +1021,27 @@ class Villager {
 
         this.root.position.copy(this.pos);
         this.root.rotation.y = this.yaw;
+        if (!seen) {
+            this.away = true;
+            return;
+        }
+        if (this.away) {
+            // Back in view: the time away isn't movement to walk off.
+            this.away = false;
+            this.last.copy(this.pos);
+            this.lastYaw = this.yaw;
+            this.since = 0;
+        }
         // Far away, move them less often.
         this.frame++;
         this.since += dt;
         const every = camD > 70 ? 4 : camD > 35 ? 2 : 1;
-        if (this.frame % every === 0) {
-            if (this.avatar.anim) this.perform(this.since, job, camD);
-            else this.avatar.pose(this.since, this.pose, { smile: this.talkBlend * 0.7 });
+        if (this.frame % every === 0 || this.fresh) {
+            const step = Math.min(this.since, 0.1);
+            if (this.avatar.anim) this.perform(step, job, camD);
+            else this.avatar.pose(step, this.pose, { smile: this.talkBlend * 0.7 });
             this.since = 0;
+            this.fresh = false;
         }
 
         if (this.rod && this.line3) {
@@ -645,13 +1077,23 @@ class Villager {
         const k = a.lib.hipsHeight / a.hipsRest;
         A.gait.update(dt, this.speed * k);
 
-        // The job: its own clip if there is one, else posed in code over the clips.
+        // The job: its own clip if there is one (on a round, the one for this stop), else
+        // posed in code over the clips.
         const J = JOBS[d.job] || {};
-        const clip = J.clip && A.has(J.clip) ? J.clip : null;
+        const name = J.rounds ? (this.doing !== 'wait' ? this.doing : null) : J.clip;
+        const clip = name && A.has(name) ? name : null;
+        const cw = clip ? (J.clipWeight ? J.clipWeight(this) : 1) : 0;
         const busy = 1 - talk;
-        if (clip) A.want('job', clip, busy * (J.clipWeight ? J.clipWeight(this) : 1), { fade: 0.4, rate: J.rate || 1, restart: !!this.plantNew });
-        this.plantNew = false;
-        A.setGait(clip ? Math.max(0.001, 1 - busy * (J.clipWeight ? J.clipWeight(this) : 1)) : 1, 0.4);
+        if (clip) A.want('job', clip, busy * cw, { fade: 0.4, rate: J.rate || 1, restart: !!this.clipNew });
+        else A.stop('job', 0.4);
+        this.clipNew = false;
+        A.setGait(clip ? Math.max(0.001, 1 - busy * cw) : 1, 0.4);
+        // Over standing and walking, the upper body can keep at something: the phone, the crate.
+        if (J.over && A.has(J.over.clip)) {
+            const on = (J.over.when ? (J.over.when(this) ? 1 : 0) : 1) * (1 - cw);
+            A.want('jobOver', J.over.clip, on * (this.carrying ? 1 : busy), { layer: 'over', mask: MASKS[J.over.mask], fade: 0.35 });
+        }
+        if (this.crate) this.crate.visible = this.carrying;
         // Talking: a talking clip if there is one.
         A.want('talk', A.has('talk') ? 'talk' : 'idle', talk, { fade: 0.6 });
         if (this.waveNow) {
@@ -668,7 +1110,7 @@ class Villager {
         if (J.hold && talk > 0.001) blendPose(T, a.procedural(job), talk, MASKS[J.hold]);
         a.carry(T, 1);
         // Waiting about, they look around.
-        const gl = a.glance(dt, d.job === 'walk' && this.wait > 0 ? busy : 0);
+        const gl = a.glance(dt, (d.path && this.wait > 0) || this.doing === 'wait' ? busy : 0);
         a.lookBy(T, gl.yaw, gl.pitch);
         // Face the player and look at them; the head turns further than the body.
         if (talk > 0.01) {
@@ -695,6 +1137,10 @@ class Villager {
     }
 }
 
+// For each quality setting: how many villagers can have a body at once, and how far away
+// (metres) they are drawn. Each body is some 70,000 triangles and 27 draw calls up close.
+const BODIES = { low: [5, 100], medium: [9, 140], high: [12, 170] };
+
 export class Villagers {
     constructor(game) {
         this.game = game;
@@ -702,28 +1148,73 @@ export class Villagers {
         this.group = new THREE.Group();
         for (const v of this.list) this.group.add(v.root);
         game.scene.add(this.group);
+        // How many can have a body at once, and how far away they are drawn.
+        const [cap, far] = BODIES[game.tier.name] || BODIES.high;
+        this.cap = Math.min(cap, this.list.length);
+        this.far = far;
+        this.ready = false;
         this.loading = false;
     }
 
-    // Loads the nearest people first, one at a time, so the game stays smooth.
-    async load(limit = this.list.length) {
-        if (this.loading) return;
-        this.loading = true;
-        const p = this.game.player.pos;
-        const order = [...this.list].sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p)).slice(0, limit);
-        const motions = await loadMotions();
-        for (const v of order) {
-            try {
-                const vrm = await loadVrm(v.def.model);
-                v.attach(vrm, motions);
-            } catch (e) {
-                console.warn('village: could not load', v.def.model, e);
-            }
-        }
+    /*
+     * Bodies load as the player comes within sight of them, nearest first and one at a
+     * time, so the game stays smooth and a phone never holds more than it can draw. Once
+     * the cap is reached, a body much farther away than the one waiting is let go to make
+     * room: one off screen if there is one, else the farthest.
+     */
+    async load() {
+        this.motions = await loadMotions();
+        this.ready = true;
     }
 
-    update(dt, cam) {
-        for (const v of this.list) v.update(dt, cam);
+    stream() {
+        if (!this.ready || this.loading || this.game.disposed) return;
+        const p = this.game.player.pos;
+        const reach = this.far + 20;
+        let next = null;
+        let nd = reach;
+        let held = 0;
+        for (const v of this.list) {
+            if (v.avatar) held++;
+            else if (!v.failed && v.near < nd) {
+                nd = v.near;
+                next = v;
+            }
+        }
+        if (!next) return;
+        if (held >= this.cap) {
+            let drop = null;
+            let best = -Infinity;
+            for (const v of this.list) {
+                if (!v.avatar || v.talk > 0 || v.near < nd + 25) continue;
+                const score = v.near + (v.root.visible ? 0 : 1000);
+                if (score > best) {
+                    best = score;
+                    drop = v;
+                }
+            }
+            if (!drop) return;
+            drop.detach();
+        }
+        this.loading = true;
+        loadVrm(next.def.model, { share: true })
+            .then((vrm) => {
+                if (!this.game.disposed) next.attach(vrm, this.motions);
+            })
+            .catch((e) => {
+                next.failed = true;
+                console.warn('village: could not load', next.def.model, e);
+            })
+            .finally(() => {
+                this.loading = false;
+            });
+    }
+
+    update(dt, camera) {
+        camera.updateMatrixWorld();
+        _view.setFromProjectionMatrix(_m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+        for (const v of this.list) v.update(dt, camera, _view, this.far);
+        this.stream();
     }
 
     // The person in reach, if any.

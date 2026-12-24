@@ -1,6 +1,6 @@
 # Village movement: where the animation comes from
 
-`motions.glb` holds the clips that move every character in the Village: the player (man or woman) and the five villagers. They come from two free animation packs by Quaternius, both released under **CC0 1.0** (public domain, no credit required). They are credited here anyway, with thanks.
+`motions.glb` holds the clips that move every character in the Village: the player (man or woman) and all the villagers. They come from two free animation packs by Quaternius, both released under **CC0 1.0** (public domain, no credit required). They are credited here anyway, with thanks.
 
 | Pack | File used | Where it came from | Licence |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ SHA-256 of the files used, for anyone re-baking:
 | `yes` | Yes (pack 2) | a villager's thumbs up when you first meet |
 | `foldArms` | Idle_FoldArms_Loop (pack 2) | the player, after standing still a while |
 | `plant` | Farm_PlantSeed (pack 2) | Mei planting rice |
-| `phone`, `harvest`, `water`, `kneel`, `carryWalk` | Idle_TalkingPhone_Loop, Farm_Harvest, Farm_Watering, Fixing_Kneeling, Walk_Carry_Loop | baked for later use |
+| `phone`, `harvest`, `water`, `kneel`, `carryWalk` | Idle_TalkingPhone_Loop, Farm_Harvest, Farm_Watering, Fixing_Kneeling, Walk_Carry_Loop | villagers' jobs: Hana on the phone, Yui cutting wheat, Taro watering, Genji mending the fence, Daichi carrying crates |
 
 ## How the file is made
 

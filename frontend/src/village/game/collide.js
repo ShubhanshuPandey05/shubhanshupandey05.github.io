@@ -38,7 +38,8 @@ export class Colliders {
         return this.insert({ kind: 'circle', x, z, r, y0, y1, tag });
     }
 
-    // A box `hw` wide and `hd` deep (half sizes), turned by `rot` around its centre.
+    // A box `hw` wide and `hd` deep (half sizes), turned by `rot` around its centre the way
+    // three.js turns a mesh by rotation.y = rot: its local +z (depth) faces (sin rot, cos rot).
     box(x, z, hw, hd, rot = 0, y0 = -50, y1 = 50, tag = null) {
         return this.insert({ kind: 'box', x, z, hw, hd, rot, cos: Math.cos(rot), sin: Math.sin(rot), y0, y1, tag });
     }
@@ -90,8 +91,8 @@ export class Colliders {
                     // Into the box's own frame.
                     const dx = pos.x - c.x;
                     const dz = pos.z - c.z;
-                    const lx = dx * c.cos + dz * c.sin;
-                    const lz = -dx * c.sin + dz * c.cos;
+                    const lx = dx * c.cos - dz * c.sin;
+                    const lz = dx * c.sin + dz * c.cos;
                     const qx = Math.max(-c.hw, Math.min(c.hw, lx));
                     const qz = Math.max(-c.hd, Math.min(c.hd, lz));
                     let ox = lx - qx;
@@ -120,8 +121,8 @@ export class Colliders {
                             push = pz + r;
                         }
                     }
-                    const nx = nlx * c.cos - nlz * c.sin;
-                    const nz = nlx * c.sin + nlz * c.cos;
+                    const nx = nlx * c.cos + nlz * c.sin;
+                    const nz = -nlx * c.sin + nlz * c.cos;
                     pos.x += nx * push;
                     pos.z += nz * push;
                     hit = { nx, nz, c };
@@ -137,8 +138,8 @@ export class Colliders {
             if (c.kind !== 'box' || y < c.y0 || y > c.y1) continue;
             const dx = x - c.x;
             const dz = z - c.z;
-            const lx = dx * c.cos + dz * c.sin;
-            const lz = -dx * c.sin + dz * c.cos;
+            const lx = dx * c.cos - dz * c.sin;
+            const lz = dx * c.sin + dz * c.cos;
             if (Math.abs(lx) < c.hw + 0.3 && Math.abs(lz) < c.hd + 0.3) return true;
         }
         return false;

@@ -18,19 +18,66 @@ import { Animator, BONE, MASKS, MotionRig, blendPose, getBone, newPoseBuffer, pr
  * ground on a slope, and left standing a while they fold their arms. Flying, which no
  * clip covers, and everything if the clips fail to load are posed in code.
  */
+
+/*
+ * Several villagers can be made from one model file, each dressed in their own colours
+ * (dress.js). The file is fetched once, and the copies share its textures: the colours
+ * change in each copy's shaders, so a copy costs no more texture memory or decoding.
+ */
+let sharing = null; // while a shared copy is being parsed: its model's texture cache
+class ShareTextures {
+    constructor(parser) {
+        this.name = 'VILLAGE_share_textures';
+        this.parser = parser;
+        this.cache = sharing;
+    }
+
+    loadTexture(index) {
+        if (!this.cache) return null;
+        if (!this.cache.has(index)) this.cache.set(index, this.parser.loadTexture(index));
+        return this.cache.get(index);
+    }
+}
+
 let loader = null;
 const getLoader = () => {
     if (!loader) {
         loader = new GLTFLoader();
         loader.register((parser) => new VRMLoaderPlugin(parser));
+        loader.register((parser) => new ShareTextures(parser));
     }
     return loader;
 };
 
 export const modelUrl = (name) => `${import.meta.env.BASE_URL}village/models/${name}.vrm`;
 
-export const loadVrm = async (name) => {
-    const gltf = await getLoader().loadAsync(modelUrl(name));
+const files = new Map();
+const textureCaches = new Map();
+const fetchModel = (name) => {
+    if (!files.has(name)) {
+        const p = new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(modelUrl(name));
+        p.catch(() => files.delete(name));
+        files.set(name, p);
+    }
+    return files.get(name);
+};
+
+// opts.share: fetch the file once and share its textures with every other copy loaded so.
+export const loadVrm = async (name, opts = {}) => {
+    let gltf;
+    if (opts.share) {
+        const data = await fetchModel(name);
+        if (!textureCaches.has(name)) textureCaches.set(name, new Map());
+        // The loader makes its plugins as parsing starts, before this returns.
+        sharing = textureCaches.get(name);
+        let parsed;
+        try {
+            parsed = getLoader().parseAsync(data, modelUrl(name).replace(/[^/]*$/, ''));
+        } finally {
+            sharing = null;
+        }
+        gltf = await parsed;
+    } else gltf = await getLoader().loadAsync(modelUrl(name));
     const vrm = gltf.userData.vrm;
     if (!vrm) throw new Error(`${name} is not a VRM`);
     VRMUtils.removeUnnecessaryVertices(gltf.scene);
@@ -488,6 +535,14 @@ export const STYLE = {
     shino: { idleRate: 0.88, posture: { chest: [-0.03, 0, 0], head: [-0.02, 0, 0] } },
     haru: { idleRate: 1, mirrorIdle: true, cadence: 0.96, posture: { chest: [0.07, 0, 0], head: [0.06, 0, 0] } },
     aiko: { idleRate: 1.05, cadence: 1.05, posture: { chest: [-0.02, 0, 0], head: [0, 0, 0.05] } },
+    taro: { idleRate: 0.95, cadence: 0.97, posture: { chest: [0.05, 0, 0] } },
+    yui: { idleRate: 1.06, cadence: 1.04, mirrorIdle: true, posture: { head: [0.03, 0, -0.04] } },
+    // Genji is the oldest: slower, a little stooped.
+    genji: { idleRate: 0.82, cadence: 0.9, posture: { chest: [0.12, 0, 0], head: [0.06, 0, 0] } },
+    hana: { idleRate: 1.02, cadence: 1.03, mirrorIdle: true, posture: { chest: [-0.03, 0, 0] } },
+    kenji: { idleRate: 1, cadence: 1.02, posture: { chest: [-0.03, 0, 0], head: [-0.02, 0, 0] } },
+    daichi: { idleRate: 0.94, cadence: 0.97, mirrorIdle: true, posture: { chest: [0.04, 0, 0] } },
+    sora: { idleRate: 1.1, cadence: 1.05, posture: { chest: [-0.02, 0, 0] } },
 };
 
 export { getBone, setBone, turnBy, preTurn };
