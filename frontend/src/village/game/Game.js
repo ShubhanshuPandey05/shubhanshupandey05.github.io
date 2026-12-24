@@ -21,7 +21,7 @@ import { Input } from './input';
 import { Weather } from './weather';
 import { Audio } from './audio';
 import { Petals, Rain, Puffs, Critters } from './effects';
-import { spawnVehicles } from './vehicles';
+import { spawnVehicles, updateRides, pushOutOfVehicles, vehiclesForMap } from './vehicles';
 import { Quests } from './quests';
 import { toon } from './shared';
 
@@ -402,6 +402,11 @@ export class Game {
         return layout;
     }
 
+    // Where each vehicle is now, for the map.
+    ridesForMap() {
+        return vehiclesForMap(this);
+    }
+
     resize() {
         const w = this.canvas.clientWidth || window.innerWidth;
         const h = this.canvas.clientHeight || window.innerHeight;
@@ -415,6 +420,7 @@ export class Game {
     start(touch = false) {
         if (this.mode === 'play') return;
         this.mode = 'play';
+        this.touch = touch;
         this.input.enabled = true;
         this.audio.start();
         this.rig.yaw = this.player.yaw;
@@ -529,7 +535,8 @@ export class Game {
 
         const focus = this.mode === 'play' ? (this.vehicle ? this.vehicle.pos : this.player.pos) : this.camera.position;
         const pushes = [{ x: this.player.pos.x, z: this.player.pos.z, r: 1.1, k: this.vehicle || this.player.mode !== 'walk' ? 0 : 1 }];
-        if (this.vehicle) pushes.push({ x: this.vehicle.pos.x, z: this.vehicle.pos.z, r: this.vehicle.kind === 'truck' ? 2.4 : 0, k: this.vehicle.kind === 'truck' ? 1.2 : 0 });
+        const ridePush = this.vehicle?.grassPush();
+        if (ridePush) pushes.push(ridePush);
         if (this.player.mode === 'fly' && this.player.pos.y - this.world.heightAt(this.player.pos.x, this.player.pos.z) < 6) pushes.push({ x: this.player.pos.x, z: this.player.pos.z, r: 5, k: 0.8 });
         this.grass.update(focus, pushes);
         this.grassNear.update(focus, pushes);
@@ -566,21 +573,20 @@ export class Game {
         this.rig.update(dt, input, 'play');
         const yaw = this.rig.facing();
         if (this.vehicle) {
-            if (input.take('horn') && this.vehicle.kind === 'truck') this.audio.horn();
+            if (input.take('horn')) this.vehicle.horn();
             this.vehicle.update(dt, input);
-            this.vehicle.seatWorld(player.pos);
-            player.pos.y -= 0.6;
+            this.vehicle.riderAt(player.pos);
             player.yaw = this.vehicle.yaw;
             player.mode = 'drive';
             player.speed = this.vehicle.speed;
-            if (this.vehicle.kind === 'truck') this.quests.progress('drive', this.vehicle.driven);
-            else this.quests.progress('boat', this.vehicle.driven);
+            this.vehicle.tasks(this.quests);
         } else {
             player.update(dt, input, yaw, this.rig.pitch);
             this.villagers.pushOut(player.pos);
             this.animals.pushOut(player.pos);
+            pushOutOfVehicles(this, player.pos);
         }
-        for (const v of this.vehicles) if (v !== this.vehicle && (v.speed > 0.05 || v.airborne)) v.update(dt, null);
+        updateRides(this, dt);
 
         // Interact.
         const near = this.nearest();
@@ -594,7 +600,8 @@ export class Game {
             ch.root.rotation.set(this.vehicle.pitch, this.vehicle.yaw, this.vehicle.roll, 'YXZ');
         } else ch.root.rotation.set(0, player.yaw, 0);
         if (player.mode === 'swim') ch.root.position.y = Math.max(player.pos.y, WATER - 1.05);
-        const steps = ch.animate(dt, { mode: player.mode, speed: player.speed, grounded: player.grounded, vy: player.vel.y, turn: player.turn, climb: player.climb, look: -this.rig.pitch * 0.5, ground: this.groundFn });
+        const pose = { mode: player.mode, speed: player.speed, grounded: player.grounded, vy: player.vel.y, turn: player.turn, climb: player.climb, look: -this.rig.pitch * 0.5, ground: this.groundFn };
+        const steps = ch.animate(dt, this.vehicle ? this.vehicle.rider(pose) : pose);
         player.stepsByFeet = !this.vehicle && !!ch.stepsByFeet;
         if (steps) for (let i = 0; i < steps.length; i++) player.footstep();
         const gh = player.ground(player.pos.x, player.pos.z, player.pos.y + 0.5).h;
@@ -637,7 +644,7 @@ export class Game {
             altitude: Math.max(0, player.pos.y - gh),
             water: waterNear,
             rain: this.weather.rain,
-            vehicle: this.vehicle?.kind || null,
+            vehicle: this.vehicle?.def.engine || null,
             vehicleSpeed: this.vehicle?.speed || 0,
             throttle: this.vehicle ? Math.abs(this.vehicle.throttle) : 0,
             skid: this.vehicle?.slip || 0,
@@ -655,6 +662,7 @@ export class Game {
                 facing: player.yaw,
                 mode: player.mode,
                 vehicle: this.vehicle?.kind || null,
+                ride: this.vehicle?.hud() || null,
                 speed: Math.round((this.vehicle ? this.vehicle.speed : player.speed) * 3.6),
                 prompt: near ? { label: near.label, verb: near.verb } : null,
                 weather: this.weather.label(),
@@ -690,7 +698,7 @@ export class Game {
         this.maskTex.needsUpdate = true;
     }
 
-    // Presses the grass where the player, the villagers, the animals and the truck's wheels go.
+    // Presses the grass where the player, the villagers, the animals and the wheels go.
     trod(dt) {
         const T = this.trail;
         const p = this.player;
@@ -698,17 +706,7 @@ export class Game {
             const sp = Math.hypot(p.vel.x, p.vel.z);
             if (sp > 0.2) T.stamp(p.pos.x, p.pos.z, 0.5, Math.min(1, 0.55 + sp * 0.08), p.vel.x / sp, p.vel.z / sp);
         }
-        if (this.vehicle?.kind === 'truck' && this.vehicle.speed > 0.5) {
-            const v = this.vehicle;
-            const fx = Math.sin(v.yaw);
-            const fz = Math.cos(v.yaw);
-            for (const [a, b] of [
-                [0.65, 1.0],
-                [-0.65, 1.0],
-                [0.65, -0.9],
-                [-0.65, -0.9],
-            ]) T.stamp(v.pos.x + fz * a + fx * b, v.pos.z - fx * a + fz * b, 0.4, 1, fx, fz);
-        }
+        this.vehicle?.trod(T);
         for (const v of this.villagers.list) if (v.walkSpeed > 0.2 && v.near < 60) T.stamp(v.pos.x, v.pos.z, 0.42, 0.8, Math.sin(v.yaw), Math.cos(v.yaw));
         for (const a of this.animals.list) if (a.speed > 0.2 && a.near < 60) T.stamp(a.pos.x, a.pos.z, a.sp.r * a.scale * 0.9, 0.9, Math.sin(a.yaw), Math.cos(a.yaw));
         // Raindrops make rings on water near you.
@@ -740,15 +738,14 @@ export class Game {
 
     nearest() {
         const p = this.player.pos;
-        if (this.vehicle) return { kind: 'exit', label: this.vehicle.kind === 'truck' ? 'Kei truck' : 'Boat', verb: 'Get out' };
+        if (this.vehicle) return { kind: 'exit', label: this.vehicle.def.label, verb: this.vehicle.exitVerb() };
         let best = null;
         let bd = 1e9;
         for (const v of this.vehicles) {
-            const d = Math.hypot(v.pos.x - p.x, v.pos.z - p.z);
-            const reach = v.kind === 'truck' ? 3.2 : 3.6;
-            if (d < reach && d < bd && Math.abs(v.pos.y - p.y) < 3) {
+            const d = v.reachFrom(p);
+            if (d < bd) {
                 bd = d;
-                best = { kind: 'vehicle', vehicle: v, label: v.kind === 'truck' ? 'Kei truck' : 'Boat', verb: v.kind === 'truck' ? 'Drive' : 'Take the boat' };
+                best = { kind: 'vehicle', vehicle: v, label: v.def.label, verb: v.def.verb };
             }
         }
         if (best) return best;
@@ -809,7 +806,8 @@ export class Game {
         this.vehicle = v;
         this.player.mode = 'drive';
         this.shadow.visible = false;
-        this.say(v.kind === 'truck' ? 'W to drive, S to brake and reverse, A and D to steer, Space for the handbrake, H for the horn' : 'W for the motor, A and D to steer');
+        v.enter(this);
+        this.say(v.help(this.touch));
         this.audio.thud(0.2);
     }
 
@@ -817,29 +815,7 @@ export class Game {
         const v = this.vehicle;
         if (!v) return;
         this.vehicle = null;
-        const { rx, rz } = v.axes();
-        // Step out on the driver's side, or the other if that is blocked or wet.
-        const tries = [
-            [-rx * 1.8, -rz * 1.8],
-            [rx * 1.8, rz * 1.8],
-            [Math.sin(v.yaw) * 3.2, Math.cos(v.yaw) * 3.2],
-        ];
-        let done = false;
-        for (const [dx, dz] of tries) {
-            const x = v.pos.x + dx;
-            const z = v.pos.z + dz;
-            const g = this.player.ground(x, z);
-            if (!this.colliders.blocked(x, z, 0.4, g.h) && (v.kind === 'truck' || g.h > WATER - 0.6)) {
-                this.player.pos.set(x, Math.max(g.h, v.pos.y), z);
-                done = true;
-                break;
-            }
-        }
-        if (!done) this.player.pos.set(v.pos.x - rx * 1.8, v.pos.y + 0.2, v.pos.z - rz * 1.8);
-        this.player.vel.set(v.vel.x * 0.3, 0, v.vel.y * 0.3);
-        this.player.mode = 'walk';
-        this.player.grounded = false;
-        if (WATER - this.player.ground(this.player.pos.x, this.player.pos.z).h > 1.3) this.player.mode = 'swim';
+        v.leave(this);
     }
 
     // Keeps the frame rate up: first fewer pixels, then less grass.

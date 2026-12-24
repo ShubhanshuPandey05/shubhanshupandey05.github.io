@@ -295,8 +295,10 @@ export class Avatar {
     /*
      * The player. `s` holds mode (walk, swim, fly, drive), speed (m/s), grounded, vertical
      * speed (vy), turn rate (-1..1), climb, look (head pitch), and ground(x, z, out), which
-     * gives the ground's height and normal for the feet. Returns the footfalls this frame
-     * (0 left, 1 right) when the clips are in charge of the feet.
+     * gives the ground's height and normal for the feet. Riding, it may also hold feet (two
+     * world points for the ankles: pedals or footrests) and bend (leaning forward to the
+     * handlebars, radians). Returns the footfalls this frame (0 left, 1 right) when the
+     * clips are in charge of the feet.
      */
     animate(dt, s) {
         if (!this.anim) {
@@ -374,6 +376,12 @@ export class Avatar {
         const gl = this.glance(dt, still);
         this.lookBy(T, clamp(turnRate * 0.12, -0.35, 0.35) * ground + gl.yaw, look * 0.4 + gl.pitch);
         this.carry(T, 1 - st.procW);
+        // On a bicycle or a moped: bent to the handlebars, feet on the pedals or footrests.
+        if (sit && s.bend) {
+            turnBy(T, BONE.spine, s.bend * 0.55 * seated, 0, 0);
+            turnBy(T, BONE.chest, s.bend * 0.45 * seated, 0, 0);
+        }
+        if (sit && s.feet && seated > 0.01 && !this.firstPerson) this.rig.reachFeet(T, s.feet, seated);
 
         // Feet on the ground.
         st.ik += ((grounded && s.ground ? 1 : 0) - st.ik) * Math.min(1, dt * 8);

@@ -1,0 +1,73 @@
+/* The vehicles on the map, and the list of rides beside it. */
+
+.vl-map__ride {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    background: #fff1bd;
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+}
+.vl-map__ride svg {
+    width: 16px;
+    height: 16px;
+}
+.vl-map__ride:hover,
+.vl-map__ride:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+}
+.vl-map__ride.is-up {
+    background: #dcecff;
+    border-style: dashed;
+    cursor: default;
+}
+.vl-map__ride.is-up:hover {
+    background: #dcecff;
+    color: var(--ink);
+}
+.vl-map__group {
+    margin: 0.4rem 1.1rem 0;
+    font: 800 0.72rem/1 var(--ui);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+}
+.vl-map__rideicon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    background: #fff1bd;
+}
+.vl-map__rideicon svg {
+    width: 14px;
+    height: 14px;
+}
+.vl-map__count {
+    margin-left: auto;
+    font: 700 0.75rem/1 var(--ui);
+    font-style: normal;
+    color: var(--ink-soft);
+}
+@media (max-width: 760px) {
+    .vl-map__ride {
+        width: 22px;
+        height: 22px;
+    }
+    .vl-map__ride svg {
+        width: 13px;
+        height: 13px;
+    }
+}
