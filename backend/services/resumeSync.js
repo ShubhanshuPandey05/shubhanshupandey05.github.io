@@ -42,6 +42,13 @@ export const repoKey = (url) =>
         .replace(/\.git$/, '')
         .replace(/\/+$/, '');
 
+// Writes the new and changed rows in one go, and nothing when all of them already match. The
+// database can be far from the server, so writing them one by one takes seconds.
+const saveAll = async (Model, rows) => {
+    const changed = rows.filter((row) => row.isNew || row.isModified());
+    if (changed.length) await Model.bulkSave(changed);
+};
+
 const findProject = (existing, item) => {
     const repo = repoKey(item.githubUrl);
     const title = titleKey(item.title);
@@ -55,6 +62,7 @@ const findProject = (existing, item) => {
 const syncProjects = async (items) => {
     const existing = await Project.find();
     const kept = new Set();
+    const rows = [];
     let order = 0;
     for (const item of items) {
         const title = clean(item.title);
@@ -76,22 +84,23 @@ const syncProjects = async (items) => {
             Object.assign(match, fields);
             if (githubUrl) match.githubUrl = githubUrl;
             if (liveUrl) match.liveUrl = liveUrl;
-            await match.save();
             kept.add(String(match._id));
+            rows.push(match);
         } else {
-            const created = await Project.create({ ...fields, title, githubUrl, liveUrl });
-            kept.add(String(created._id));
+            rows.push(new Project({ ...fields, title, githubUrl, liveUrl }));
         }
     }
+    await saveAll(Project, rows);
     const stale = existing.filter((p) => p.source === 'resume' && !kept.has(String(p._id)));
     if (stale.length) await Project.deleteMany({ _id: { $in: stale.map((p) => p._id) } });
-    return { count: kept.size, removed: stale.length };
+    return { count: rows.length, removed: stale.length };
 };
 
 const syncSkills = async (items) => {
     const existing = await Skill.find();
     const byKey = new Map(existing.map((s) => [skillKey(s.name), s]));
     const kept = new Set();
+    const rows = [];
     let order = 0;
     for (const item of items) {
         const name = clean(item.name);
@@ -103,11 +112,12 @@ const syncSkills = async (items) => {
             match.category = item.category;
             match.source = 'resume';
             match.order = order++;
-            await match.save();
+            rows.push(match);
         } else {
-            await Skill.create({ name, category: item.category, source: 'resume', order: order++ });
+            rows.push(new Skill({ name, category: item.category, source: 'resume', order: order++ }));
         }
     }
+    await saveAll(Skill, rows);
     const stale = existing.filter((s) => s.source === 'resume' && !kept.has(skillKey(s.name)));
     if (stale.length) await Skill.deleteMany({ _id: { $in: stale.map((s) => s._id) } });
     return { count: kept.size, removed: stale.length };
@@ -156,20 +166,25 @@ const removeRepeatsIn = async (Model, same) => {
 };
 
 // Leaves one copy of each skill, project and job, and returns the rows it removed.
-export const removeRepeats = async () => ({
-    skills: await removeRepeatsIn(Skill, sameSkill),
-    projects: await removeRepeatsIn(Project, sameProject),
-    experience: await removeRepeatsIn(Experience, sameJob),
-});
+export const removeRepeats = async () => {
+    const [skills, projects, experience] = await Promise.all([
+        removeRepeatsIn(Skill, sameSkill),
+        removeRepeatsIn(Project, sameProject),
+        removeRepeatsIn(Experience, sameJob),
+    ]);
+    return { skills, projects, experience };
+};
 
 // Writes parsed résumé sections to the database. Exported on its own for tests.
 export const applyResume = async (parsed) => {
     const summary = asSoftwareEngineer(clean(parsed.summary));
-    const projects = parsed.projects?.length ? await syncProjects(parsed.projects) : { count: 0, skipped: true };
-    const skills = parsed.skills?.length ? await syncSkills(parsed.skills) : { count: 0, skipped: true };
-    const experience = await syncExperience(parsed.experience || []);
-    await removeRepeats();
-    return { summary, projects, skills, experience };
+    const [projects, skills, experience] = await Promise.all([
+        parsed.projects?.length ? syncProjects(parsed.projects) : { count: 0, skipped: true },
+        parsed.skills?.length ? syncSkills(parsed.skills) : { count: 0, skipped: true },
+        syncExperience(parsed.experience || []),
+    ]);
+    const repeats = await removeRepeats();
+    return { summary, projects, skills, experience, repeats };
 };
 
 const getAbout = async () => (await About.findOne()) || About.create({});

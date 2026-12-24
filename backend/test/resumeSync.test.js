@@ -19,13 +19,15 @@ const fake = (Model) => {
         return doc;
     };
     Model.insertMany = async (list) => Promise.all(list.map((d) => Model.create(d)));
+    Model.bulkSave = async (docs) => {
+        for (const doc of docs) {
+            await doc.validate();
+            if (!rows().includes(doc)) rows().push(doc);
+        }
+    };
     Model.deleteMany = async (filter = {}) => {
         const ids = filter._id?.$in?.map(String);
         stores.set(Model.modelName, ids ? rows().filter((d) => !ids.includes(String(d._id))) : []);
-    };
-    Model.prototype.save = async function save() {
-        await this.validate();
-        return this;
     };
 };
 [Project, Skill, Experience].forEach(fake);
