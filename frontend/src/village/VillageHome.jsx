@@ -11,6 +11,7 @@ import Hud, { Prompt } from './ui/Hud';
 import Journal from './ui/Journal';
 import MapView from './ui/MapView';
 import Touch from './ui/Touch';
+import Life from './ui/Life';
 import { slug, useTitle } from './lib';
 
 /*
@@ -349,6 +350,7 @@ const VillageHome = () => {
                 />
             )}
             {phase === 'play' && touch && !overlay && <Touch input={input} />}
+            {phase === 'play' && !overlay && <Life game={gameRef.current} touch={touch} />}
             {phase === 'play' && touch && !overlay && (
                 <div className="vl-touchprompt">
                     <Prompt onAct={() => gameRef.current?.input.press('act')} touch />

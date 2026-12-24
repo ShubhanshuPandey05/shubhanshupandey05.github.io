@@ -37,6 +37,27 @@ SHA-256 of the files used, for anyone re-baking:
 
 ```
 node scripts/bake-village-motions.mjs AnimationLibrary_Godot_Standard.glb UAL2_Standard.glb
+node scripts/bake-village-motions.mjs AnimationLibrary_Godot_Standard.glb UAL2_Standard.glb --set activities
 ```
 
+The first writes `motions.glb`, the second `activities.glb` (about 260 KB for 11 clips). The game loads `activities.glb` in the background while the valley loads; if it can't, the player still fishes, chops and cooks, just without those moves.
+
 It moves each clip off the packs' mannequin skeleton onto a standard humanoid (both are lined up in a T-pose first, so the clips fit bodies of any shape), samples it 30 times a second, and keeps only the turn of each humanoid bone and the movement of the hips, at 16 bits a number (about 550 KB for all 19 clips). For walking, jogging and sprinting it also measures how fast the clip covers the ground and when each foot is down, so the game can play them at the speed the character really moves and keep planted feet still. The game fits the clips to each VRM character as it loads (`src/village/game/motion.js`). No mesh, texture or other part of the packs is shipped.
+
+## The player's activities: `activities.glb`
+
+`activities.glb` holds the clips for the things the player can do in the valley (fishing, chopping wood, sitting, eating, dancing, cooking), from the same two packs:
+
+| In the game | Clip in the pack | Used for |
+| --- | --- | --- |
+| `cast` | OverhandThrow (pack 2) | casting a fishing line |
+| `holdRod` | Idle_Torch_Loop (pack 1), mirrored onto the right arm | holding the rod out while waiting for a bite |
+| `reel` | Sword_Idle (pack 1) | braced, reeling a fish in |
+| `chop` | TreeChopping_Loop (pack 2) | chopping wood (with an axe in the hand) |
+| `sitDown`, `sit`, `standUp` | Sitting_Enter, Sitting_Idle_Loop, Sitting_Exit (pack 1) | sitting on benches and logs |
+| `eat` | Consume (pack 2), mirrored | eating a dish you cooked |
+| `dance` | Dance_Loop (pack 1) | dancing (G) |
+| `interact` | Interact (pack 1) | cooking at the stove or a campfire |
+| `no` | Idle_No_Loop (pack 2), head only | a shake of the head when a fish gets away |
+
+The player's garden and building borrow from `motions.glb` too: `plant` to sow, `harvest` to pull up crops and weeds and pick mushrooms, `water` with a watering can, `kneel` with a hammer to build or break stone, and `yes` on landing a fish.

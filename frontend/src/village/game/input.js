@@ -36,6 +36,7 @@ export class Input {
         this.joy = { x: 0, y: 0, active: false };
         this.touchButtons = new Set();
         this.enabled = false;
+        this.frozen = false; // busy (fishing, sitting, building): no walking, jumping or flying
         this.locked = false;
         this.dragging = false;
         this.sensitivity = 1;
@@ -117,12 +118,14 @@ export class Input {
     }
 
     is(action) {
+        if (this.frozen) return false;
         if (this.touchButtons.has(action)) return true;
         return KEYS[action].some((k) => this.down.has(k));
     }
 
     // The direction to move, -1..1 on each axis (x right, y forward), and whether to run.
     move() {
+        if (this.frozen) return { x: 0, y: 0, run: false, amount: 0 };
         let x = 0;
         let y = 0;
         if (this.is('forward')) y += 1;
@@ -144,6 +147,7 @@ export class Input {
     }
 
     take(name) {
+        if (this.frozen && (name === 'jump' || name === 'fly')) return false;
         if (this.pressed.has(name)) {
             this.pressed.delete(name);
             return true;

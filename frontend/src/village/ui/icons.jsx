@@ -50,3 +50,6 @@ export const TaskIcon = ({ id }) => {
     const I = ICONS[id] || TbFeather;
     return <I aria-hidden="true" />;
 };
+
+// Icons for tasks that other parts of the game add (village life: fishing, the garden, ...).
+export const addTaskIcons = (more) => Object.assign(ICONS, more);
