@@ -15,6 +15,7 @@ import paperworkThumb from './assets/design-paperwork.webp';
 import rickshawThumb from './assets/design-rickshaw.webp';
 import villageThumb from './assets/design-village.webp';
 import folioThumb from './assets/design-folio.webp';
+import glanceThumb from './assets/design-glance.webp';
 
 const DESIGN_OPTIONS = [
     {
@@ -83,10 +84,16 @@ const DESIGN_OPTIONS = [
         thumb: folioThumb,
         about: 'One calm page that reads like a well-set profile: your name, role, availability, contact and key facts on the first screen, then about, experience, projects, skills and education in plain words, with the dates down the left. Nothing to play or learn, light and dark modes, and it prints as a tidy résumé.',
     },
+    {
+        id: 'glance',
+        name: 'Glance',
+        thumb: glanceThumb,
+        about: 'Everything a visitor needs on the first screen, in plain words and bold type: your name and what you do, then six short answers on a blue panel (what you are working on, what you have built, where you have worked, your tools, your degree, how to reach you). Below, one section per question. No games, nothing to operate.',
+    },
 ];
 
 // The designs that show the portrait photo.
-const PORTRAIT_DESIGNS = ['ascii', 'mosaic', 'kinetic', 'prism', 'mainframe', 'paperwork', 'rickshaw', 'folio'];
+const PORTRAIT_DESIGNS = ['ascii', 'mosaic', 'kinetic', 'prism', 'mainframe', 'paperwork', 'rickshaw', 'folio', 'glance'];
 
 const Choice = ({ name, value, selected, onSelect, live, title, children, art, previewHref }) => (
     <label className={`cms-choice ${selected ? 'is-selected' : ''}`}>
@@ -218,7 +225,9 @@ const Appearance = () => {
                                     ? 'The photo on the painted billboard by the road, at the Rickshaw About stop.'
                                     : draft.design === 'folio'
                                       ? 'The photo beside your name on the Folio first screen. Phones show a round crop of your face.'
-                                      : 'Classic, Fathom and Village don’t show the portrait; it is kept for when you switch back.'
+                                      : draft.design === 'glance'
+                                        ? 'The photo beside your name on the Glance first screen, in black and white.'
+                                        : 'Classic, Fathom and Village don’t show the portrait; it is kept for when you switch back.'
                 }
             >
                 <div className="cms-choices" role="radiogroup" aria-label="Portrait">

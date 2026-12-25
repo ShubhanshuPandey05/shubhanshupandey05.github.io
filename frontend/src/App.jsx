@@ -68,6 +68,11 @@ const FolioBlog = lazy(() => import('./folio/pages/BlogPage'));
 const FolioPost = lazy(() => import('./folio/pages/BlogPost'));
 const FolioResume = lazy(() => import('./folio/pages/ResumeViewer'));
 const FolioNotFound = lazy(() => import('./folio/pages/NotFound'));
+const GlanceHome = lazy(() => import('./glance/GlanceHome'));
+const GlanceBlog = lazy(() => import('./glance/pages/BlogPage'));
+const GlancePost = lazy(() => import('./glance/pages/BlogPost'));
+const GlanceResume = lazy(() => import('./glance/pages/ResumeViewer'));
+const GlanceNotFound = lazy(() => import('./glance/pages/NotFound'));
 
 // The CMS.
 const Login = lazy(() => import('./pages/admin/Login'));
@@ -110,11 +115,11 @@ function App() {
                         <Suspense fallback={<BootScreen />}>
                             <Routes>
                                 {/* Public portfolio */}
-                                <Route path="/" element={<Designed ascii={AsciiHome} classic={ClassicHome} fathom={FathomHome} mosaic={MosaicHome} kinetic={KineticHome} prism={PrismHome} mainframe={MainframeHome} paperwork={PaperworkHome} rickshaw={RickshawHome} village={VillageHome} folio={FolioHome} />} />
+                                <Route path="/" element={<Designed ascii={AsciiHome} classic={ClassicHome} fathom={FathomHome} mosaic={MosaicHome} kinetic={KineticHome} prism={PrismHome} mainframe={MainframeHome} paperwork={PaperworkHome} rickshaw={RickshawHome} village={VillageHome} folio={FolioHome} glance={GlanceHome} />} />
                                 <Route path="/work" element={<WorkPage />} />
-                                <Route path="/blog" element={<Designed ascii={AsciiBlog} classic={ClassicBlog} fathom={FathomBlog} mosaic={MosaicBlog} kinetic={KineticBlog} prism={PrismBlog} mainframe={MainframeBlog} paperwork={PaperworkBlog} rickshaw={RickshawBlog} village={VillageBlog} folio={FolioBlog} />} />
-                                <Route path="/blog/:slug" element={<Designed ascii={AsciiPost} classic={ClassicPost} fathom={FathomPost} mosaic={MosaicPost} kinetic={KineticPost} prism={PrismPost} mainframe={MainframePost} paperwork={PaperworkPost} rickshaw={RickshawPost} village={VillagePost} folio={FolioPost} />} />
-                                <Route path="/resume" element={<Designed ascii={AsciiResume} classic={ClassicResume} fathom={FathomResume} mosaic={MosaicResume} kinetic={KineticResume} prism={PrismResume} mainframe={MainframeResume} paperwork={PaperworkResume} rickshaw={RickshawResume} village={VillageResume} folio={FolioResume} />} />
+                                <Route path="/blog" element={<Designed ascii={AsciiBlog} classic={ClassicBlog} fathom={FathomBlog} mosaic={MosaicBlog} kinetic={KineticBlog} prism={PrismBlog} mainframe={MainframeBlog} paperwork={PaperworkBlog} rickshaw={RickshawBlog} village={VillageBlog} folio={FolioBlog} glance={GlanceBlog} />} />
+                                <Route path="/blog/:slug" element={<Designed ascii={AsciiPost} classic={ClassicPost} fathom={FathomPost} mosaic={MosaicPost} kinetic={KineticPost} prism={PrismPost} mainframe={MainframePost} paperwork={PaperworkPost} rickshaw={RickshawPost} village={VillagePost} folio={FolioPost} glance={GlancePost} />} />
+                                <Route path="/resume" element={<Designed ascii={AsciiResume} classic={ClassicResume} fathom={FathomResume} mosaic={MosaicResume} kinetic={KineticResume} prism={PrismResume} mainframe={MainframeResume} paperwork={PaperworkResume} rickshaw={RickshawResume} village={VillageResume} folio={FolioResume} glance={GlanceResume} />} />
 
                                 {/* CMS */}
                                 <Route path="/admin/login" element={<Login />} />
@@ -129,7 +134,7 @@ function App() {
                                     <Route path="blogs" element={<ManageBlogs />} />
                                 </Route>
 
-                                <Route path="*" element={<Designed ascii={AsciiNotFound} classic={ClassicNotFound} fathom={FathomNotFound} mosaic={MosaicNotFound} kinetic={KineticNotFound} prism={PrismNotFound} mainframe={MainframeNotFound} paperwork={PaperworkNotFound} rickshaw={RickshawNotFound} village={VillageNotFound} folio={FolioNotFound} />} />
+                                <Route path="*" element={<Designed ascii={AsciiNotFound} classic={ClassicNotFound} fathom={FathomNotFound} mosaic={MosaicNotFound} kinetic={KineticNotFound} prism={PrismNotFound} mainframe={MainframeNotFound} paperwork={PaperworkNotFound} rickshaw={RickshawNotFound} village={VillageNotFound} folio={FolioNotFound} glance={GlanceNotFound} />} />
                             </Routes>
                         </Suspense>
                     </Router>

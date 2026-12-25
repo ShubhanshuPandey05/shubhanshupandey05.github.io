@@ -12,6 +12,7 @@ const BOOT = {
     rickshaw: { light: '#ffc52e', dark: '#2c0f3d' },
     village: { light: '#3f95f0', dark: '#3f95f0' }, // the valley is always in daylight
     folio: { light: '#f6f4ef', dark: '#141413' },
+    glance: { light: '#f5f5f1', dark: '#0d0e12' },
     default: { light: '#f4f3ef', dark: '#0b0b0c' },
 };
 
@@ -24,10 +25,10 @@ export const BootScreen = () => {
 };
 
 // Renders the page from whichever design the CMS has selected (ASCII when unknown).
-const Designed = ({ ascii, classic, fathom, mosaic, kinetic, prism, mainframe, paperwork, rickshaw, village, folio }) => {
+const Designed = ({ ascii, classic, fathom, mosaic, kinetic, prism, mainframe, paperwork, rickshaw, village, folio, glance }) => {
     const { design, ready } = useSettings();
     if (!ready) return <BootScreen />;
-    const pages = { ascii, classic, fathom, mosaic, kinetic, prism, mainframe, paperwork, rickshaw, village, folio };
+    const pages = { ascii, classic, fathom, mosaic, kinetic, prism, mainframe, paperwork, rickshaw, village, folio, glance };
     const Page = pages[design] || ascii;
     return (
         <Suspense fallback={<BootScreen />}>
