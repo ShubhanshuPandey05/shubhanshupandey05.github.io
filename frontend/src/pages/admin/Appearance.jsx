@@ -14,6 +14,7 @@ import mainframeThumb from './assets/design-mainframe.webp';
 import paperworkThumb from './assets/design-paperwork.webp';
 import rickshawThumb from './assets/design-rickshaw.webp';
 import villageThumb from './assets/design-village.webp';
+import folioThumb from './assets/design-folio.webp';
 
 const DESIGN_OPTIONS = [
     {
@@ -76,10 +77,16 @@ const DESIGN_OPTIONS = [
         thumb: villageThumb,
         about: 'An open valley to roam in first or third person, as you: meadows, rice paddies, a river, a lake and mountains under painted skies. Every project is a workshop to walk into. Visitors can swim, fly, drive a kei truck, take a boat, finish tasks for achievements and travel anywhere from the map.',
     },
+    {
+        id: 'folio',
+        name: 'Folio',
+        thumb: folioThumb,
+        about: 'One calm page that reads like a well-set profile: your name, role, availability, contact and key facts on the first screen, then about, experience, projects, skills and education in plain words, with the dates down the left. Nothing to play or learn, light and dark modes, and it prints as a tidy résumé.',
+    },
 ];
 
 // The designs that show the portrait photo.
-const PORTRAIT_DESIGNS = ['ascii', 'mosaic', 'kinetic', 'prism', 'mainframe', 'paperwork', 'rickshaw'];
+const PORTRAIT_DESIGNS = ['ascii', 'mosaic', 'kinetic', 'prism', 'mainframe', 'paperwork', 'rickshaw', 'folio'];
 
 const Choice = ({ name, value, selected, onSelect, live, title, children, art, previewHref }) => (
     <label className={`cms-choice ${selected ? 'is-selected' : ''}`}>
@@ -209,7 +216,9 @@ const Appearance = () => {
                                   ? 'The photo clipped to the Paperwork About sheet, printed in dots with the three inks of the page.'
                                   : draft.design === 'rickshaw'
                                     ? 'The photo on the painted billboard by the road, at the Rickshaw About stop.'
-                                    : 'Classic, Fathom and Village don’t show the portrait; it is kept for when you switch back.'
+                                    : draft.design === 'folio'
+                                      ? 'The photo beside your name on the Folio first screen. Phones show a round crop of your face.'
+                                      : 'Classic, Fathom and Village don’t show the portrait; it is kept for when you switch back.'
                 }
             >
                 <div className="cms-choices" role="radiogroup" aria-label="Portrait">

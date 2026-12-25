@@ -16,6 +16,7 @@ import mainframeThumb from './assets/design-mainframe.webp';
 import paperworkThumb from './assets/design-paperwork.webp';
 import rickshawThumb from './assets/design-rickshaw.webp';
 import villageThumb from './assets/design-village.webp';
+import folioThumb from './assets/design-folio.webp';
 
 const DESIGNS = {
     ascii: { badge: 'ASCII design', line: 'The ASCII design is live: your portrait in characters, rewritten by scrolling.' },
@@ -28,6 +29,7 @@ const DESIGNS = {
     paperwork: { badge: 'Paperwork design', line: 'The Paperwork design is live: a pad of forms you can tear through, with every project printed as the piece of paper it replaced.' },
     rickshaw: { badge: 'Rickshaw design', line: 'The Rickshaw design is live: a toy planet to ride around in your auto-rickshaw, with a building for every project and a kite for every skill.' },
     village: { badge: 'Village design', line: 'The Village design is live: a valley to roam as you, with a workshop for every project, vehicles, tasks and a map to travel anywhere.' },
+    folio: { badge: 'Folio design', line: 'The Folio design is live: one calm page that reads like a well-set profile, with your experience, projects, skills and contact in plain words.' },
 };
 
 const greeting = () => {
@@ -137,7 +139,7 @@ const Dashboard = () => {
                     <p>{live.line}</p>
                     <div className="cms-hero__live">
                         <span className="cms-badge cms-badge--live">{live.badge}</span>
-                        {['ascii', 'mosaic', 'kinetic', 'prism', 'mainframe', 'paperwork', 'rickshaw'].includes(design) && <span className="cms-badge">{portrait.label} portrait</span>}
+                        {['ascii', 'mosaic', 'kinetic', 'prism', 'mainframe', 'paperwork', 'rickshaw', 'folio'].includes(design) && <span className="cms-badge">{portrait.label} portrait</span>}
                         {!settings.available && <span className="cms-badge cms-badge--warn">Settings API not deployed</span>}
                     </div>
                     <Link to="/admin/appearance" className="cms-btn cms-btn--primary">
@@ -149,7 +151,7 @@ const Dashboard = () => {
                         <PortraitPreview url={portrait.url} rows={64} />
                     ) : (
                         <img
-                            src={{ fathom: fathomThumb, mosaic: mosaicThumb, kinetic: kineticThumb, prism: prismThumb, mainframe: mainframeThumb, paperwork: paperworkThumb, rickshaw: rickshawThumb, village: villageThumb }[design] || classicThumb}
+                            src={{ fathom: fathomThumb, mosaic: mosaicThumb, kinetic: kineticThumb, prism: prismThumb, mainframe: mainframeThumb, paperwork: paperworkThumb, rickshaw: rickshawThumb, village: villageThumb, folio: folioThumb }[design] || classicThumb}
                             alt=""
                             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                         />
