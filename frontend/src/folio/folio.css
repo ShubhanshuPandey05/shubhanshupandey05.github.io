@@ -1,0 +1,1519 @@
+/*
+ * Folio: one calm page that reads like a well-set profile.
+ *
+ * Every class starts with fo-. The tokens live on html.fo-on (set by Frame.jsx
+ * while a Folio page is mounted), so nothing here reaches the other designs or
+ * the CMS. Light is the default; dark follows the site-wide switch (html
+ * without .light).
+ */
+
+html.fo-on {
+    --fo-bg: #f6f4ef;
+    --fo-raised: #fbfaf7;
+    --fo-ink: #1c1b19;
+    --fo-text: #36342f;
+    --fo-muted: #67645c;
+    --fo-line: #e4e0d7;
+    --fo-line-strong: #cfcabf;
+    --fo-chip: rgb(28 27 25 / 0.055);
+    --fo-chip-text: #48463f;
+    --fo-accent: #2c6a53;
+    --fo-accent-hover: #1f5040;
+    --fo-accent-soft: rgb(44 106 83 / 0.1);
+    --fo-live: #2e8a5e;
+    --fo-photo: #e9e5dc;
+    --fo-btn-ink: #1c1b19;
+    --fo-btn-ink-text: #f6f4ef;
+    --fo-btn-ink-hover: #36342f;
+    --fo-selection: rgb(44 106 83 / 0.2);
+
+    --fo-serif: 'Source Serif 4 Variable', 'Source Serif 4', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+    --fo-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+    --fo-max: 70rem;
+    --fo-gutter: clamp(1.25rem, 5vw, 3.5rem);
+    --fo-side: clamp(9.5rem, 17vw, 13.5rem);
+    --fo-col-gap: clamp(1.5rem, 4vw, 4rem);
+    --fo-measure: 40rem;
+    --fo-bar-h: 4rem;
+
+    background: var(--fo-bg);
+    color-scheme: light;
+    scroll-padding-top: calc(var(--fo-bar-h) + 1.5rem);
+}
+
+html.fo-on:not(.light) {
+    --fo-bg: #141413;
+    --fo-raised: #1c1c1a;
+    --fo-ink: #eeebe4;
+    --fo-text: #cfcbc2;
+    --fo-muted: #a39f96;
+    --fo-line: #2a2926;
+    --fo-line-strong: #3d3b37;
+    --fo-chip: rgb(238 235 228 / 0.07);
+    --fo-chip-text: #d3cfc6;
+    --fo-accent: #84c9ab;
+    --fo-accent-hover: #a7dcc4;
+    --fo-accent-soft: rgb(132 201 171 / 0.12);
+    --fo-live: #5fc493;
+    --fo-photo: #e2ded5;
+    --fo-btn-ink: #eeebe4;
+    --fo-btn-ink-text: #141413;
+    --fo-btn-ink-hover: #d6d2c9;
+    --fo-selection: rgb(132 201 171 / 0.28);
+    color-scheme: dark;
+}
+
+html.fo-on body {
+    background: var(--fo-bg);
+    color: var(--fo-text);
+    transition: none;
+}
+
+html.fo-on ::selection {
+    background: var(--fo-selection);
+    color: inherit;
+}
+
+.fo {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    background: var(--fo-bg);
+    color: var(--fo-text);
+    font-family: var(--fo-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-kerning: normal;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+.fo *,
+.fo *::before,
+.fo *::after {
+    box-sizing: border-box;
+}
+
+:where(.fo) :where(h1, h2, h3, p, ul, ol, dl, dd, figure) {
+    margin: 0;
+}
+
+:where(.fo) :where(ul, ol) {
+    padding: 0;
+}
+
+:where(.fo) a {
+    color: inherit;
+}
+
+.fo :focus-visible {
+    outline: 2px solid var(--fo-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.fo [hidden] {
+    display: none !important;
+}
+
+/* Points and write-ups one tap away. A class, not [hidden], so print can bring them back. */
+.fo-folded {
+    display: none !important;
+}
+
+.fo-main {
+    flex: 1;
+}
+
+.fo-main:focus {
+    outline: none;
+}
+
+.fo-wrap {
+    width: 100%;
+    max-width: calc(var(--fo-max) + 2 * var(--fo-gutter));
+    margin-inline: auto;
+    padding-inline: var(--fo-gutter);
+}
+
+/* For screen readers only. */
+.fo-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.fo-skip {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.6rem 0.9rem;
+    border-radius: 8px;
+    background: var(--fo-btn-ink);
+    color: var(--fo-btn-ink-text);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+}
+
+.fo-skip:focus {
+    transform: none;
+}
+
+/* ------------------------------------------------------------------ links and buttons */
+
+.fo-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25em;
+    color: var(--fo-accent);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--fo-accent) 35%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition:
+        color 0.15s ease,
+        text-decoration-color 0.15s ease;
+}
+
+.fo-link svg {
+    flex: none;
+    width: 0.85em;
+    height: 0.85em;
+    align-self: center;
+}
+
+.fo-link:hover {
+    color: var(--fo-accent-hover);
+    text-decoration-color: currentColor;
+}
+
+.fo-link--big {
+    font-family: var(--fo-serif);
+    font-size: clamp(1.375rem, 1rem + 1.4vw, 1.875rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-variation-settings: 'opsz' 32;
+    overflow-wrap: anywhere;
+}
+
+.fo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.15rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.9688rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.fo-btn svg {
+    width: 1.05em;
+    height: 1.05em;
+    flex: none;
+}
+
+.fo-btn--small {
+    min-height: 2.25rem;
+    padding: 0 0.85rem;
+    font-size: 0.9062rem;
+}
+
+.fo-btn--ink {
+    background: var(--fo-btn-ink);
+    color: var(--fo-btn-ink-text);
+}
+
+.fo-btn--ink:hover {
+    background: var(--fo-btn-ink-hover);
+}
+
+.fo-btn--line {
+    border-color: var(--fo-line-strong);
+    background: transparent;
+    color: var(--fo-ink);
+}
+
+.fo-btn--line:hover {
+    border-color: var(--fo-ink);
+}
+
+.fo-btn--quiet {
+    padding-inline: 0.6rem;
+    background: transparent;
+    color: var(--fo-muted);
+}
+
+.fo-btn--quiet:hover {
+    color: var(--fo-ink);
+}
+
+.fo-iconbtn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--fo-muted);
+    cursor: pointer;
+    transition:
+        color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.fo-iconbtn svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.fo-iconbtn:hover {
+    color: var(--fo-ink);
+    background: var(--fo-chip);
+}
+
+.fo-textbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: var(--fo-muted);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+}
+
+.fo-textbtn:hover {
+    color: var(--fo-ink);
+}
+
+/* ------------------------------------------------------------------ the bar */
+
+.fo-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--fo-bg) 90%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
+}
+
+.fo-bar.is-scrolled {
+    border-bottom-color: var(--fo-line);
+}
+
+.fo-bar__in {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: var(--fo-bar-h);
+}
+
+.fo-bar__name {
+    margin-right: auto;
+    color: var(--fo-ink);
+    font-family: var(--fo-serif);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variation-settings: 'opsz' 20;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.fo-nav {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.fo-nav a,
+.fo-menu a {
+    position: relative;
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    color: var(--fo-muted);
+    font-size: 0.9688rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.fo-nav a:hover,
+.fo-menu a:hover {
+    color: var(--fo-ink);
+}
+
+.fo-nav a[aria-current] {
+    color: var(--fo-ink);
+}
+
+.fo-nav a[aria-current]::after {
+    content: '';
+    position: absolute;
+    left: 0.7rem;
+    right: 0.7rem;
+    bottom: 0.2rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--fo-accent);
+}
+
+.fo-bar__tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.fo-bar__tools .fo-btn {
+    margin-right: 0.25rem;
+}
+
+/* On phones the theme switch lives in the menu, so the bar keeps to name, résumé and menu. */
+.fo-bar__theme {
+    display: none;
+}
+
+/* The smallest phones keep the name and the menu; the résumé is in the menu too. */
+@media (max-width: 22.4rem) {
+    .fo-bar__tools .fo-btn {
+        display: none;
+    }
+}
+
+.fo-menu {
+    border-top: 1px solid var(--fo-line);
+    background: var(--fo-bg);
+}
+
+.fo-menu__in {
+    padding-block: 0.25rem 1rem;
+}
+
+.fo-menu nav {
+    display: grid;
+}
+
+.fo-menu__theme {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.85rem 0;
+    border: 0;
+    border-top: 1px solid var(--fo-line);
+    background: none;
+    color: var(--fo-muted);
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+
+.fo-menu__theme:hover {
+    color: var(--fo-ink);
+}
+
+.fo-menu__theme svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.fo-menu a {
+    padding: 0.85rem 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--fo-line);
+    font-size: 1.0625rem;
+}
+
+.fo-menu nav a:last-child {
+    border-bottom: 0;
+}
+
+.fo-menu a[aria-current] {
+    color: var(--fo-accent);
+}
+
+@media (min-width: 58rem) {
+    .fo-nav {
+        display: flex;
+    }
+
+    .fo-bar__menu,
+    .fo-menu {
+        display: none !important;
+    }
+
+    .fo-bar__theme {
+        display: inline-grid;
+    }
+
+    .fo-bar__in {
+        gap: 1.5rem;
+    }
+
+    .fo-bar__tools {
+        gap: 0.5rem;
+        margin-left: 0.5rem;
+    }
+
+    .fo-bar__tools .fo-btn {
+        margin-right: 0;
+    }
+}
+
+/* ------------------------------------------------------------------ the first screen */
+
+.fo-intro {
+    padding-block: clamp(2rem, 5.5vw, 5rem) 0;
+}
+
+.fo-intro__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        'photo'
+        'text';
+    gap: 1.5rem;
+}
+
+.fo-intro__text {
+    grid-area: text;
+    min-width: 0;
+}
+
+.fo-portrait {
+    grid-area: photo;
+    position: relative;
+    width: 5.5rem;
+    height: 5.5rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--fo-photo);
+    isolation: isolate;
+}
+
+/* On phones the face, round; from tablets up the whole photo. */
+.fo-portrait img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 250%;
+    height: auto;
+    max-width: none;
+    transform: translate(calc(var(--fx, 50) * -1%), calc(var(--fy, 25) * -1%));
+    filter: grayscale(1) contrast(1.04);
+    mix-blend-mode: multiply;
+}
+
+html.fo-on:not(.light) .fo-portrait img {
+    filter: grayscale(1) contrast(1.04) brightness(0.96);
+}
+
+.fo-status {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    color: var(--fo-accent);
+    font-size: 0.9688rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.fo-status i {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.45em;
+    border-radius: 50%;
+    background: var(--fo-live);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--fo-live) 18%, transparent);
+}
+
+.fo-name {
+    margin-top: 1rem;
+    color: var(--fo-ink);
+    font-family: var(--fo-serif);
+    font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5.25rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'opsz' 60;
+    text-wrap: balance;
+}
+
+.fo-role {
+    margin-top: 1rem;
+    color: var(--fo-muted);
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
+    line-height: 1.4;
+}
+
+.fo-lede {
+    max-width: 34em;
+    margin-top: 1.5rem;
+    color: var(--fo-ink);
+    font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.4375rem);
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+}
+
+.fo-lede strong {
+    font-weight: 600;
+}
+
+.fo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 2rem;
+}
+
+/* The copy button has no box, so its icon lines up with the text above when it wraps onto a line of its own. */
+.fo-actions .fo-btn--quiet {
+    margin-inline-start: -0.6rem;
+}
+
+.fo-profiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.25rem;
+    list-style: none;
+    font-size: 0.9688rem;
+}
+
+.fo-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
+    border-top: 1px solid var(--fo-line-strong);
+}
+
+.fo-fact {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--fo-line);
+}
+
+.fo-fact dt {
+    margin-bottom: 0.3rem;
+    color: var(--fo-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.fo-fact dd {
+    color: var(--fo-ink);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.fo-fact dd + dd {
+    margin-top: 0.15rem;
+}
+
+.fo-fact strong {
+    font-weight: 600;
+}
+
+.fo-fact .fo-fact__sub {
+    color: var(--fo-muted);
+    font-size: 0.9375rem;
+}
+
+.fo-nowrap {
+    white-space: nowrap;
+}
+
+@media (min-width: 36rem) {
+    .fo-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 2rem;
+    }
+}
+
+@media (min-width: 45rem) {
+    .fo-intro__grid {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: 'text photo';
+        align-items: end;
+        column-gap: clamp(2rem, 5vw, 4.5rem);
+    }
+
+    .fo-portrait {
+        width: clamp(11rem, 19vw, 16.5rem);
+        height: auto;
+        aspect-ratio: 4 / 5;
+        border-radius: 14px;
+    }
+
+    .fo-portrait img {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 0;
+        transform: none;
+    }
+
+    .fo-intro__text .fo-status {
+        margin-top: 0;
+    }
+}
+
+@media (min-width: 62rem) {
+    .fo-facts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 2.5rem;
+    }
+
+    .fo-fact {
+        padding-block: 1.25rem 1.35rem;
+    }
+
+    /* The last row has nothing under it. */
+    .fo-fact:nth-last-child(-n + 3):nth-child(3n + 1),
+    .fo-fact:nth-last-child(-n + 3):nth-child(3n + 1) ~ .fo-fact {
+        border-bottom: 0;
+    }
+}
+
+/* ------------------------------------------------------------------ sections and rows */
+
+/* Margin, not padding, so a jump to #experience lands with the title just under the bar. */
+.fo-sec {
+    margin-top: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.fo-sec__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--fo-line-strong);
+}
+
+.fo-sec__title {
+    color: var(--fo-ink);
+    font-family: var(--fo-serif);
+    font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.375rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+    font-variation-settings: 'opsz' 48;
+}
+
+.fo-sec__meta {
+    color: var(--fo-muted);
+    font-size: 0.9375rem;
+}
+
+.fo-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--fo-line);
+}
+
+.fo-row:last-child {
+    border-bottom: 0;
+}
+
+.fo-row__side {
+    color: var(--fo-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+}
+
+.fo-row__side:empty {
+    display: none;
+}
+
+.fo-row__main {
+    min-width: 0;
+}
+
+@media (min-width: 45rem) {
+    .fo-row {
+        grid-template-columns: var(--fo-side) minmax(0, 1fr);
+        column-gap: var(--fo-col-gap);
+        padding-block: 2rem;
+    }
+
+    .fo-row__side:empty {
+        display: block;
+    }
+}
+
+.fo-when {
+    color: var(--fo-ink);
+    font-weight: 500;
+}
+
+.fo-dur,
+.fo-side-note {
+    margin-top: 0.15rem;
+}
+
+.fo-side-title {
+    color: var(--fo-ink);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.fo-item__title {
+    color: var(--fo-ink);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+}
+
+.fo-item__meta {
+    margin-top: 0.15rem;
+    color: var(--fo-muted);
+    font-size: 1rem;
+}
+
+/* A middle dot between two facts on one line, with room to breathe. */
+.fo-sep {
+    margin-inline: 0.4em;
+    color: var(--fo-muted);
+}
+
+.fo-item__org {
+    color: var(--fo-text);
+    font-weight: 500;
+}
+
+.fo-item__summary {
+    max-width: var(--fo-measure);
+    margin-top: 0.75rem;
+    color: var(--fo-text);
+    text-wrap: pretty;
+}
+
+.fo-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.6rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--fo-accent-soft);
+    color: var(--fo-accent);
+    font-family: var(--fo-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    vertical-align: 0.2em;
+}
+
+.fo-points {
+    max-width: var(--fo-measure);
+    margin-top: 0.75rem;
+    padding-left: 1.15rem;
+    color: var(--fo-text);
+    list-style: disc;
+}
+
+.fo-points li {
+    padding-left: 0.25rem;
+    text-wrap: pretty;
+}
+
+.fo-points li + li {
+    margin-top: 0.5rem;
+}
+
+.fo-points li::marker {
+    color: var(--fo-muted);
+}
+
+.fo-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    color: var(--fo-accent);
+    font: inherit;
+    font-size: 0.9688rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.fo-more::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-left: 0.15rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.12rem) rotate(45deg);
+    transition: transform 0.15s ease;
+}
+
+.fo-more[aria-expanded='true']::after {
+    transform: translateY(0.1rem) rotate(-135deg);
+}
+
+.fo-more:hover {
+    color: var(--fo-accent-hover);
+}
+
+.fo-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    list-style: none;
+}
+
+.fo-tags li {
+    padding: 0.2rem 0.55rem;
+    border-radius: 5px;
+    background: var(--fo-chip);
+    color: var(--fo-chip-text);
+    font-size: 0.8438rem;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+/* About */
+
+.fo-about .fo-row__main {
+    display: grid;
+    gap: 1.1rem;
+}
+
+.fo-about p {
+    max-width: var(--fo-measure);
+    text-wrap: pretty;
+}
+
+.fo-about .fo-about__lead {
+    color: var(--fo-ink);
+    font-family: var(--fo-serif);
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.4375rem);
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+    font-variation-settings: 'opsz' 24;
+}
+
+/* Projects */
+
+.fo-project__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    color: var(--fo-ink);
+    font-family: var(--fo-serif);
+    font-size: clamp(1.4375rem, 1.25rem + 0.6vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    font-variation-settings: 'opsz' 32;
+}
+
+.fo-project__title .fo-badge {
+    margin-left: 0;
+    vertical-align: baseline;
+}
+
+.fo-project .fo-item__summary {
+    margin-top: 0.6rem;
+}
+
+.fo-project__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin-top: 0.85rem;
+    font-size: 0.9688rem;
+}
+
+.fo-private {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--fo-muted);
+}
+
+.fo-private svg {
+    width: 0.9em;
+    height: 0.9em;
+}
+
+.fo-project__body {
+    display: grid;
+    gap: 0.9rem;
+    max-width: var(--fo-measure);
+    margin-top: 1.1rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--fo-line-strong);
+    color: var(--fo-text);
+}
+
+/* Skills */
+
+.fo-skillrow {
+    padding-block: 1.1rem;
+}
+
+@media (min-width: 45rem) {
+    .fo-skillrow {
+        padding-block: 1.25rem;
+    }
+}
+
+.fo-skilllist {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 44rem;
+    list-style: none;
+    color: var(--fo-ink);
+    line-height: 1.7;
+}
+
+.fo-skilllist li:not(:last-child)::after {
+    content: ',';
+    margin-right: 0.4em;
+    color: var(--fo-muted);
+}
+
+/* Writing */
+
+.fo-post__link {
+    color: inherit;
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.2s ease;
+}
+
+.fo-post__link:hover {
+    background-size: 100% 1px;
+}
+
+/* Contact */
+
+.fo-contact__lead {
+    padding-bottom: 1rem;
+    border-bottom: 0;
+}
+
+.fo-contact__ask {
+    max-width: 22em;
+    color: var(--fo-ink);
+    font-family: var(--fo-serif);
+    font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.375rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-variation-settings: 'opsz' 40;
+    text-wrap: balance;
+}
+
+.fo-contact__note {
+    max-width: var(--fo-measure);
+    margin-top: 0.85rem;
+    color: var(--fo-text);
+}
+
+.fo-directory {
+    border-top: 1px solid var(--fo-line);
+}
+
+.fo-directory__row {
+    padding-block: 1.1rem;
+    align-items: baseline;
+}
+
+.fo-directory__row dt {
+    color: var(--fo-muted);
+}
+
+.fo-directory__row dd {
+    color: var(--fo-ink);
+    overflow-wrap: anywhere;
+}
+
+.fo-directory__row--email dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+@media (min-width: 45rem) {
+    .fo-directory__row {
+        padding-block: 1.25rem;
+    }
+}
+
+/* ------------------------------------------------------------------ footer */
+
+.fo-foot {
+    margin-top: clamp(3.5rem, 7vw, 5.5rem);
+    border-top: 1px solid var(--fo-line);
+}
+
+.fo-foot__in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-block: 1.75rem 2.25rem;
+    color: var(--fo-muted);
+    font-size: 0.9375rem;
+}
+
+/* ------------------------------------------------------------------ other pages */
+
+.fo-page {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.fo-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--fo-muted);
+    font-size: 0.9688rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.fo-back:hover {
+    color: var(--fo-ink);
+}
+
+.fo-pagehead {
+    margin-top: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--fo-line-strong);
+}
+
+.fo-pagehead__title {
+    max-width: 22em;
+    color: var(--fo-ink);
+    font-family: var(--fo-serif);
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+    font-variation-settings: 'opsz' 60;
+    text-wrap: balance;
+}
+
+.fo-pagehead__lede {
+    max-width: var(--fo-measure);
+    margin-top: 1rem;
+    color: var(--fo-text);
+    font-size: 1.125rem;
+}
+
+.fo-pagehead__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-bottom: 1rem;
+    color: var(--fo-muted);
+    font-size: 0.9375rem;
+}
+
+.fo-pagehead__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.fo-status-line {
+    padding-block: 2rem;
+    color: var(--fo-muted);
+}
+
+.fo-empty {
+    max-width: var(--fo-measure);
+    padding-block: 2rem;
+}
+
+.fo-empty p + p {
+    margin-top: 0.75rem;
+}
+
+.fo-empty .fo-btn {
+    margin-top: 1.5rem;
+}
+
+.fo-resume {
+    margin-top: 2rem;
+    overflow: hidden;
+    border: 1px solid var(--fo-line-strong);
+    border-radius: 10px;
+    background: var(--fo-raised);
+}
+
+.fo-resume iframe {
+    display: block;
+    width: 100%;
+    height: min(80vh, 72rem);
+    min-height: 32rem;
+    border: 0;
+    background: #fff;
+}
+
+.fo-article {
+    max-width: 44rem;
+}
+
+.fo-article__cover {
+    display: block;
+    width: 100%;
+    margin-top: 2rem;
+    border-radius: 10px;
+}
+
+.fo-prose {
+    margin-top: 2rem;
+    color: var(--fo-text);
+    font-size: 1.125rem;
+    line-height: 1.75;
+}
+
+.fo-prose > * + * {
+    margin-top: 1.1em;
+}
+
+.fo-prose :where(h1, h2, h3) {
+    margin-top: 2em;
+    color: var(--fo-ink);
+    font-family: var(--fo-serif);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+}
+
+.fo-prose h1 {
+    font-size: 1.875rem;
+}
+
+.fo-prose h2 {
+    font-size: 1.5rem;
+}
+
+.fo-prose h3 {
+    font-size: 1.25rem;
+}
+
+.fo-prose a {
+    color: var(--fo-accent);
+    text-underline-offset: 0.2em;
+}
+
+.fo-prose :where(ul, ol) {
+    padding-left: 1.4em;
+}
+
+.fo-prose ul {
+    list-style: disc;
+}
+
+.fo-prose ol {
+    list-style: decimal;
+}
+
+.fo-prose li + li {
+    margin-top: 0.4em;
+}
+
+.fo-prose blockquote {
+    margin-inline: 0;
+    padding-left: 1.1rem;
+    border-left: 2px solid var(--fo-accent);
+    color: var(--fo-ink);
+    font-family: var(--fo-serif);
+    font-size: 1.2rem;
+}
+
+.fo-prose code {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--fo-chip);
+    font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+    font-size: 0.88em;
+}
+
+.fo-prose pre {
+    overflow-x: auto;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--fo-line);
+    border-radius: 8px;
+    background: var(--fo-raised);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.fo-prose pre code {
+    padding: 0;
+    background: none;
+}
+
+.fo-prose img {
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+.fo-prose hr {
+    border: 0;
+    border-top: 1px solid var(--fo-line-strong);
+}
+
+.fo-lost {
+    max-width: var(--fo-measure);
+    padding-block: clamp(2rem, 8vw, 5rem) 0;
+}
+
+.fo-lost__code {
+    color: var(--fo-muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.fo-lost__ways {
+    display: grid;
+    margin-top: 2rem;
+    border-top: 1px solid var(--fo-line);
+    list-style: none;
+}
+
+.fo-lost__ways li {
+    border-bottom: 1px solid var(--fo-line);
+}
+
+.fo-lost__ways a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+    color: var(--fo-ink);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.fo-lost__ways a span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--fo-muted);
+    font-weight: 400;
+    text-align: right;
+}
+
+.fo-lost__ways a svg {
+    flex: none;
+}
+
+.fo-lost__ways a:hover {
+    color: var(--fo-accent);
+}
+
+/* ------------------------------------------------------------------ the one bit of motion */
+
+/* The first screen settles in once, quickly. Nothing waits for scrolling. */
+@media (prefers-reduced-motion: no-preference) {
+    .fo-in {
+        animation: fo-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation-delay: calc(var(--i, 0) * 55ms);
+    }
+
+    @keyframes fo-in {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+    }
+}
+
+/* ------------------------------------------------------------------ print: a clean résumé */
+
+@media print {
+    html.fo-on,
+    html.fo-on body,
+    .fo {
+        background: #fff !important;
+        color: #000;
+        --fo-ink: #000;
+        --fo-text: #1a1a1a;
+        --fo-muted: #555;
+        --fo-line: #ddd;
+        --fo-line-strong: #bbb;
+        --fo-accent: #000;
+        --fo-chip: transparent;
+        --fo-chip-text: #333;
+        font-size: 10.5pt;
+    }
+
+    .fo-bar,
+    .fo-skip,
+    .fo-actions,
+    .fo-more,
+    .fo-foot,
+    .fo-directory__row--email button,
+    .fo-portrait {
+        display: none !important;
+    }
+
+    .fo-points li.fo-folded {
+        display: list-item !important;
+    }
+
+    .fo-project__body.fo-folded {
+        display: grid !important;
+    }
+
+    .fo-link svg,
+    .fo-badge {
+        display: none !important;
+    }
+
+    /* Two columns on paper too, a little tighter. */
+    .fo-row {
+        grid-template-columns: 8.5rem minmax(0, 1fr);
+        column-gap: 1.5rem;
+        padding-block: 0.9rem;
+    }
+
+    .fo-row__side:empty {
+        display: block;
+    }
+
+    .fo-facts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 1.5rem;
+        margin-top: 1.25rem;
+    }
+
+    .fo-fact {
+        padding-block: 0.7rem;
+        border-bottom: 0;
+    }
+
+    .fo-name {
+        font-size: 2.6rem;
+    }
+
+    .fo-lede {
+        margin-top: 0.9rem;
+        font-size: 1.15rem;
+    }
+
+    .fo-profiles {
+        margin-top: 0.75rem;
+    }
+
+    .fo-sec__title {
+        font-size: 1.5rem;
+    }
+
+    .fo-project__title {
+        font-size: 1.25rem;
+    }
+
+    .fo-contact__ask {
+        font-size: 1.4rem;
+    }
+
+    .fo-in {
+        animation: none !important;
+    }
+
+    .fo-intro {
+        padding-top: 0;
+    }
+
+    .fo-sec {
+        margin-top: 1.5rem;
+    }
+
+    .fo-row,
+    .fo-fact,
+    .fo-points li,
+    .fo-project__body p {
+        break-inside: avoid;
+    }
+
+    /* Long entries may run onto the next page between points, never in the middle of one. */
+    .fo-job,
+    .fo-project {
+        break-inside: auto;
+    }
+
+    .fo-sec__head,
+    .fo-item__title,
+    .fo-item__meta,
+    .fo-project__title {
+        break-after: avoid;
+    }
+
+    .fo-tags li {
+        padding: 0;
+    }
+
+    .fo-tags li:not(:last-child)::after {
+        content: ',';
+    }
+
+    /* The links whose words don't already say where they go print their address. */
+    .fo-link--source::after {
+        content: ' (' attr(href) ')';
+        color: #555;
+        font-weight: 400;
+    }
+}

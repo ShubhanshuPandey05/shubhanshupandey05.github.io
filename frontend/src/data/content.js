@@ -234,6 +234,8 @@ export const education = [
         degree: 'B.Tech, Computer Science',
         years: '2022 to 2026',
         note: 'B.Tech in Computer Science. CGPA 8.15, with a perfect 10.00 SGPA.',
+        // The result on its own, for designs that already show the degree beside it.
+        grade: 'CGPA 8.15, with a perfect 10.00 SGPA',
     },
     {
         school: 'J.B. & Karp Vidya Sankul',
